@@ -125,7 +125,7 @@ class PrintChoiceDialog(QDialog):
     والاختيار محفوظ في ``choices``."""
 
     def __init__(self, choices: PrintChoices, title: str = "ما الذي يظهر في الطباعة؟", subtitle: str = "",
-                 parent: QWidget | None = None) -> None:
+                 parent: QWidget | None = None, locked_note: str = "«م» والإجمالى") -> None:
         super().__init__(parent)
         self.choices = choices
         self.action: str | None = None
@@ -158,7 +158,7 @@ class PrintChoiceDialog(QDialog):
         for section in choices.sections:
             body.addLayout(self._section(section))
         note = QLabel("الافتراضي: الكلّ محدَّد، ويُحفظ اختيارك لهذا المستخدم ولهذه الطباعة، "
-                      "وتبقى «م» والإجمالى ظاهرين دائمًا.")
+                      f"ويبقى {locked_note} ظاهرًا دائمًا.")
         note.setObjectName("note")
         note.setWordWrap(True)
         body.addWidget(note)

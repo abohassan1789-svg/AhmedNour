@@ -30,7 +30,7 @@ from app.services.receipt_service import (
 )
 from app.services.tafqit import amount_in_words, no_to_txt
 from app.services.user_service import UserService
-from app.ui.common import messages
+from app.ui.common import messages, print_choices
 from tests.sec_helpers import ADMIN, ADMIN_PW, FAST, seed_admin
 
 SEED = """
@@ -59,6 +59,7 @@ def env(qapp, temp_db, monkeypatch, tmp_path):
     assert AuthService(temp_db, hasher=FAST).login(ADMIN, ADMIN_PW).ok
     shown: list[str] = []
     asked: list[str] = []
+    monkeypatch.setattr(print_choices, "choices_path", lambda: tmp_path / "print_choices.json")
     monkeypatch.setattr(messages, "ask_save", lambda _p: True)
     monkeypatch.setattr(messages, "ask_yes_no", lambda _p, _t, text: asked.append(text) or True)
     monkeypatch.setattr(messages, "show_saved", lambda _p: shown.append("saved"))
@@ -227,7 +228,7 @@ def test_screen_opens_on_first_voucher(env):
     assert screen.words.text() == "ألف وتسعمائة ريال قطرى لا غير"
     assert screen.drawn_on.placeholderText() == "— للشيك فقط (البنك ورقم الشيك) —"
     assert screen.list_box.isHidden() and screen.mode_badge.text() == "عرض"
-    assert not screen.print_button.isEnabled() and "9-ب" in screen.print_button.toolTip()
+    assert screen.print_button.isEnabled() and "معاينة" in screen.print_button.toolTip()
     assert (screen.all_card.value.text(), screen.all_card.sub.text()) == (
         "41,070.00", "5 إيصالًا · 20/09/2025 – 01/12/2026")
     assert screen.method_card.value.text() == "💵 6,070.00 (3)"
@@ -406,3 +407,64 @@ def test_view_only_user(env):
                                        "amount": 1})
     with pytest.raises(PermissionDenied):
         env["service"].delete_voucher(43)
+
+
+# ---- الطباعة (المرحلة 9-ب): سند الصرف بالتصميم 2 «كحلي ومرجاني» --------------------------------------
+def test_print_voucher_html_and_choices(env, monkeypatch):
+    from app.ui.common import html_print
+    from app.ui.common.print_choices import PrintChoiceDialog
+    from app.ui.screens import receipt_screen as rs
+
+    screen = make_screen(env)
+    screen.load(76)                                                         # شيك 30,000 مسحوب على «الدولى الاسلامى»
+    page = screen.print_html()
+    assert "سند صرف" in page and "رقم 2" in page and "مؤسسه" in page and "Payment Voucher" in page
+    for text in ("احمد عظيم الحاج", "شيك", "الدولى الاسلامى", "30,000.00", "جزء تحت حساب اعمال الكهرباء", "07/10/2025",
+                 "ثلاثون ألف ريال قطرى لا غير", "الحسابات / الإدارة", "المستلم"):
+        assert text in page
+    order = [page.index(t) for t in ("<div class=hd>", "التاريخ", "دفعنا إلى", "المبلغ</span>", "المبلغ كتابةً",
+                                     "مسحوبًا على", "وذلك عبارة عن", "الحسابات / الإدارة")]
+    assert order == sorted(order)
+    assert "<table" not in page                                             # سند لا جدول بنود فيه
+    dialog = PrintChoiceDialog(screen.print_choices(), locked_note="«المبلغ»")
+    assert len(dialog.boxes) == 9 and all(b.isChecked() for b in dialog.boxes.values())
+    assert not dialog.boxes["amount"].isEnabled() and dialog.boxes["paid_to"].isEnabled()
+    pick = screen.print_choices()
+    pick.set_shown({i.key for s in rs.PRINT_SECTIONS for i in s.items} - {"words", "drawn_on", "signatures", "voucher_date"})
+    lean = screen.print_html(pick)
+    assert "المبلغ كتابةً" not in lean and "مسحوبًا على" not in lean and "الحسابات / الإدارة" not in lean
+    assert "07/10/2025" not in lean and "30,000.00" in lean and "احمد عظيم الحاج" in lean
+    screen.load(43)                                                         # نقدًا: لا «مسحوبًا على» (للشيك فقط)
+    cash = screen.print_html()
+    assert "مسحوبًا على" not in cash and "نقدًا" in cash and "ألف وتسعمائة ريال قطرى لا غير" in cash
+    screen.load(84)                                                         # سند بلا طريقة دفع ولا بيان
+    bare = screen.print_html()
+    assert "راتب محاسب" in bare and "وذلك عبارة عن" not in bare and "5,000.00" in bare
+    assert screen.pdf_name() == "سند صرف 3.pdf"
+    pdf = env["tmp"] / "voucher.pdf"
+    assert html_print.html_to_pdf(screen.print_html(), pdf) == 1
+    calls = []
+    monkeypatch.setattr(html_print, "preview_pdf", lambda title, page: calls.append(title))
+    monkeypatch.setattr(PrintChoiceDialog, "exec", lambda self: self.preview_button.click() or 1)
+    screen.print_button.click()
+    assert calls == ["سند صرف 3"]
+
+
+def test_print_voucher_pdf_and_print_actions(env, monkeypatch):
+    from app.ui.common import html_print
+    from app.ui.common.print_choices import PRINT, PrintChoiceDialog
+
+    screen = make_screen(env)
+    got = []
+    monkeypatch.setattr(html_print, "save_pdf_dialog", lambda parent, title, page, name=None: got.append(("pdf", name)))
+    monkeypatch.setattr(html_print, "print_dialog", lambda parent, title, page: got.append(("print", title)))
+    for button in ("pdf_button", "print_button"):
+        monkeypatch.setattr(PrintChoiceDialog, "exec", lambda self, b=button: getattr(self, b).click() or 1)
+        screen.print_button.click()
+    assert got == [("pdf", "سند صرف 1.pdf"), ("print", "سند صرف 1")]
+    assert PRINT == "print"
+    monkeypatch.setattr(PrintChoiceDialog, "exec", lambda self: 0)
+    screen.print_button.click()
+    assert len(got) == 2
+    screen.new_button.click()                                               # أثناء «جديد» لا طباعة
+    assert not screen.print_button.isEnabled()

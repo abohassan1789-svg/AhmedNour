@@ -99,6 +99,11 @@ class ReceiptService:
                               row.get("currency_name_2") or DEFAULT_CURRENCY[1])
         return self._currency
 
+    def company_name(self) -> str:
+        """اسم الشركة (عربي) لترويسة سند الصرف المطبوع."""
+        PermissionService.require(f"{PERM}.view")
+        return str((self.repository.company() or {}).get("name_ar") or "").strip()
+
     def words(self, amount: Any) -> str:
         """«المبلغ كتابةً» كما يطبعه سند الصرف (دون المسافة التي تبدأ بها الدالّة)."""
         try:

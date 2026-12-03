@@ -18,7 +18,7 @@
 * «دفعنا إلى» و«وذلك عن» نصّ يُكتب مباشرةً + 🔍 نافذة بحث منبثقة بالأسماء/البيانات السابقة (كقائمة ``txtcus`` في
   الأكسس، وطلب المستخدم: نوافذ بحث لا قوائم منسدلة). ونوع الدفع زرّان «نقدًا» / «شيك»، و«مسحوب على» للشيك فقط.
 * **«المبلغ كتابةً»** يتحدّث مع المبلغ بدالّة الأكسس ``NoToTxt`` (``tafqit``) — النصّ نفسه الذي سيُطبع في السند.
-* **طباعة السند بتصميم الأكسس بالضبط في المرحلة 9-ب**: الزرّ ظاهر ومعطَّل الآن.
+* **طباعة السند (المرحلة 9-ب):** بالتصميم 2 «كحلي ومرجاني» بقرار المستخدم (2026-12-03، بدل «تصميم الأكسس بالضبط») عبر نافذة «ما الذي يظهر في الطباعة؟» ثم معاينة / طباعة / حفظ PDF.
 * قائمة السندات (للتنقّل و F1) تُحمَّل باستعلام واحد عند الفتح وبعد الحفظ والحذف والتحديث، ومنها تُحسب البطاقات
   والتبويبات ونوافذ البحث دون استعلامات؛ فالتنقّل بين السندات = استعلام واحد (مهمّ عبر الشبكة).
 * **دون مرفقات** (المرحلة 8-ب). والجدول الخفيّ ``self.table`` يحمل السندات بالترتيب ولا يظهر.
@@ -45,6 +45,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from app.security.session import SESSION
 from app.services.errors import BusinessError
 from app.services.receipt_service import (
     CASH,
@@ -54,7 +55,16 @@ from app.services.receipt_service import (
     PAID_TO_MAX,
     ReceiptService,
 )
-from app.ui.common import messages
+from app.ui.common import html_print, messages
+from app.ui.common.print_choices import (
+    PDF,
+    PREVIEW,
+    ChoiceItem,
+    ChoiceSection,
+    PrintChoiceDialog,
+    PrintChoices,
+)
+from app.ui.common.voucher_print import VoucherPrint, build_voucher_html
 from app.ui.common.base_screen import RIGHT, BaseScreen, export_rows_to_excel
 from app.ui.common.data_table import DataTable, default_format
 from app.ui.common.theme import BORDER_CARD, GREEN, GREEN_DARK, RED, TEXT, TEXT_MUTED
@@ -86,7 +96,11 @@ MORE_STEP = 5
 NUMBER_HINT = "تلقائي: أكبر رقم + 1"
 CHEQUE_ONLY = "— للشيك فقط (البنك ورقم الشيك) —"
 WORDS_TAG = "تفقيط الأكسس — كما يُطبع في السند"
-PRINT_LATER = "طباعة سند الصرف بتصميم الأكسس بالضبط — في مرحلة الطباعة (9-ب)"
+PRINT_SECTIONS = (ChoiceSection("fields", "بيانات السند", "🧾", (
+    ChoiceItem("voucher_no", "رقم السند"), ChoiceItem("voucher_date", "التاريخ"), ChoiceItem("paid_to", "دفعنا إلى"),
+    ChoiceItem("method", "نقدًا / شيك"), ChoiceItem("drawn_on", "مسحوبًا على"), ChoiceItem("amount", "المبلغ", True),
+    ChoiceItem("words", "المبلغ كتابةً"), ChoiceItem("description", "وذلك عبارة عن"),
+    ChoiceItem("signatures", "التوقيعات"))),)
 INFO_TEXT = ("ℹ <b style='color:#137A38'>السند مستقلّ كالأكسس:</b> لا يدخل كشف حساب البنك ولا حسابات المقاولين "
              "والعمّال والموردين والعملاء — و<b style='color:#137A38'>طباعته بتصميم الأكسس بالضبط</b> "
              "(سند صرف / Payment Voucher) في مرحلة الطباعة.")
@@ -216,9 +230,8 @@ class ReceiptScreen(CustomersScreen):
 
     # ---- البناء ------------------------------------------------------------
     def add_toolbar_buttons(self, layout: QHBoxLayout) -> None:
-        # طباعة سند الصرف بتصميم الأكسس بالضبط تُبنى في المرحلة 9-ب: الزرّ ظاهر ومعطَّل الآن.
-        self.print_button = self._button("🖨 طباعة", "print", lambda: None)
-        self.print_button.setToolTip(PRINT_LATER)
+        self.print_button = self._button("🖨 طباعة", "print", self.print_voucher)
+        self.print_button.setToolTip("طباعة سند الصرف: معاينة / طباعة / حفظ PDF")
         self.print_button.setVisible(self.has_action("print"))
 
     def build_form(self, box: QGroupBox) -> None:
@@ -613,10 +626,67 @@ class ReceiptScreen(CustomersScreen):
         if editing and mode == "edit":
             self.amount.setFocus()
 
+    # ---- الطباعة (HTML ← PDF) بالتصميم 2 «كحلي ومرجاني» (قرار المستخدم 2026-12-03) ---------------------
+    PRINT_ID = "payment_voucher"
+    PRINT_TITLE = "سند صرف"
+
+    def print_choices(self) -> PrintChoices:
+        return PrintChoices(self.PRINT_ID, SESSION.username, PRINT_SECTIONS)
+
+    def print_document(self, choices: PrintChoices | None = None) -> VoucherPrint:
+        """مستند القالب للسند الحالي وفق ``choices`` (الخانات المحدَّدة فقط)."""
+        choices = choices or self.print_choices()
+        record = self.current_record or {}
+        show = choices.shown
+        number = str(record.get("voucher_no") or "")
+        return VoucherPrint(
+            number=number, amount=fmt_money(record.get("amount") or 0), footer_title=f"{self.PRINT_TITLE} رقم {number}",
+            title=self.PRINT_TITLE, company=self.service.company_name(), show_number=show("voucher_no"),
+            date=fmt_date(record.get("voucher_date")) if show("voucher_date") else None,
+            paid_to=str(record.get("paid_to") or "") if show("paid_to") else None,
+            method=str(record.get("method_text") or "") if show("method") else None,
+            drawn_on=str(record.get("drawn_on") or "").strip() or None if show("drawn_on") else None,
+            words=self.service.words(record.get("amount")) if show("words") else None,
+            description=str(record.get("description") or "").strip() or None if show("description") else None,
+            signatures=show("signatures"), printed_by=SESSION.username or "")
+
+    def print_html(self, choices: PrintChoices | None = None) -> str:
+        return build_voucher_html(self.print_document(choices))
+
+    def pdf_name(self) -> str:
+        return f"{self.PRINT_TITLE} {(self.current_record or {}).get('voucher_no', '')}.pdf"
+
+    def print_voucher(self) -> None:
+        """«طباعة»: نافذة «ما الذي يظهر في الطباعة؟» ثم المعاينة أو الطباعة أو حفظ PDF."""
+        if self.current_id is None or self.mode != "view" or not self.can("print"):
+            return
+        number = (self.current_record or {}).get("voucher_no", "")
+        choices = self.print_choices()
+        dialog = PrintChoiceDialog(choices, subtitle=f"{self.PRINT_TITLE} رقم {number} — اختر البيانات ثم اضغط «معاينة»",
+                                   parent=self, locked_note="«المبلغ»")
+        self.print_dialog = dialog
+        html_print.warm_up()                                   # المحرّك يُهيَّأ أثناء اختيارك
+        if dialog.exec() and dialog.action:
+            self.run_print(dialog.action, choices)
+
+    def run_print(self, action: str, choices: PrintChoices | None = None) -> None:
+        number = (self.current_record or {}).get("voucher_no", "")
+        title = f"{self.PRINT_TITLE} {number}"
+        try:
+            page = self.print_html(choices)
+            if action == PREVIEW:
+                html_print.preview_pdf(title, page)
+            elif action == PDF:
+                html_print.save_pdf_dialog(self, title, page, self.pdf_name())
+            else:
+                html_print.print_dialog(self, title, page)
+        except Exception as exc:  # noqa: BLE001
+            messages.show_error(self, "طباعة", exc)
+
     def update_extra_buttons(self) -> None:
         idle = self.mode == "view"
         self.lookup_button.setEnabled(idle)
-        self.print_button.setEnabled(False)                   # المرحلة 9-ب
+        self.print_button.setEnabled(idle and self.current_id is not None and self.can("print"))
         for kind in self.KINDS:
             self._table(kind).setEnabled(idle)
         self._update_navigation()

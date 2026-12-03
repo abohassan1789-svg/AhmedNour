@@ -45,6 +45,11 @@ class ReceiptRepository:
         return self._x(ex).fetch_one(
             "SELECT currency_name_1, currency_name_2 FROM biz.company_info ORDER BY id LIMIT 1")
 
+    def company(self, ex: Executor | None = None) -> dict[str, Any] | None:
+        """اسم الشركة وبياناتها لترويسة الطباعة (أوّل سجلّ في ``company_info``)."""
+        return self._x(ex).fetch_one(
+            "SELECT name_ar, name_en, number1, number2, address FROM biz.company_info ORDER BY id LIMIT 1")
+
     def next_number(self, ex: Executor | None = None) -> int:
         """``IIf(IsNull(DMax("[number1]","tbSanad")+1), 1, DMax("[number1]","tbSanad")+1)``."""
         return int(self._x(ex).fetch_value("SELECT COALESCE(MAX(voucher_no), 0) + 1 FROM biz.payment_vouchers"))
