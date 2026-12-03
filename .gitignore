@@ -18,3 +18,7 @@ __pycache__/
 connection*.json
 *.env
 .env
+
+# نسخة الأكسس الثانية (بيانات عمل حقيقية)
+Rev2/
+rev2/
