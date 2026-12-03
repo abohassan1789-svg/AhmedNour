@@ -22,3 +22,6 @@ connection*.json
 # نسخة الأكسس الثانية (بيانات عمل حقيقية)
 Rev2/
 rev2/
+build/
+release/
+installer/version_info.txt

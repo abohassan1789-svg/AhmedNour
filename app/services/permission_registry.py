@@ -114,6 +114,9 @@ SECTIONS: tuple[Section, ...] = (
             # بقالب التقارير (المرحلة 10-أ): عرض · معاينة · طباعة · تصدير — «معاينة/طباعة» في الأكسس لـAccProject.
             Target("project_profits", "أرباح المشاريع", "Project Profits", kind="report", icon="💰",
                    actions=("view", "preview", "print", "export")),
+            # «التقرير التفصيلي للمشروع» (الأكسس: AccProject من شاشة FMO3amil) — بقالب التقارير (المرحلة 10-أ).
+            Target("project_detail", "التقرير التفصيلي للمشروع", "Project Detail Report", kind="report", icon="📑",
+                   actions=("view", "preview", "print", "export")),
         )),
     )),
     Section("pur", "المشتريات", "Purchases", "📦", groups=(

@@ -189,6 +189,12 @@ def _project_profits() -> QWidget:
     return ProjectProfitsScreen()
 
 
+def _project_detail() -> QWidget:
+    from app.ui.screens.project_detail_screen import ProjectDetailScreen
+
+    return ProjectDetailScreen()
+
+
 def _customers_projects_total() -> QWidget:
     from app.ui.screens.customers_projects_total_screen import CustomersProjectsTotalScreen
 
@@ -218,6 +224,8 @@ SCREEN_FACTORIES: dict[str, ScreenFactory] = {
     # التقرير 9: إجمالى مشاريع العملاء — مجمَّع بالعميل أو بالمشروع (2026-12-03)
     "customers_projects_total": _customers_projects_total,
     "project_profits": _project_profits,
+    # المرحلة 10-أ: التقرير التفصيلي للمشروع (AccProject) بقالب التقارير (2026-12-03)
+    "project_detail": _project_detail,
     "users": _users,
     "roles": _roles,
     "user_permissions": _user_permissions,

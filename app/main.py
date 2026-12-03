@@ -121,6 +121,14 @@ def run_app() -> int:
 
 
 def main() -> None:
+    if "--setup-connection" in sys.argv[1:]:      # يستدعيه المثبّت دون واجهة (انظر app/setup_cli.py)
+        from app.setup_cli import run_setup
+
+        sys.exit(run_setup(sys.argv[1:]))
+    if "--selftest" in sys.argv[1:]:              # فحص الحزمة المثبّتة (انظر app/selftest.py)
+        from app.selftest import run as run_selftest
+
+        sys.exit(run_selftest(sys.argv[1:]))
     sys.exit(run_app())
 
 

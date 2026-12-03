@@ -321,7 +321,8 @@ def test_grouped_matrix_follows_sidebar(sec_db):
     # «لوحة المؤشرات» أوّل قسم بعد «الرئيسية» (قرار المستخدم 2026-12-02): داشبورد 1 وداشبورد 2.
     assert entries[0] == {"kind": "header", "gid": "dash", "level": 0, "title": "📊  لوحة المؤشرات", "count": 2}
     proj_header = next(e for e in entries if e["kind"] == "header" and e["gid"] == "proj")
-    assert proj_header == {"kind": "header", "gid": "proj", "level": 0, "title": "🏗  المشاريع", "count": 4}
+    # العملاء · المشاريع · أعمال إضافية · أرباح المشاريع · التقرير التفصيلي للمشروع (10-أ، 2026-12-03)
+    assert proj_header == {"kind": "header", "gid": "proj", "level": 0, "title": "🏗  المشاريع", "count": 5}
     sys_header = next(e for e in entries if e["kind"] == "header" and e["gid"] == "sys")
     assert sys_header["count"] == 5
     targets = [e["row"]["target_code"] for e in entries if e["kind"] == "target"]
