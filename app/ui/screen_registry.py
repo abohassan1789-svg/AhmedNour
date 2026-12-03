@@ -183,6 +183,12 @@ def _customer_statement() -> QWidget:
     return CustomerStatementScreen()
 
 
+def _project_profits() -> QWidget:
+    from app.ui.screens.project_profits_screen import ProjectProfitsScreen
+
+    return ProjectProfitsScreen()
+
+
 def _customers_projects_total() -> QWidget:
     from app.ui.screens.customers_projects_total_screen import CustomersProjectsTotalScreen
 
@@ -211,6 +217,7 @@ SCREEN_FACTORIES: dict[str, ScreenFactory] = {
     "customer_statement": _customer_statement,
     # التقرير 9: إجمالى مشاريع العملاء — مجمَّع بالعميل أو بالمشروع (2026-12-03)
     "customers_projects_total": _customers_projects_total,
+    "project_profits": _project_profits,
     "users": _users,
     "roles": _roles,
     "user_permissions": _user_permissions,

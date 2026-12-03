@@ -50,7 +50,7 @@ def write_report_workbook(path: Path, title: str, filter_text: str, cards: Seque
     ws = wb.active
     ws.title = _safe_title(sheet_title)
     ws.sheet_view.rightToLeft = True
-    n = max(len(columns), 4)
+    n = max(len(columns), 4, 2 * len(cards) - 1)           # ولكلّ كرت عمودان (اسمه وقيمته)
     head_fill = PatternFill("solid", fgColor=GREEN)
     tint_fill = PatternFill("solid", fgColor=TINT)
     thin = Side(style="thin", color="D4D4D4")

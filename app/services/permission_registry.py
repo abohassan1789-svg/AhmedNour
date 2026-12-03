@@ -111,9 +111,9 @@ SECTIONS: tuple[Section, ...] = (
             Target("customers", "العملاء", "Customers", icon="👤", actions=(*_MASTER, "print", "export", "attach")),
             Target("projects", "المشاريع", "Projects", icon="🏢", actions=(*_MASTER, "print", "export", "attach")),
             Target("extra_works", "أعمال إضافية", "Extra Works", icon="➕", actions=(*_MASTER, "print", "export", "attach")),
-            # شاشة للعرض: «معاينة» و«طباعة» للتقرير AccProject.
-            Target("project_profits", "أرباح المشاريع", "Project Profits", icon="💰",
-                   actions=("view", "print")),
+            # بقالب التقارير (المرحلة 10-أ): عرض · معاينة · طباعة · تصدير — «معاينة/طباعة» في الأكسس لـAccProject.
+            Target("project_profits", "أرباح المشاريع", "Project Profits", kind="report", icon="💰",
+                   actions=("view", "preview", "print", "export")),
         )),
     )),
     Section("pur", "المشتريات", "Purchases", "📦", groups=(
