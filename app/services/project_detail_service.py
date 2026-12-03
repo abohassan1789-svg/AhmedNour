@@ -76,7 +76,22 @@ class ProjectDetailService:
                          "revenue": money(raw["revenue"]), "expense": money(raw["expense"])})
         rate = self.repository.extra_cost_rate(filters.project_id)
         return {"filters": filters, "rows": rows, "rate": rate, "cards": self.cards(rows, rate),
-                "parts": self.parts(rows)}
+                "parts": self.parts(rows), "orphans": self.orphans(rows)}
+
+    @staticmethod
+    def orphans(rows: list[dict[str, Any]]) -> dict[str, Any]:
+        """السطور بلا مشروع أو على مشروع غير موجود (طلب المستخدم 2026-12-03): تدخل التقرير على «الكلّ» كالأكسس،
+        ولا تدخل «أرباح المشاريع» — فمجموعها يفسّر الفرق بين الشاشتين."""
+        result: dict[str, Any] = {}
+        for state in ("none", "missing"):
+            mine = [r for r in rows if r["project_state"] == state]
+            result[state] = {"count": len(mine), "revenue": money(sum(r["revenue"] for r in mine)),
+                             "expense": money(sum(r["expense"] for r in mine)),
+                             "projects": sorted({r["project_id"] for r in mine if r["project_id"]})}
+        result["count"] = result["none"]["count"] + result["missing"]["count"]
+        result["revenue"] = money(result["none"]["revenue"] + result["missing"]["revenue"])
+        result["expense"] = money(result["none"]["expense"] + result["missing"]["expense"])
+        return result
 
     @staticmethod
     def cards(rows: list[dict[str, Any]], rate: float) -> dict[str, Any]:

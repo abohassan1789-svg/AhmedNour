@@ -14,6 +14,9 @@
 **المشروع والعميل والوحدة من السطر نفسه** (البند أو حركة البنك؛ والوحدة 0 لحركات البنك)، كما يصفّي ``RepProject``.
 **تطوير (دون حقول جديدة):** «الجهة» من الرأس (المقاول/المورد/العامل/عامل الشركة/العميل)، واسم الوحدة من
 ``ProgData`` (مصدرها في تقرير الأكسس ``DataProg`` غير موجود)، والترتيب بالتاريخ.
+**وطلب المستخدم (2026-12-03):** السطر بلا مشروع يُكتب «بدون مشروع»، والسطر على مشروع محذوف «مشروع رقم N (غير موجود)»،
+و``project_state`` (``none``/``missing``/``ok``) ليُجمَع في الشاشة — فهذه السطور تدخل التقرير على «الكلّ» كالأكسس ولا
+تدخل «أرباح المشاريع» (التي تحسب لكلّ مشروع موجود)، وهي سبب الفرق بين إجماليّي الشاشتين.
 """
 
 from __future__ import annotations
@@ -30,6 +33,7 @@ PURCHASES_LABEL = "فواتير مشتريات"
 EXPENSES_LABEL = "مصروفات"
 PAYMENTS_LABEL = "مدفوعات عملاء عن "
 WORKERS_LABEL = "حساب عمال"
+NO_PROJECT = "بدون مشروع"
 
 _UNION = f"""
     SELECT 1 AS ord, 'con' AS part, h.id AS ref_id, l.id AS line_id, h.invoice_date AS entry_date,
@@ -90,7 +94,12 @@ class ProjectDetailRepository:
         params = period_params(period, project_id, cus=customer_id, unt=unit_id)
         return self._x(ex).fetch_all(
             f"""
-            SELECT u.*, COALESCE(pr.project_full_name, pr.project_no || ' - ' || pr.project_name) AS project_name,
+            SELECT u.*,
+                   CASE WHEN COALESCE(u.project_id, 0) = 0 THEN '{NO_PROJECT}'
+                        WHEN pr.id IS NULL THEN 'مشروع رقم ' || u.project_id || ' (غير موجود)'
+                        ELSE COALESCE(pr.project_full_name, pr.project_no || ' - ' || pr.project_name) END AS project_name,
+                   CASE WHEN COALESCE(u.project_id, 0) = 0 THEN 'none'
+                        WHEN pr.id IS NULL THEN 'missing' ELSE 'ok' END AS project_state,
                    cu.customer_name, un.unit_name
               FROM ({union}) u
               LEFT JOIN biz.projects pr ON pr.id = u.project_id

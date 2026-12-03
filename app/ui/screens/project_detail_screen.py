@@ -79,6 +79,7 @@ CENTER_COLUMNS = {"serial", "entry_date", "quantity", *MONEY_COLUMNS}
 COLUMN_COLORS = {"revenue": BLUE, "expense": AMBER}
 # أعمدة المبالغ والكمية تُترك فارغة عند الصفر (كما في صورة الموافقة)، و«—» لاسم الصنف في دفعات العملاء.
 BLANK_ZERO = {"quantity", "price", "revenue", "expense"}
+ORPHAN_COLOR = "#B91C1C"       # «بدون مشروع» و«مشروع رقم N (غير موجود)» في عمود المشروع
 PART_ICONS = {"con": "🧱", "pur": "🧾", "exp": "💸", "pay": "💵", "wrk": "👷"}
 
 _ALIGN_RIGHT = Qt.AlignRight | Qt.AlignAbsolute | Qt.AlignVCenter       # تُحسب مرّة واحدة (أداء)
@@ -129,6 +130,7 @@ class ProjectDetailScreen(QWidget):
         root.addWidget(self._filters())
         root.addLayout(self._cards())
         root.addLayout(self._parts_strip())
+        root.addWidget(self._orphans_note())
         root.addWidget(self._table_card(), 1)
         root.addWidget(self._footer())
         self.show_report()
@@ -294,6 +296,31 @@ class ProjectDetailScreen(QWidget):
         row.addStretch(1)
         return row
 
+    def _orphans_note(self) -> QLabel:
+        """تنبيه بالسطور بلا مشروع أو على مشروع غير موجود (طلب المستخدم 2026-12-03) — يظهر عند وجودها فقط."""
+        note = QLabel("")
+        note.setObjectName("orphansNote")
+        note.setWordWrap(True)
+        note.setStyleSheet(f"QLabel#orphansNote {{ background:#FEF3C7; border:1px solid #FCD34D; border-radius:8px; "
+                           f"padding:5px 12px; color:#92400E; font-size:12px; font-weight:800; }}")
+        note.setVisible(False)
+        self.orphans_label = note
+        return note
+
+    def orphans_text(self) -> str:
+        """نصّ التنبيه (للشاشة والطباعة/Excel)؛ فارغ إن لم توجد سطور بلا مشروع."""
+        o = self.data.get("orphans") or {}
+        if not o.get("count"):
+            return ""
+        parts = []
+        if o["none"]["count"]:
+            parts.append(f"بدون مشروع: {o['none']['count']:,} سطرًا")
+        if o["missing"]["count"]:
+            numbers = "، ".join(str(p) for p in o["missing"]["projects"])
+            parts.append(f"على مشروع غير موجود ({numbers}): {o['missing']['count']:,} سطرًا")
+        return (f"منها {o['count']:,} سطرًا بلا مشروع صحيح ({' · '.join(parts)}) — إيرادات {plain(fmt_money(o['revenue']))}"
+                f" · مصروفات {plain(fmt_money(o['expense']))}؛ تدخل هذا التقرير كالأكسس ولا تدخل «أرباح المشاريع»")
+
     def _table_card(self) -> QFrame:
         card = QFrame()
         card.setObjectName("card")
@@ -394,6 +421,9 @@ class ProjectDetailScreen(QWidget):
         self.total_label.setStyleSheet(f"background:#E8F5EC; border:1px solid #BFE6CF; border-radius:8px; "
                                        f"padding:4px 14px; color:{tone}; font-size:16px; font-weight:900;")
         self.count_label.setText(f"{cards['rows']:,} سطرًا — مرتَّبة بالتاريخ")
+        note = self.orphans_text()
+        self.orphans_label.setText(f"⚠ {note}" if note else "")
+        self.orphans_label.setVisible(bool(note))
         self.fill_table()
 
     def visible_columns(self) -> list[str]:
@@ -433,8 +463,10 @@ class ProjectDetailScreen(QWidget):
         self.table.setRowCount(len(rows) + 1)                 # + صفّ الإجماليات
         colors = [COLUMN_COLORS.get(key) for key in columns]
         for index, row in enumerate(rows):
+            orphan = row.get("project_state", "ok") != "ok"
             for col, key in enumerate(columns):
-                self.table.setItem(index, col, self._item(cell_text(key, row.get(key)), key, fg=colors[col]))
+                fg = ORPHAN_COLOR if orphan and key == "project_name" else colors[col]
+                self.table.setItem(index, col, self._item(cell_text(key, row.get(key)), key, fg=fg))
         self._place_totals(len(rows), columns, cards)
         self.table.setUpdatesEnabled(True)
         wide = next((columns.index(k) for k in ("item_name", "description", "project_name") if k in columns), 0)
@@ -488,7 +520,9 @@ class ProjectDetailScreen(QWidget):
             parts.append(f"الفترة: {fmt_date(f.date_from) or '…'} إلى {fmt_date(f.date_to) or '…'}")
         rate = rate_text(self.data["cards"].get("rate", 0)) if self.data.get("cards") else "0%"
         parts.append(f"نسبة التكلفة الإضافية: {rate}")
-        return " · ".join(parts) if len(parts) > 1 else f"كلّ المشاريع · {parts[0]}"
+        text = " · ".join(parts) if len(parts) > 1 else f"كلّ المشاريع · {parts[0]}"
+        note = self.orphans_text()
+        return f"{text} — {note}" if note else text
 
     def print_document(self) -> rp.ReportDocument:
         """صفحة الطباعة (التصميم 1): الكروت الخمسة والأعمدة المختارة «للطباعة» والسطور وإجماليات المبالغ."""

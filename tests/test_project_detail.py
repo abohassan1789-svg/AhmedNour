@@ -162,6 +162,38 @@ def test_filters(env, kwargs, cards):
     assert _cards(env["service"].run(ReportFilters(**kwargs))) == cards
 
 
+ORPHANS = """
+INSERT INTO biz.bank_transactions (id, transaction_date, amount, project_id, company_employee_id, is_expense, customer_id)
+VALUES (20, '2025-08-31', 690000, 0, 0, false, 0);
+INSERT INTO biz.contractor_invoice_lines (invoice_id, item_name, quantity, price, project_id, customer_id, unit_id) VALUES
+  (2, 'سطر على مشروع محذوف', 2, 500, 36, 17, 0);
+"""
+
+
+def test_rows_without_a_valid_project_are_labelled_and_summed(env):
+    """طلب المستخدم (2026-12-03): السطر بلا مشروع «بدون مشروع»، وعلى مشروع محذوف «مشروع رقم 36 (غير موجود)»؛ يدخلان
+    التقرير على «الكلّ» كالأكسس، ومجموعهما يفسّر الفرق مع «أرباح المشاريع»."""
+    assert env["service"].run()["orphans"]["count"] == 0
+    env["db"].execute_script(ORPHANS)
+    data = env["service"].run()
+    assert _cards(data)[:2] == (580000 + 690000, 53000 + 1000)
+    names = {r["project_state"]: r["project_name"] for r in data["rows"] if r["project_state"] != "ok"}
+    assert names == {"none": "بدون مشروع", "missing": "مشروع رقم 36 (غير موجود)"}
+    o = data["orphans"]
+    assert (o["count"], o["revenue"], o["expense"]) == (2, 690000, 1000)
+    assert o["none"]["count"] == 1 and o["missing"]["projects"] == [36]
+    assert env["service"].run(ReportFilters(project_id=40))["orphans"]["count"] == 0     # مشروع محدَّد: لا سطور شاذّة
+    s = _screen(env)
+    assert s.orphans_label.isVisibleTo(s) and "منها 2 سطرًا بلا مشروع صحيح" in s.orphans_label.text()
+    assert "على مشروع غير موجود (36)" in s.orphans_label.text() and "690,000.00" in s.orphans_label.text()
+    assert "لا تدخل «أرباح المشاريع»" in s.filter_text()                  # يظهر في الطباعة وExcel أيضًا
+    row = next(r for r in range(s.table.rowCount() - 1) if s.table.item(r, 2).text() == "بدون مشروع")
+    assert s.table.item(row, 2).foreground().color().name().upper() == "#B91C1C"
+    s.project.set_value(40, "5 - عمارة لولوه")
+    s.show_report()
+    assert not s.orphans_label.isVisibleTo(s)
+
+
 def test_bad_period_is_a_business_error(env):
     with pytest.raises(BusinessError):
         env["service"].run(ReportFilters(date_from=dt.date(2026, 3, 1), date_to=dt.date(2026, 1, 1)))
