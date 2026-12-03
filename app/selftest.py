@@ -128,6 +128,20 @@ def run(argv: list[str]) -> int:
 
     check("Excel", excel)
 
+    def backup() -> str:
+        from app.config.paths import app_root
+        from app.services.backup_service import BackupService
+
+        service = BackupService(backup_dir=str(out / "Backups"), settings_path=str(out / "backup_settings.json"))
+        result = service.create_backup("manual")
+        if not result.success:
+            raise RuntimeError(result.error_message)
+        bundled = app_root() / "pgtools" / "pg_dump.exe"
+        return (f"{result.file_name} ({Path(result.file_path).stat().st_size / 1024:,.0f} ك.ب) · pg_dump: "
+                f"{service.pg_dump_path} · المرفق: {'موجود' if bundled.exists() else 'غير موجود'}")
+
+    check("النسخ الاحتياطي (pg_dump)", backup)
+
     reset_db()
     (out / "selftest.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
     return 1 if failed else 0

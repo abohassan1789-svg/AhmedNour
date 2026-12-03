@@ -32,4 +32,13 @@ def logs_dir() -> Path:
     return user_data_dir() / "logs"
 
 
+def machine_data_dir() -> Path:
+    """%ProgramData%\\AHN_Contracting (على مستوى الجهاز: ملف الاتصال وإعدادات النسخ الاحتياطي ومجلّد النسخ)
+    — وإلا فمجلّد ``data`` بجوار البرنامج."""
+    program_data = os.getenv("ProgramData")
+    if os.name == "nt" and program_data:
+        return Path(program_data) / APP_DIRNAME
+    return app_root() / "data"
+
+
 # المرفقات داخل قاعدة البيانات (المرحلة 8-ب — القرار 11): لا مجلّد مرفقات على الجهاز.

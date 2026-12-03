@@ -44,6 +44,23 @@ def _critical(title: str, text: str) -> None:
     box.exec()
 
 
+def _startup_backup(splash) -> None:  # noqa: ANN001
+    """النسخة الاحتياطية عند الفتح (منقولة من HrGAD): بعد تجهيز القاعدة وقبل الدخول، مرّة في اليوم على الأكثر،
+    حسب الإعداد، وتُسجَّل نتيجتها في سجلّ النسخ. **لا تمنع فتح البرنامج أبدًا** مهما حدث."""
+    try:
+        from app.services.backup_service import BackupService
+
+        service = BackupService()
+        if service.is_backup_on_startup_enabled():
+            splash.set_step(100, "نسخة احتياطية لقاعدة البيانات…")
+        result = service.run_startup_backup()
+        if result is not None:
+            logger.info("النسخة الاحتياطية عند الفتح: %s %s", "ناجحة" if result.success else "فاشلة",
+                        result.file_name if result.success else result.error_message)
+    except Exception:  # noqa: BLE001
+        logger.warning("تعذّرت النسخة الاحتياطية عند الفتح", exc_info=True)
+
+
 def run_app() -> int:
     setup_logging()
     logger.info("تشغيل %s", APP_TITLE)
@@ -78,6 +95,8 @@ def run_app() -> int:
     splash.show()
     app.processEvents()
     result = prepare_database(get_db(), step=splash.set_step)
+    if result.ok:
+        _startup_backup(splash)
     splash.close()
     if not result.ok:
         _critical("تنبيه قاعدة البيانات", result.message)
@@ -114,17 +133,38 @@ def run_app() -> int:
 
     window = MainWindow(auth)
     window.showMaximized()
+    from PySide6.QtCore import QTimer
+
+    from app.ui.screens.backup_screen import ask_backup_dir_first_time
+
+    # مجلّد النسخ الاحتياطي: يختاره المستخدم مرّة واحدة إن لم يُختر في المثبّت (قرار المستخدم 2026-12-03).
+    QTimer.singleShot(400, lambda: ask_backup_dir_first_time(window))
     code = app.exec()
     auth.logout()          # إن أُغلق بطريقة أخرى (إطفاء الجهاز) يُسجَّل وقت الخروج أيضًا
     reset_db()
     return code
 
 
+def open_backups_folder() -> int:
+    """يفتح مجلّد النسخ الحالي في المستكشف (المختار في المثبّت أو المغيَّر من البرنامج)."""
+    import os
+
+    from app.services.backup_service import BackupService
+
+    try:
+        os.startfile(BackupService().ensure_backup_dir())  # noqa: S606 — مجلّد على الجهاز
+    except OSError:
+        return 1
+    return 0
+
+
 def main() -> None:
-    if "--setup-connection" in sys.argv[1:]:      # يستدعيه المثبّت دون واجهة (انظر app/setup_cli.py)
+    if {"--setup-connection", "--prepare-update"} & set(sys.argv[1:]):   # يستدعيه المثبّت دون واجهة (app/setup_cli.py)
         from app.setup_cli import run_setup
 
         sys.exit(run_setup(sys.argv[1:]))
+    if "--open-backups" in sys.argv[1:]:          # اختصار «مجلّد النسخ الاحتياطي» في قائمة ابدأ: المجلّد الحالي دائمًا
+        sys.exit(open_backups_folder())
     if "--selftest" in sys.argv[1:]:              # فحص الحزمة المثبّتة (انظر app/selftest.py)
         from app.selftest import run as run_selftest
 

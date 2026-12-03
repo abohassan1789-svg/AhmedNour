@@ -43,6 +43,19 @@ def temp_config(tmp_path, monkeypatch):
     return path
 
 
+@pytest.fixture(autouse=True)
+def temp_backup_settings(tmp_path, monkeypatch):
+    """النسخ الاحتياطي في الاختبارات: إعدادات ومجلّد مؤقّتان (لا يُمسّ %ProgramData%)، والنسخ التلقائي
+    عند الفتح والإغلاق متوقّف (اختبارات الواجهة الرئيسية تُغلقها) إلا في اختباراته."""
+    import json as _json
+
+    settings = tmp_path / "backup_settings.json"
+    settings.write_text(_json.dumps({"backup_on_startup": False, "backup_on_shutdown": False}), encoding="utf-8")
+    monkeypatch.setenv("AHN_BACKUP_SETTINGS_PATH", str(settings))
+    monkeypatch.setenv("AHN_BACKUP_DIR", str(tmp_path / "Backups"))
+    return settings
+
+
 # ---- خادم PostgreSQL مؤقّت للاختبارات ----------------------------------------
 def _pg_bin() -> Path | None:
     explicit = os.environ.get("AHN_PG_BIN")

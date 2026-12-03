@@ -195,6 +195,11 @@ SECTIONS: tuple[Section, ...] = (
             Target("login_logs", "سجلّ الدخول", "Login Log", icon="🕘", actions=("view", "export")),
             Target("audit_log", "سجلّ التعديلات", "Audit Log", icon="📜", actions=("view", "export")),
         ), icon="🕘"),
+        # منقولة من برنامج HrGAD (طلب المستخدم 2026-12-03): عرض = فتح الشاشة · إضافة = نسخة يدوية ·
+        # حفظ = حفظ الإعدادات · حذف = حذف نسخة.
+        Group("قاعدة البيانات", (
+            Target("backup", "النسخ الاحتياطي", "Backup", icon="🗄", actions=("view", "create", "save", "delete")),
+        ), icon="🗄"),
     )),
 )
 

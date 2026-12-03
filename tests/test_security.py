@@ -121,7 +121,7 @@ def test_migration_creates_security_tables(sec_db):
     tables = {r["tablename"] for r in sec_db.fetch_all("SELECT tablename FROM pg_tables WHERE schemaname='sec'")}
     assert {"roles", "app_users", "permissions", "role_permissions", "user_permissions",
             "user_login_logs", "audit_log"} <= tables
-    assert migrator.current_version(sec_db) == 5  # 0003 = جداول الأكسس، 0004 = الفهارس، 0005 = المرفقات
+    assert migrator.current_version(sec_db) == 6  # 0003 = جداول الأكسس، 0004 = الفهارس، 0005 = المرفقات، 0006 = النسخ الاحتياطي
 
 
 def test_every_reference_column_is_indexed(sec_db):
@@ -146,7 +146,7 @@ def test_startup_reports_first_admin_needed(temp_db):
     first = prepare_database(temp_db)
     assert first.ok, first.message
     assert first.needs_admin and first.applied_now == ["0001_schemas", "0002_security", "0003_access_tables", "0004_indexes",
-                                                        "0005_attachments"]
+                                                        "0005_attachments", "0006_backup_logs"]
     assert first.permissions["total"] == len(reg.build_permission_rows())
     again = prepare_database(temp_db)                     # المرّة الثانية: لا سكريبتات جديدة
     assert again.ok and again.applied_now == [] and again.needs_admin
@@ -324,7 +324,7 @@ def test_grouped_matrix_follows_sidebar(sec_db):
     # العملاء · المشاريع · أعمال إضافية · أرباح المشاريع · التقرير التفصيلي للمشروع (10-أ، 2026-12-03)
     assert proj_header == {"kind": "header", "gid": "proj", "level": 0, "title": "🏗  المشاريع", "count": 5}
     sys_header = next(e for e in entries if e["kind"] == "header" and e["gid"] == "sys")
-    assert sys_header["count"] == 5
+    assert sys_header["count"] == 6      # + النسخ الاحتياطي (2026-12-03)
     targets = [e["row"]["target_code"] for e in entries if e["kind"] == "target"]
     assert targets == [t.code for s in reg.SECTIONS for t in s.targets()]
 

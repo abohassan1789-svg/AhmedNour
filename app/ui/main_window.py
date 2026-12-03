@@ -138,6 +138,8 @@ class MainWindow(QMainWindow):
         self._pending_section: str | None = None
         self._filter_on = False
         self._quitting = False
+        self._shutdown_backup_done = False
+        self._opened_by = SESSION.user_id    # «أنشئ بواسطة» للنسخة عند الإغلاق (الخروج يمسح الجلسة قبل الإغلاق)
         self.tree = menu_tree(self._can)
         self._by_id = {sec["id"]: sec for sec in self.tree}
 
@@ -638,4 +640,25 @@ class MainWindow(QMainWindow):
                 self, LOGOUT_TEXT, f"لإغلاق البرنامج اضغط «{LOGOUT_TEXT}» في آخر الشريط الأخضر."))
             return
         self.close_popup()
+        self._shutdown_backup()
         super().closeEvent(event)
+
+    def _shutdown_backup(self) -> None:
+        """النسخة الاحتياطية عند الإغلاق (منقولة من HrGAD): مرّة في اليوم على الأكثر، حسب الإعداد.
+        **لا تمنع إغلاق البرنامج أبدًا** — وفشلها أو غياب الوحدة لا يوقف شيئًا."""
+        if self._shutdown_backup_done:
+            return
+        self._shutdown_backup_done = True
+        try:
+            from app.services.backup_service import BackupService
+
+            service = BackupService()
+            if not service.is_backup_on_shutdown_enabled():
+                return
+            QApplication.setOverrideCursor(Qt.WaitCursor)
+            try:
+                service.run_shutdown_backup(created_by=SESSION.user_id or self._opened_by)
+            finally:
+                QApplication.restoreOverrideCursor()
+        except Exception:  # noqa: BLE001
+            pass

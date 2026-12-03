@@ -45,6 +45,12 @@ def _audit_log() -> QWidget:
     return AuditLogScreen()
 
 
+def _backup() -> QWidget:
+    from app.ui.screens.backup_screen import BackupManagementScreen
+
+    return BackupManagementScreen()
+
+
 def _suppliers() -> QWidget:
     from app.ui.screens.suppliers_screen import SuppliersScreen
 
@@ -231,6 +237,8 @@ SCREEN_FACTORIES: dict[str, ScreenFactory] = {
     "user_permissions": _user_permissions,
     "login_logs": _login_logs,
     "audit_log": _audit_log,
+    # النسخ الاحتياطي — منقول من HrGAD (2026-12-03)
+    "backup": _backup,
     # شاشات الأكسس (المرحلة 8) بالترتيب المعتمد
     "suppliers": _suppliers,
     "purchase_items": _purchase_items,
