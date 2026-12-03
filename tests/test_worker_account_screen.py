@@ -36,7 +36,7 @@ from app.services.subcontract_service import (
 )
 from app.services.user_service import UserService
 from app.services.worker_account_service import WORKER_MISSING, WORKER_REQUIRED, WorkerAccountService
-from app.ui.common import messages
+from app.ui.common import messages, print_choices
 from tests.sec_helpers import ADMIN, ADMIN_PW, FAST, seed_admin
 from tests.test_subcontracts_screen import select_rows
 
@@ -83,6 +83,7 @@ def env(qapp, temp_db, monkeypatch, tmp_path):
     SESSION.clear()
     assert AuthService(temp_db, hasher=FAST).login(ADMIN, ADMIN_PW).ok
     shown: list[str] = []
+    monkeypatch.setattr(print_choices, "choices_path", lambda: tmp_path / "print_choices.json")
     monkeypatch.setattr(messages, "ask_save", lambda _p: True)
     monkeypatch.setattr(messages, "ask_yes_no", lambda _p, _t, _x: True)
     monkeypatch.setattr(messages, "show_saved", lambda _p: shown.append("saved"))
@@ -364,12 +365,33 @@ def test_export_print_and_pdf(env):
     assert sum(lines.cell(r, 7).value for r in range(2, 8)) == 4955
     go_to(screen, 246)
     page = screen.print_html()
-    assert "حركة حساب عامل — Worker Account Entry" in page and "نارين البنقالى ومجموعته" in page
-    assert "Worker Name" in page and "Project</th>" not in page and "3,300.00" in page
-    pdf = env["tmp"] / screen.pdf_name()
-    screen.write_pdf(pdf)
-    assert pdf.exists() and pdf.stat().st_size > 1000
-    assert pdf.name == "حركة حساب عامل 246 - نارين البنقالى ومجموعته.pdf"
+    assert "حركة حساب عامل" in page and "رقم 246" in page and "نارين البنقالى ومجموعته" in page
+    assert "اسم العامل" in page and "اسم المشروع" not in page and "3,300.00" in page and "إجمالى الحركة" in page
+    assert "ثلاثة" in page and "رقم الشيك" not in page
+    assert screen.pdf_name() == "حركة حساب عامل 246 - نارين البنقالى ومجموعته.pdf"
+    doc = screen.print_document()
+    assert [label for label, _v in doc.cards][:2] == ["اسم العامل", "نوع الحركة"]
+    assert [c.key for c in doc.columns][:3] == ["seq", "item_name", "quantity"]
+
+
+def test_print_dialog_pdf_and_no_worker(env, monkeypatch):
+    from app.ui.common import html_print
+    from app.ui.common.print_choices import PrintChoiceDialog
+
+    screen = make_screen(env)
+    go_to(screen, 246)
+    dialog = PrintChoiceDialog(screen.print_choices())
+    assert len(dialog.boxes) == 8 + 8 and dialog.boxes["owner"].text() == "اسم العامل"
+    assert dialog.boxes["invoice_no"].text() == "رقم الحركة" and dialog.boxes["col_item_name"].text() == "البيان"
+    pdf = env["tmp"] / "entry.pdf"
+    assert html_print.html_to_pdf(screen.print_html(), pdf) == 1
+    calls = []
+    monkeypatch.setattr(html_print, "preview_pdf", lambda title, page: calls.append(title))
+    monkeypatch.setattr(PrintChoiceDialog, "exec", lambda self: self.preview_button.click() or 1)
+    screen.print_button.click()
+    assert calls == ["حركة حساب عامل 246"]
+    go_to(screen, 156)                                                      # حركة بلا عامل
+    assert "— بدون عامل —" in screen.print_html()
 
 
 def test_few_queries_per_record(env):

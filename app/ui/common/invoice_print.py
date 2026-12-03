@@ -144,7 +144,10 @@ def build_invoice_html(doc: InvoicePrint) -> str:
     head = (f"<div class=hd>{img}<div><h1>{esc(doc.title)}</h1><small>{subtitle}</small></div>"
             f"<div class=sp></div>{badge}</div>")
     cards = "".join(f"<div><span>{esc(label)}</span>{esc(cell_text(value))}</div>" for label, value in doc.cards)
-    cards_html = f"<div class=inf>{cards}</div>" if cards else ""
+    count = len(doc.cards)
+    columns_n = count if 1 <= count <= 5 else (3 if count == 6 else 4)       # صفّ واحد حتى خمس خانات
+    cards_html = (f"<div class=inf style='grid-template-columns:repeat({columns_n},1fr)'>{cards}</div>"
+                  if cards else "")
 
     cols = doc.columns
     heads = "".join(f"<th>{esc(c.title)}</th>" for c in cols)

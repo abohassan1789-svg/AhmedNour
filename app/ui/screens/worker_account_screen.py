@@ -39,8 +39,10 @@ from PySide6.QtWidgets import QWidget
 
 from app.repositories.contractor_repository import CASH
 from app.services.worker_account_service import WorkerAccountService
-from app.ui.screens.subcontracts_screen import SubcontractsScreen, cell, qty_text
-from app.ui.screens.suppliers_screen import fmt_date, fmt_money
+from app.ui.common.print_choices import ChoiceItem
+from app.ui.screens.purchase_invoice_screen import print_sections
+from app.ui.screens.subcontracts_screen import PRINT_COLUMNS, SubcontractsScreen, cell, qty_text
+from app.ui.screens.suppliers_screen import fmt_money
 
 NO_WORKER = "— بدون عامل —"                 # الحركات 156 و208 و357 في الأكسس بلا عامل
 PICK = "— اختر —"
@@ -67,6 +69,12 @@ def _line_excel_cell(key: str, value: Any, row: dict) -> Any:
     if key == "entry_id":
         return value
     return cell(key, value, row)
+
+
+PRINT_FIELDS = (ChoiceItem("invoice_no", "رقم الحركة"), ChoiceItem("invoice_date", "التاريخ"),
+                ChoiceItem("owner", "اسم العامل"), ChoiceItem("invoice_type", "نوع الحركة"),
+                ChoiceItem("payment_type", "نوع الدفع"), ChoiceItem("cheque_no", "رقم الشيك"),
+                ChoiceItem("amount_paid", "قيمة الدفعة"), ChoiceItem("words", "المبلغ بالحروف"))
 
 
 class WorkerAccountScreen(SubcontractsScreen):
@@ -174,18 +182,20 @@ class WorkerAccountScreen(SubcontractsScreen):
             return False
         return True
 
-    # ---- الطباعة «حركة حساب عامل» -------------------------------------------------
-    def print_fields(self, record: dict) -> list[tuple[str, str, Any]]:
-        """رأس الحركة: لا مشروع في الرأس (لكلّ بند مشروعه في جدول البنود)."""
-        fields = [("رقم الحركة", "Entry No", record.get("id")),
-                  ("التاريخ", "Date", fmt_date(record.get("invoice_date"))),
-                  ("إسم العامل", "Worker Name", record.get("worker_name") or NO_WORKER),
-                  ("نوع الحركة", "Type", record.get("invoice_type")),
-                  ("نوع الدفع", "Payment", record.get("payment_type"))]
+    # ---- الطباعة «حركة حساب عامل» (القالب المشترك نفسه؛ لا مشروع في الرأس: لكلّ بند مشروعه) ----------
+    PRINT_ID = "worker_account_entry"
+    PRINT_SECTIONS = print_sections(PRINT_FIELDS, PRINT_COLUMNS)
+    PRINT_COLUMNS = PRINT_COLUMNS
+    PRINT_TOTAL_LABEL = "إجمالى الحركة"
+
+    def print_cards(self, record: dict) -> list[tuple[str, str, Any]]:
+        cards = [("owner", "اسم العامل", record.get("worker_name") or NO_WORKER),
+                 ("invoice_type", "نوع الحركة", record.get("invoice_type")),
+                 ("payment_type", "نوع الدفع", record.get("payment_type"))]
         if record.get("payment_type") == CASH:
-            fields += [("رقم الشيك", "Cheque No", record.get("cheque_no")),
-                       ("قيمة الدفعة", "Amount Paid", fmt_money(record.get("amount_paid") or 0))]
-        return fields
+            cards += [("cheque_no", "رقم الشيك", record.get("cheque_no")),
+                      ("amount_paid", "قيمة الدفعة", fmt_money(record.get("amount_paid") or 0))]
+        return cards
 
 
 __all__ = ["NO_WORKER", "WorkerAccountScreen", "qty_text"]

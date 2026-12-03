@@ -21,7 +21,6 @@ from typing import Any
 
 from app.database.db import Database, get_db
 from app.repositories.purchase_invoice_repository import PURCHASE, PurchaseInvoiceRepository
-from app.repositories.receipt_repository import ReceiptRepository
 from app.repositories.supplier_repository import CASH, CREDIT, SupplierRepository
 from app.services.attachment_service import delete_record_attachments
 from app.services.audit_service import AuditService
@@ -29,9 +28,8 @@ from app.services.concurrency import ConcurrencyGuard
 from app.services.errors import BusinessError
 from app.services.permission_service import PermissionService
 from app.services.project_service import parse_number
-from app.services.receipt_service import DEFAULT_CURRENCY
+from app.services.print_words import total_in_words
 from app.services.supplier_service import account_totals, money, statement_rows
-from app.services.tafqit import amount_in_words
 
 ENTITY = "biz.purchase_invoices"
 ENTITY_LABEL = "فاتورة شراء"
@@ -128,9 +126,7 @@ class PurchaseInvoiceService:
     def amount_words(self, amount: Any) -> str:
         """«المبلغ بالحروف» للطباعة: تفقيط سند الصرف نفسه (``NoToTxt``) بعملة الشركة (``company_info``)."""
         PermissionService.require(f"{PERM}.view")
-        row = ReceiptRepository(self.db).currency() or {}
-        return amount_in_words(float(amount or 0), row.get("currency_name_1") or DEFAULT_CURRENCY[0],
-                               row.get("currency_name_2") or DEFAULT_CURRENCY[1]).strip()
+        return total_in_words(self.db, amount)
 
     def suppliers(self) -> list[dict[str, Any]]:
         PermissionService.require(f"{PERM}.view")

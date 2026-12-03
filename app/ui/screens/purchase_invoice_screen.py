@@ -117,11 +117,16 @@ PRINT_COLUMNS = (PrintCol("seq", "م", "center"), PrintCol("item_name", "الص�
                  PrintCol("project_name", "المشروع"), PrintCol("customer_name", "العميل"),
                  PrintCol("unit_name", "الوحدة", "center"), PrintCol("notes", "ملاحظات البند"))
 PRINT_LOCKED = {"seq", "total"}                      # «م» والإجمالى ظاهران دائمًا
-PRINT_SECTIONS = (
-    ChoiceSection("fields", "بيانات الفاتورة", "📋", PRINT_FIELDS),
-    ChoiceSection("columns", "أعمدة البنود", "📑",
-                  tuple(ChoiceItem(f"col_{c.key}", c.title, c.key in PRINT_LOCKED) for c in PRINT_COLUMNS)),
-)
+
+
+def print_sections(fields: tuple[ChoiceItem, ...], columns: tuple[PrintCol, ...]) -> tuple[ChoiceSection, ...]:
+    """قسما نافذة الطباعة: «بيانات الفاتورة» (خانات الرأس) و«أعمدة البنود»."""
+    return (ChoiceSection("fields", "بيانات الفاتورة", "📋", fields),
+            ChoiceSection("columns", "أعمدة البنود", "📑",
+                          tuple(ChoiceItem(f"col_{c.key}", c.title, c.key in PRINT_LOCKED) for c in columns)))
+
+
+PRINT_SECTIONS = print_sections(PRINT_FIELDS, PRINT_COLUMNS)
 NUMBER_TAKEN = "⚠ رقم الفاتورة مستخدم في فاتورة أخرى"
 OTHER_PROJECT_UNIT = "وحدة من مشروع آخر (كما في الأكسس)"
 
@@ -1106,41 +1111,54 @@ class PurchaseInvoiceScreen(BaseScreen):
         return True
 
     # ---- الطباعة (HTML ← PDF) ------------------------------------------------------
+    # قالب واحد مشترك (``invoice_print.py``) تستعمله هذه الشاشة وورثتها (عقود مقاولي الباطن وحساب العمّال)؛
+    # وتتغيّر الأعمدة والخانات عبر هذه الخصائص والخطّافات فقط.
     PRINT_ID = "purchase_invoice"
     PRINT_SECTIONS = PRINT_SECTIONS
     PRINT_COLUMNS = PRINT_COLUMNS
+    PRINT_TOTAL_LABEL = "إجمالى الفاتورة"
+    PRINT_NUMBER_KEY = "invoice_no"                  # رقم الفاتورة في السجلّ (في العقود والحركات هو ``id``)
 
     def print_choices(self) -> PrintChoices:
         """اختيار المستخدم الحالي لما يظهر في هذه الطباعة (الكلّ افتراضيًّا)."""
         return PrintChoices(self.PRINT_ID, SESSION.username, self.PRINT_SECTIONS)
 
+    def print_cards(self, record: dict) -> list[tuple[str, str, Any]]:
+        """خانات رأس الطباعة بالترتيب: (المفتاح في النافذة، التسمية، القيمة)."""
+        return [("supplier", "اسم المورد", record.get("supplier_name")),
+                ("invoice_type", "نوع الفاتورة", record.get("invoice_type")),
+                ("payment_type", "نوع الدفع", record.get("payment_type")),
+                ("amount_paid", "قيمة الدفعة", fmt_money(record.get("amount_paid") or 0))]
+
+    def print_quantity(self, value: Any) -> str:
+        return str(value if value is not None else "")
+
+    def print_notes(self, record: dict) -> str | None:
+        return (str(record.get("notes") or "").strip() or None)
+
     def print_document(self, choices: PrintChoices | None = None) -> InvoicePrint:
-        """مستند القالب المشترك للفاتورة الحالية وفق ``choices`` (الخانات والأعمدة المحدَّدة فقط)."""
+        """مستند القالب المشترك للسجلّ الحالي وفق ``choices`` (الخانات والأعمدة المحدَّدة فقط)."""
         choices = choices or self.print_choices()
         record = self.current_record or {}
         lines = self.service.lines(int(record["id"]))
         total = sum(float(l["total"] or 0) for l in lines)
-        show = lambda key: choices.shown(key)  # noqa: E731
-        values = {"supplier": ("اسم المورد", record.get("supplier_name")),
-                  "invoice_type": ("نوع الفاتورة", record.get("invoice_type")),
-                  "payment_type": ("نوع الدفع", record.get("payment_type")),
-                  "amount_paid": ("قيمة الدفعة", fmt_money(record.get("amount_paid") or 0))}
-        cards = [values[k] for k in ("supplier", "invoice_type", "payment_type", "amount_paid") if show(k)]
+        show = choices.shown
+        cards = [(label, value) for key, label, value in self.print_cards(record) if show(key)]
         columns = [c for c in self.PRINT_COLUMNS if show(f"col_{c.key}")]
-        formats = {"seq": lambda l, i: str(i), "quantity": lambda l, i: str(l["quantity"] if l["quantity"] is not None else ""),
+        formats = {"seq": lambda l, i: str(i), "quantity": lambda l, i: self.print_quantity(l["quantity"]),
                    "price": lambda l, i: fmt_money(l["price"] or 0), "total": lambda l, i: fmt_money(l["total"] or 0)}
         rows = []
         for index, line in enumerate(lines, 1):
             rows.append({c.key: (formats[c.key](line, index) if c.key in formats else str(line.get(c.key) or ""))
                          for c in columns})
-        number = str(record.get("invoice_no") or "")
+        number = str(record.get(self.PRINT_NUMBER_KEY) or "")
         return InvoicePrint(
             title=self.PRINT_TITLE, footer_title=f"{self.PRINT_TITLE} رقم {number}",
             number=number if show("invoice_no") else None,
             date=fmt_date(record.get("invoice_date")) if show("invoice_date") else None,
-            cards=cards, columns=columns, rows=rows, total=fmt_money(total),
+            cards=cards, columns=columns, rows=rows, total_label=self.PRINT_TOTAL_LABEL, total=fmt_money(total),
             words=self.service.amount_words(total) if show("words") else None,
-            notes=(str(record.get("notes") or "").strip() or None) if show("notes") else None,
+            notes=self.print_notes(record) if show("notes") else None,
             printed_by=SESSION.username or "")
 
     def print_html(self, choices: PrintChoices | None = None) -> str:
@@ -1150,7 +1168,7 @@ class PurchaseInvoiceScreen(BaseScreen):
         """«طباعة»: نافذة «ما الذي يظهر في الطباعة؟» ثم المعاينة أو الطباعة أو حفظ PDF."""
         if self.current_id is None or not self.can("print"):
             return
-        number = (self.current_record or {}).get("invoice_no", "")
+        number = (self.current_record or {}).get(self.PRINT_NUMBER_KEY, "")
         choices = self.print_choices()
         dialog = PrintChoiceDialog(choices, subtitle=f"{self.PRINT_TITLE} رقم {number} — اختر البيانات ثم اضغط «معاينة»",
                                    parent=self)
@@ -1159,15 +1177,18 @@ class PurchaseInvoiceScreen(BaseScreen):
         if dialog.exec() and dialog.action:
             self.run_print(dialog.action, choices)
 
+    def pdf_name(self) -> str:
+        return f"{self.PRINT_TITLE} {(self.current_record or {}).get(self.PRINT_NUMBER_KEY, '')}.pdf"
+
     def run_print(self, action: str, choices: PrintChoices | None = None) -> None:
-        number = (self.current_record or {}).get("invoice_no", "")
+        number = (self.current_record or {}).get(self.PRINT_NUMBER_KEY, "")
         title = f"{self.PRINT_TITLE} {number}"
         try:
             page = self.print_html(choices)
             if action == PREVIEW:
                 html_print.preview_pdf(title, page)
             elif action == PDF:
-                html_print.save_pdf_dialog(self, title, page, f"{title}.pdf")
+                html_print.save_pdf_dialog(self, title, page, self.pdf_name())
             else:
                 html_print.print_dialog(self, title, page)
         except Exception as exc:  # noqa: BLE001

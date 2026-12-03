@@ -36,13 +36,10 @@
 
 from __future__ import annotations
 
-import datetime as dt
-import html
 from pathlib import Path
 from typing import Any
 
 from PySide6.QtCore import QStringListModel, Qt
-from PySide6.QtGui import QTextDocument
 from PySide6.QtWidgets import (
     QComboBox,
     QCompleter,
@@ -54,12 +51,10 @@ from PySide6.QtWidgets import (
     QPushButton,
     QSizePolicy,
     QTableWidgetItem,
-    QToolBar,
     QWidget,
 )
 
 from app.repositories.contractor_repository import CASH
-from app.security.session import SESSION
 from app.services.errors import BusinessError
 from app.services.subcontract_service import (
     ITEM_REQUIRED,
@@ -72,9 +67,11 @@ from app.services.subcontract_service import (
     line_quantity,
 )
 from app.ui.common import messages
+from app.ui.common.invoice_print import PrintCol
+from app.ui.common.print_choices import ChoiceItem
 from app.ui.common.base_screen import RIGHT, export_rows_to_excel
 from app.ui.screens.projects_screen import SI_BLUE, SI_GREEN, SI_MUTED, SI_RED, SI_TEXT, InfoCard, si_button_qss
-from app.ui.screens.purchase_invoice_screen import PurchaseInvoiceScreen, cell as purchase_cell
+from app.ui.screens.purchase_invoice_screen import PurchaseInvoiceScreen, cell as purchase_cell, print_sections
 from app.ui.screens.suppliers_screen import fmt_date, fmt_money, wide_column
 
 LOOKUP_COLUMNS = [("invoice_no", "رقم الفاتورة"), ("invoice_date", "التاريخ"), ("contractor_name", "المقاول"),
@@ -89,6 +86,14 @@ EXPORT_COLUMNS = [("invoice_no", "رقم الفاتورة"), ("invoice_date", "�
                   ("amount_paid", "قيمة الدفعة"), ("lines_count", "عدد البنود"), ("lines_total", "إجمالي الفاتورة"),
                   ("saved_text", "حفظ الفاتورة")]
 ITEM_COL, QTY_COL, PRICE_COL = 1, 2, 3
+PRINT_FIELDS = (ChoiceItem("invoice_no", "رقم الفاتورة"), ChoiceItem("invoice_date", "التاريخ"),
+                ChoiceItem("owner", "اسم المقاول"), ChoiceItem("project", "المشروع"),
+                ChoiceItem("payment_type", "نوع الدفع"), ChoiceItem("cheque_no", "رقم الشيك"),
+                ChoiceItem("amount_paid", "قيمة الدفعة"), ChoiceItem("words", "المبلغ بالحروف"))
+PRINT_COLUMNS = (PrintCol("seq", "م", "center"), PrintCol("item_name", "البيان"), PrintCol("quantity", "الكمية", "center"),
+                 PrintCol("price", "السعر", "center"), PrintCol("total", "الإجمالى", "center"),
+                 PrintCol("project_name", "المشروع"), PrintCol("customer_name", "العميل"),
+                 PrintCol("unit_name", "الوحدة", "center"))
 STATUS_SAVED, STATUS_UNSAVED, STATUS_NEW = "محفوظة", "غير محفوظة", "جديدة"
 
 
@@ -129,6 +134,7 @@ class SubcontractsScreen(PurchaseInvoiceScreen):
     EDITABLE_COLS = (ITEM_COL, QTY_COL, PRICE_COL)
     LOOKUP_HINT = "🔍 ابحث برقم الفاتورة أو التاريخ أو المقاول أو الإجمالي…"
     PRINT_TITLE = "فاتورة مقاول"
+    PRINT_TOTAL_LABEL = "إجمالى الفاتورة"
     FORMATTER = staticmethod(cell)
     ITEM_COLUMNS = ITEM_COLUMNS
     EXPORT_COLUMNS = EXPORT_COLUMNS
@@ -677,93 +683,32 @@ class SubcontractsScreen(PurchaseInvoiceScreen):
     def export_rows(self) -> list[dict]:
         return self.service.overview()
 
-    def print_html(self) -> str:
-        """«فاتورة مقاول» (بدل التقرير ``PrintSalles``): الرأس بالعربية والإنجليزية، والبنود بمشاريعها، والإجمالى."""
-        record = self.current_record or {}
-        lines = self.service.lines(int(record["id"]))
-        esc = lambda v: html.escape(str(v if v is not None else ""))  # noqa: E731
-        fields = self.print_fields(record)
-        info_rows = "".join(f"<tr><th>{a}</th><td>{esc(v)}</td><th>{b}</th></tr>" for a, b, v in fields)
-        body = "".join(
-            f"<tr><td>{i + 1}</td><td>{esc(l['item_name'])}</td><td>{qty_text(l['quantity'])}</td>"
-            f"<td>{fmt_money(l['price'])}</td><td>{fmt_money(l['total'])}</td><td>{esc(l['project_name'])}</td>"
-            f"<td>{esc(l['unit_name'])}</td></tr>" for i, l in enumerate(lines))
-        total = sum(float(l["total"] or 0) for l in lines)
-        table = '<table border="1" cellspacing="0" cellpadding="4" width="100%">'
-        return f"""
-        <html dir="rtl"><body style="font-family:'Segoe UI'; font-weight:bold;">
-        <h2 style="color:{SI_GREEN}; text-align:center">{esc(self.TEXTS["print_heading"])}</h2>
-        {table}{info_rows}</table>
-        <h3 style="color:{SI_GREEN}">البنود ({len(lines)})</h3>
-        {table}<tr><th>م<br>No</th><th>البيان<br>Description</th><th>الكمية<br>Quantity</th><th>السعر<br>Price</th>
-        <th>الإجمالي<br>SubTotal</th><th>المشروع</th><th>الوحدة</th></tr>{body}</table>
-        <h3>الإجمالى — Total: {fmt_money(total)}</h3>
-        <p>طُبع في {dt.datetime.now():%d/%m/%Y %H:%M} — المستخدم: {esc(SESSION.username)}</p>
-        </body></html>"""
+    # ---- الطباعة «فاتورة مقاول» (القالب المشترك «كحلي ومرجاني» — قرار المستخدم 2026-12-03) ---------
+    PRINT_ID = "subcontract_invoice"
+    PRINT_SECTIONS = print_sections(PRINT_FIELDS, PRINT_COLUMNS)
+    PRINT_COLUMNS = PRINT_COLUMNS
+    PRINT_NUMBER_KEY = "id"                              # رقم الفاتورة تلقائي (``id``) كما في الأكسس
 
-    def print_fields(self, record: dict) -> list[tuple[str, str, Any]]:
-        """بيانات رأس الطباعة: (العنوان بالعربية، بالإنجليزية، القيمة)."""
-        fields = [("رقم الفاتورة", "Invoice No", record.get("id")),
-                  ("التاريخ", "Date", fmt_date(record.get("invoice_date"))),
-                  ("إسم المقاول", "Contractor Name", record.get("contractor_name")),
-                  ("المشروع", "Project", record.get("project_name") or "—"),
-                  ("نوع الدفع", "Payment", record.get("payment_type"))]
+    def print_cards(self, record: dict) -> list[tuple[str, str, Any]]:
+        """رأس الطباعة كما في ``PrintSalles``: المقاول والمشروع ونوع الدفع، والشيك والدفعة عند «نقدى» فقط."""
+        cards = [("owner", self.TEXTS["owner"], record.get(self.OWNER_NAME)),
+                 ("project", "المشروع", record.get("project_name") or "—"),
+                 ("payment_type", "نوع الدفع", record.get("payment_type"))]
         if record.get("payment_type") == CASH:
-            fields += [("رقم الشيك", "Cheque No", record.get("cheque_no")),
-                       ("قيمة الدفعة", "Amount Paid", fmt_money(record.get("amount_paid") or 0))]
-        return fields
+            cards += [("cheque_no", "رقم الشيك", record.get("cheque_no")),
+                      ("amount_paid", "قيمة الدفعة", fmt_money(record.get("amount_paid") or 0))]
+        return cards
+
+    def print_quantity(self, value: Any) -> str:
+        return qty_text(value)
+
+    def print_notes(self, record: dict) -> str | None:
+        return None                                      # لا ملاحظات في رأس العقد
 
     def pdf_name(self) -> str:
         record = self.current_record or {}
         name = "".join(ch for ch in str(record.get(self.OWNER_NAME) or "") if ch not in '\\/:*?"<>|').strip()
         return self.TEXTS["pdf_name"].format(id=record.get("id", ""), name=name)
-
-    def write_pdf(self, path: Path) -> None:
-        """يحفظ «فاتورة مقاول» PDF (بدل «معاينه + Pdf» في الأكسس)."""
-        from PySide6.QtPrintSupport import QPrinter
-
-        document = QTextDocument()
-        document.setHtml(self.print_html())
-        printer = QPrinter(QPrinter.HighResolution)
-        printer.setOutputFormat(QPrinter.PdfFormat)
-        printer.setOutputFileName(str(path))
-        document.print_(printer)
-
-    def save_pdf(self) -> None:
-        if self.current_id is None or not self.can("print"):
-            return
-        path, _ = QFileDialog.getSaveFileName(self, "حفظ PDF", self.pdf_name(), "PDF (*.pdf)")
-        if not path:
-            return
-        try:
-            self.write_pdf(Path(path))
-        except Exception as exc:  # noqa: BLE001
-            messages.show_error(self, "حفظ PDF", exc)
-            return
-        messages.info(self, "حفظ PDF", self.TEXTS["pdf_saved"].format(path=path))
-
-    def print_invoice(self) -> None:
-        if self.current_id is None or not self.can("print"):
-            return
-        from PySide6.QtPrintSupport import QPrintPreviewDialog, QPrinter
-
-        try:
-            document = QTextDocument()
-            document.setHtml(self.print_html())
-        except Exception as exc:  # noqa: BLE001
-            messages.show_error(self, "طباعة", exc)
-            return
-        printer = QPrinter(QPrinter.HighResolution)
-        preview = QPrintPreviewDialog(printer, self)
-        preview.setWindowTitle(f"معاينة الطباعة — {self.PRINT_TITLE}")
-        preview.paintRequested.connect(document.print_)
-        bar = preview.findChild(QToolBar)
-        if bar is not None:
-            bar.addSeparator()
-            bar.addAction("📄 حفظ PDF", self.save_pdf)
-        preview.resize(1000, 760)
-        self.preview_dialog = preview
-        preview.exec()
 
 
 __all__ = ["SubcontractsScreen", "qty_text"]

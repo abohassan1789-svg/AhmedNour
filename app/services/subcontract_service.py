@@ -30,6 +30,7 @@ from app.services.concurrency import ConcurrencyGuard
 from app.services.contractor_service import ContractorService
 from app.services.errors import BusinessError
 from app.services.permission_service import PermissionService
+from app.services.print_words import total_in_words
 from app.services.project_service import parse_number
 from app.services.supplier_service import money
 
@@ -157,6 +158,11 @@ class SubcontractService:
     def get_invoice(self, invoice_id: int) -> dict[str, Any] | None:
         PermissionService.require(f"{self.PERM}.view")
         return self._public(self.repository.get_invoice(int(invoice_id)))
+
+    def amount_words(self, amount: Any) -> str:
+        """«المبلغ بالحروف» للطباعة (تفقيط سند الصرف بعملة الشركة)."""
+        PermissionService.require(f"{self.PERM}.view")
+        return total_in_words(self.db, amount)
 
     def lines(self, invoice_id: int) -> list[dict[str, Any]]:
         PermissionService.require(f"{self.PERM}.view")

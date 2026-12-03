@@ -42,7 +42,7 @@ from app.services.subcontract_service import (
     line_quantity,
 )
 from app.services.user_service import UserService
-from app.ui.common import messages
+from app.ui.common import messages, print_choices
 from tests.sec_helpers import ADMIN, ADMIN_PW, FAST, seed_admin
 
 SEED = """
@@ -86,6 +86,7 @@ def env(qapp, temp_db, monkeypatch, tmp_path):
     SESSION.clear()
     assert AuthService(temp_db, hasher=FAST).login(ADMIN, ADMIN_PW).ok
     shown: list[str] = []
+    monkeypatch.setattr(print_choices, "choices_path", lambda: tmp_path / "print_choices.json")
     monkeypatch.setattr(messages, "ask_save", lambda _p: True)
     monkeypatch.setattr(messages, "ask_yes_no", lambda _p, _t, _x: True)
     monkeypatch.setattr(messages, "show_saved", lambda _p: shown.append("saved"))
@@ -416,10 +417,43 @@ def test_export_print_and_pdf(env):
     assert last["رقم الفاتورة"] == 941 and last["إجمالي الفاتورة"] == 200 and last["حفظ الفاتورة"] == "لا"
     screen.go_next()
     page = screen.print_html()
-    assert "فاتورة مقاول" in page and "قمر هندى" in page and "تركيب كرانيش" in page and "3,300.00" in page
-    pdf = env["tmp"] / screen.pdf_name()
-    screen.write_pdf(pdf)
-    assert pdf.exists() and pdf.stat().st_size > 1000 and pdf.name == "فاتورة مقاول 653 - قمر هندى.pdf"
+    assert "فاتورة مقاول" in page and "رقم 653" in page and "قمر هندى" in page and "تركيب كرانيش" in page
+    assert "3,300.00" in page and "إجمالى الفاتورة" in page and "رقم الشيك" not in page        # أجل: لا شيك ولا دفعة
+    assert "0.5" in page and "ثلاثة" in page                                                  # الكمية العشرية والتفقيط
+    assert screen.pdf_name() == "فاتورة مقاول 653 - قمر هندى.pdf"
+
+
+def test_print_cash_invoice_choices_and_pdf(env, monkeypatch):
+    """«نقدى» يطبع الشيك والدفعة؛ والنافذة والمعاينة وحفظ PDF بالقالب المشترك (ب)."""
+    from app.ui.common import html_print
+    from app.ui.common.print_choices import PREVIEW, PrintChoiceDialog
+
+    screen = make_screen(env)
+    screen.go_last()
+    screen.go_prev()                                                        # الفاتورة 660 (نقدى)
+    assert screen.current_record["id"] == 660
+    doc = screen.print_document()
+    labels = [label for label, _v in doc.cards]
+    assert labels == ["اسم المقاول", "المشروع", "نوع الدفع", "رقم الشيك", "قيمة الدفعة"]
+    assert doc.number == "660" and "2434" in [v for _l, v in doc.cards] and "500.00" in [v for _l, v in doc.cards]
+    assert [c.key for c in doc.columns] == ["seq", "item_name", "quantity", "price", "total", "project_name",
+                                            "customer_name", "unit_name"]
+    dialog = PrintChoiceDialog(screen.print_choices())
+    assert len(dialog.boxes) == 8 + 8 and dialog.boxes["col_item_name"].text() == "البيان"
+    assert all(box.isChecked() for box in dialog.boxes.values())
+    pick = screen.print_choices()
+    pick.set_shown({k for k in pick.items} - {"cheque_no", "col_customer_name", "words"})
+    page = screen.print_html(pick)
+    assert "رقم الشيك" not in page and "<th>العميل</th>" not in page and "المبلغ بالحروف" not in page
+    assert "قيمة الدفعة" in page and "<th>البيان</th>" in page
+    pdf = env["tmp"] / "contract.pdf"
+    assert html_print.html_to_pdf(screen.print_html(), pdf) == 1
+    calls = []
+    monkeypatch.setattr(html_print, "preview_pdf", lambda title, page: calls.append(title))
+    monkeypatch.setattr(PrintChoiceDialog, "exec", lambda self: self.preview_button.click() or 1)
+    screen.print_button.click()
+    assert calls == ["فاتورة مقاول 660"]
+    assert PREVIEW == "preview"
 
 
 def test_few_queries_per_record(env):
