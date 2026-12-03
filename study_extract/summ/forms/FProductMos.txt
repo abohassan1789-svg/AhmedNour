@@ -1,0 +1,31 @@
+=== FORM FProductMos ===
+PROPS: Caption='أصناف المشتريات' | RecordSource='SELECT PruductMosh.* FROM PruductMosh WHERE (((PruductMosh.id)=[Forms]![FProductMos]![sr2] Or [Forms]![FProductMos]![sr2] Is Null)) ORDER BY PruductMosh.id; ' | Picture='3_صورة واتساب بتاريخ 2023-09-08 في 15_29_24' | DefaultView=0 | PopUp='NotDefault' | Left=3372 | Top=3240 | Width=9360
+[FormHeader] FormHeader <visible> Height=850
+  [CommandButton] btnexit <visible> Caption='خروج' | ControlTipText='Close Form' | Left=56 | Top=113 | Width=1026 | Height=570 | OnClick='[Event Procedure]'
+[Section] Detail <visible> Height=7086
+  [TextBox] a1 <visible> ControlSource='matrialname' | Enabled='NotDefault' | Locked='NotDefault' | Left=2828 | Top=1899 | Width=4828 | Height=345 | TabIndex=1 | AfterUpdate='[Event Procedure]'
+  [Label] Label1 <visible> Caption='إسم الصنف' | Left=7766 | Top=1914 | Width=1459 | Height=345
+  [TextBox] code <visible> ControlSource='number1' | DefaultValue='=IIf(IsNull(DMax("[number1]","PruductMosh")+1),1,DMax("[number1]","PruductMosh")+1)' | Enabled='NotDefault' | Locked='NotDefault' | Left=2828 | Top=1464 | Width=4828 | Height=345
+  [Label] Label175 <visible> Caption='رقم الصنف' | Left=7766 | Top=1479 | Width=1459 | Height=345
+  [TextBox] a4 <visible> ControlSource='price1' | DefaultValue=0 | Format='Standard' | Enabled='NotDefault' | Locked='NotDefault' | Left=2828 | Top=2341 | Width=4828 | Height=347 | TabIndex=3 | OnExit='[Event Procedure]'
+  [Label] Label177 <visible> Caption='سعر  الشراء' | Left=7734 | Top=2341 | Width=1518 | Height=345
+  [TextBox] id <HIDDEN> ControlSource='id' | Left=113 | Top=1952 | Width=1080 | Height=300 | TabIndex=4
+  [CommandButton] btn1 <visible> Caption='جديد' | ControlTipText='Next Record' | Left=8024 | Top=3029 | Width=1191 | Height=576 | TabIndex=5 | OnClick='[Event Procedure]'
+  [CommandButton] btnsavecat <visible> Caption='حفظ' | ControlTipText='Next Record' | Enabled='NotDefault' | Left=6722 | Top=3029 | Width=1191 | Height=576 | TabIndex=6 | OnClick='[Event Procedure]'
+  [CommandButton] btn3 <visible> Caption='تعديل' | ControlTipText='Next Record' | Left=5570 | Top=3029 | Width=1056 | Height=576 | TabIndex=7 | OnClick='[Event Procedure]'
+  [CommandButton] btnundocat <visible> Caption='رجوع' | ControlTipText='Next Record' | Enabled='NotDefault' | Left=4418 | Top=3029 | Width=1056 | Height=576 | TabIndex=8 | OnClick='[Event Procedure]'
+  [CommandButton] Command247 <visible> Caption='حذف صنف' | ControlTipText='Delete Record' | Left=2834 | Top=3029 | Width=1491 | Height=576 | TabIndex=9 | OnClick='[Event Procedure]'
+  [OptionGroup] Frame264 <visible> Top=4531 | Width=9360 | Height=72 | TabIndex=10
+  [TextBox] cd1 <HIDDEN> ControlSource='code' | DefaultValue=0 | Enabled='NotDefault' | Locked='NotDefault' | Left=396 | Top=3482 | Width=1806 | Height=347 | TabIndex=11
+  [TextBox] prec <HIDDEN> Format='Percent' | Enabled='NotDefault' | Locked='NotDefault' | Left=4138 | Top=3992 | Width=2598 | Height=330 | TabIndex=2
+    [Label] Label284 <HIDDEN> Caption='نسبة البيع' | Left=6819 | Top=3992 | Width=1518 | Height=330
+  [CommandButton] Command267 <visible> Caption='البحث' | Left=6822 | Top=4843 | Width=1500 | Height=1485 | TabIndex=12
+  [Label] Label272 <visible> Caption=' إسم الصنف' | Left=1866 | Top=4846 | Width=4653 | Height=405
+  [CommandButton] Command273 <visible> Caption='نتيجة البحث' | Left=1923 | Top=5821 | Width=4593 | Height=510 | TabIndex=13 | OnClick='[Event Procedure]'
+  [ComboBox] sr2 <visible> RowSource='SELECT PruductMosh.id, PruductMosh.matrialname FROM PruductMosh GROUP BY PruductMosh.id, PruductMosh.matrialname; ' | RowSourceType='Table/Query' | ColumnCount=2 | ColumnWidths=0 | Left=1866 | Top=5297 | Width=4653 | Height=389 | TabIndex=14
+  [CommandButton] Command447 <visible> Caption=' الاخير' | Left=2211 | Top=6502 | Width=1050 | Height=390 | TabIndex=15
+  [CommandButton] Command448 <visible> Caption=' الاول              ' | Left=4536 | Top=6487 | Width=870 | Height=390 | TabIndex=16
+  [CommandButton] Command514 <visible> Caption=' السابق' | Left=3396 | Top=6502 | Width=1050 | Height=390 | TabIndex=17
+  [CommandButton] Command515 <visible> Caption=' التالي             ' | Left=5556 | Top=6487 | Width=915 | Height=390 | TabIndex=18
+  [Label] Auto_Header0 <visible> Caption='أصناف المشتريات' | Left=2844 | Top=283 | Width=6465 | Height=840
+[FormFooter] FormFooter <visible> Height=0

@@ -1,0 +1,37 @@
+=== FORM FMO3amil ===
+PROPS: Caption='أرباح المشاريع' | Picture='3_صورة واتساب بتاريخ 2023-09-08 في 15_29_24' | DefaultView=0 | PopUp='NotDefault' | Left=3708 | Top=3624 | Width=14513
+[FormHeader] FormHeader <visible> Height=0
+[Section] Detail <visible> Height=7234
+  [Label] Auto_Header0 <visible> Caption='أرباح المشاريع' | Left=2843 | Top=340 | Width=10209 | Height=840
+  [Label] Label272 <visible> Caption='إسم المشروع' | Left=10032 | Top=2317 | Width=2157 | Height=405
+  [ComboBox] a1 <visible> RowSource='SELECT [tb-Shopes].id, [tb-Shopes].NameTProject FROM [tb-Shopes]; ' | RowSourceType='Table/Query' | ColumnCount=2 | ColumnWidths=0 | Left=5329 | Top=2317 | Width=4593 | Height=389 | AfterUpdate='[Event Procedure]'
+  [Label] Label455 <visible> Caption='المشتريات' | Left=9394 | Top=5144 | Width=3127 | Height=405
+  [TextBox] s1 <visible> ControlSource='=IIf(IsNull(DSum("[moshtriat]![total]","[moshtriat]","[moshtriat]![ProjectName]=[a1] and [moshtriat]![inv_date]>=[a3] and  [moshtriat]![inv_date] <= [a5]")),0,DSum("[moshtriat]![total]","[moshtriat]","[moshtriat]![ProjectName]=[a1] and [moshtriat]![inv_date]>=[a3] and  [moshtriat]![inv_date] <= [a5]"))' | Format='Standard' | Enabled='NotDefault' | Locked='NotDefault' | Left=9395 | Top=5598 | Width=3127 | Height=405 | TabIndex=1
+  [Label] Label481 <visible> Caption='المصروفات' | Left=6455 | Top=5144 | Width=2707 | Height=405
+  [TextBox] s2 <visible> ControlSource='=IIf(IsNull(DSum("[Exp2]![Amount]","[Exp2]","[Exp2]![NProj]=[a1] and [Exp2]![Data123]>=[a3] and  [Exp2]![Data123] <= [a5]")),0,DSum("[Exp2]![Amount]","[Exp2]","[Exp2]![NProj]=[a1] and [Exp2]![Data123]>=[a3] and  [Exp2]![Data123] <= [a5]"))' | Format='Standard' | Enabled='NotDefault' | Locked='NotDefault' | Left=6455 | Top=5598 | Width=2707 | Height=405 | TabIndex=2
+  [Label] Label491 <visible> Caption='حساب المقاولين' | Left=4020 | Top=5145 | Width=2323 | Height=405
+  [TextBox] s3 <visible> ControlSource='=IIf(IsNull(DSum("[eng]![total]","[eng]","[eng]![ProjectName]=[a1] and [eng]![inv_date]>=[a3] and  [eng]![inv_date] <= [a5]")),0,DSum("[eng]![total]","[eng]","[eng]![ProjectName]=[a1] and [eng]![inv_date]>=[a3] and  [eng]![inv_date] <= [a5]"))' | Format='Standard' | Enabled='NotDefault' | Locked='NotDefault' | Left=4021 | Top=5598 | Width=2323 | Height=405 | TabIndex=3
+  [Label] Label342 <visible> Caption='مدفوعات العملاء' | Left=7926 | Top=4176 | Width=4603 | Height=405
+  [TextBox] r1 <visible> ControlSource='=IIf(IsNull(DSum("[Income]![Amount]","[Income]","[Income]![NProj]=[a1] and [Income]![Data123]>=[a3] and  [Income]![Data123] <= [a5]")),0,DSum("[Income]![Amount]","[Income]","[Income]![NProj]=[a1] and [Income]![Data123]>=[a3] and  [Income]![Data123] <= [a5]"))' | Format='Standard' | Enabled='NotDefault' | Locked='NotDefault' | Left=7927 | Top=4633 | Width=4603 | Height=405 | TabIndex=4
+  [Label] Label344 <visible> Caption='صافي الربح' | Left=1584 | Top=6228 | Width=10951 | Height=405
+  [TextBox] safi <visible> ControlSource='=[r1]-[s1]-[s2]-[s3]-[s4]' | Format='Standard' | Enabled='NotDefault' | Locked='NotDefault' | Left=1584 | Top=6685 | Width=10951 | Height=405 | TabIndex=5
+  [TextBox] a3 <visible> Format='Short Date' | Left=5326 | Top=1298 | Width=2886 | Height=448 | TabIndex=6
+    [Label] Label238 <visible> Caption='من' | Left=8219 | Top=1298 | Width=1809 | Height=448
+  [TextBox] a5 <visible> Format='Short Date' | Left=5326 | Top=1743 | Width=2886 | Height=460 | TabIndex=7
+  [Label] Label483 <visible> Caption='البحث من فترة :' | Left=10036 | Top=1296 | Width=2145 | Height=903
+  [Label] Label484 <visible> Caption='إلى' | Left=8219 | Top=1742 | Width=1809 | Height=459
+  [CommandButton] Command237 <visible> Caption='طباعة' | Left=4020 | Top=1920 | Width=1200 | Height=510 | TabIndex=8 | OnClick='[Event Procedure]'
+  [CommandButton] Command236 <visible> Caption='معاينة' | Left=4020 | Top=1296 | Width=1200 | Height=510 | TabIndex=9 | OnClick='[Event Procedure]'
+  [Label] Label365 <visible> Caption='ملحوظة هامة :  قم بإدخال الفترة التي تريد ربح المشروع لها  ثم إختر اسم المشروع' | Left=170 | Top=170 | Width=2493 | Height=1293
+  [CommandButton] Command366 <HIDDEN> Caption='طباعة تفاصيل الدفعات' | Left=4025 | Top=2494 | Width=1200 | Height=510 | TabIndex=10 | OnClick='[Event Procedure]'
+  [Label] Label377 <HIDDEN> Caption='الأعمال الإضافية' | Left=4020 | Top=4183 | Width=3799 | Height=405
+  [TextBox] r2 <HIDDEN> ControlSource='=IIf(IsNull(DSum("[CustomerAdd]![Amunt]","[CustomerAdd]","[CustomerAdd]![Proj1]=[a1] and [CustomerAdd]![Date123]>=[a3] and  [CustomerAdd]![Date123] <= [a5]")),0,DSum("[CustomerAdd]![Amunt]","[CustomerAdd]","[CustomerAdd]![Proj1]=[a1] and [CustomerAdd]![Date123]>=[a3] and  [CustomerAdd]![Date123] <= [a5]"))' | Format='Standard' | Enabled='NotDefault' | Locked='NotDefault' | Left=4020 | Top=4640 | Width=3799 | Height=405 | TabIndex=11
+  [Label] Label379 <visible> Caption='حساب العمال' | Left=1584 | Top=5144 | Width=2323 | Height=405
+  [TextBox] s4 <visible> ControlSource='=IIf(IsNull(DSum("[HissapIn3am]![total]","[HissapIn3am]","[HissapIn3am]![ProjectName]=[a1] and [HissapIn3am]![inv_date]>=[a3] and  [HissapIn3am]![inv_date] <= [a5]")),0,DSum("[HissapIn3am]![total]","[HissapIn3am]","[HissapIn3am]![ProjectName]=[a1] and [HissapIn3am]![inv_date]>=[a3] and  [HissapIn3am]![inv_date] <= [a5]"))' | Format='Standard' | Enabled='NotDefault' | Locked='NotDefault' | Left=1585 | Top=5598 | Width=2323 | Height=405 | TabIndex=12
+  [Label] Label381 <visible> Caption='إسم العميل' | Left=10032 | Top=2842 | Width=2157 | Height=405
+  [ComboBox] cusn <visible> RowSource='SELECT TCustomer.id, TCustomer.CustomerN FROM TCustomer; ' | RowSourceType='Table/Query' | ColumnCount=2 | ColumnWidths=0 | Left=5329 | Top=2842 | Width=4593 | Height=389 | TabIndex=13
+  [Label] Label383 <visible> Caption='الوحدة' | Left=10032 | Top=3366 | Width=2157 | Height=405
+  [ComboBox] unit <visible> RowSource='SELECT ProgData.id, ProgData.item_id FROM ProgData; ' | RowSourceType='Table/Query' | ColumnCount=2 | ColumnWidths=0 | Left=5329 | Top=3366 | Width=4593 | Height=389 | TabIndex=15
+  [Label] Label385 <visible> Caption='نسبة التكلفة الإضافية' | Left=2831 | Top=3366 | Width=2157 | Height=405
+  [TextBox] add <visible> ControlSource='=IIf(IsNull(DLookUp("[tb-Shopes]![DiSADD]","[tb-Shopes]","[tb-Shopes]![id]=[a1]")),0,DLookUp("[tb-Shopes]![DiSADD]","[tb-Shopes]","[tb-Shopes]![id]=[a1]"))' | Format='Percent' | Left=576 | Top=3366 | Width=2145 | Height=389 | TabIndex=14
+[FormFooter] FormFooter <visible> Height=0

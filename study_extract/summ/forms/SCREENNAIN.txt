@@ -1,0 +1,30 @@
+=== FORM SCREENNAIN ===
+PROPS: Caption='بيانات الشركة' | RecordSource='sd' | DefaultView=0 | AllowAdditions='NotDefault' | AllowDeletions='NotDefault' | Modal='NotDefault' | PopUp='NotDefault' | Left=3360 | Top=3240 | Width=13039 | OnError='[Event Procedure]'
+[FormHeader] FormHeader <visible> Height=566
+  [Label] Label216 <visible> Caption='بيانات الشركة' | Left=5370 | Top=60 | Width=3375 | Height=405
+[Section] Detail <visible> Height=5725
+  [Label] Label12 <visible> Caption='اسم الشركة عربى' | Left=11169 | Top=283 | Width=1580 | Height=405
+  [Label] Label230 <visible> Caption='رقم الهاتف (2)' | Left=5441 | Top=844 | Width=1700 | Height=405
+  [TextBox] a4 <visible> ControlSource='number2' | Enabled='NotDefault' | Locked='NotDefault' | Left=1299 | Top=844 | Width=3963 | Height=405 | TabIndex=3
+  [Label] Label247 <visible> Caption='اسم الشركة انجليزي' | Left=5441 | Top=283 | Width=1699 | Height=405
+  [Label] Label288 <visible> Caption='رقم الهاتف (1)' | Left=11172 | Top=844 | Width=1577 | Height=405
+  [TextBox] a1 <visible> ControlSource='nameAR' | Enabled='NotDefault' | Locked='NotDefault' | Left=7371 | Top=283 | Width=3673 | Height=404
+  [CommandButton] btnNew <HIDDEN> Caption='       جديد' | Picture='Add.png' | Left=8158 | Top=3918 | Width=1500 | Height=510 | TabIndex=7 | OnClick='[Event Procedure]'
+  [CommandButton] btnSave <visible> Caption='        حفظ' | Picture='Save.png' | Enabled='NotDefault' | Left=8967 | Top=2557 | Width=1500 | Height=510 | TabIndex=8 | OnClick='[Event Procedure]'
+  [CommandButton] BtnUndo <visible> Caption='    رجوع ' | Picture='Reset_32x32.png' | Enabled='NotDefault' | Left=7317 | Top=2557 | Width=1500 | Height=510 | TabIndex=9 | OnClick='[Event Procedure]'
+  [CommandButton] btnEDIT <visible> Caption='       تعديل' | Picture='billiard_marker.png' | Left=5607 | Top=2557 | Width=1500 | Height=510 | TabIndex=10 | OnClick='[Event Procedure]'
+  [CommandButton] Command176 <HIDDEN> Caption='          حذف' | Picture='Delete.png' | Left=8158 | Top=4825 | Width=1500 | Height=510 | TabIndex=11 | OnClick='[Event Procedure]'
+  [CommandButton] Command348 <HIDDEN> Caption='   الشاشه الرئيسية' | Left=1015 | Top=4995 | Width=1845 | Height=510 | TabIndex=12 | OnClick='[Event Procedure]'
+  [CommandButton] Command421 <visible> Caption='              خروج' | Picture='Delete.png' | Left=5607 | Top=3294 | Width=1845 | Height=510 | TabIndex=13 | OnClick='[Event Procedure]'
+  [TextBox] a3 <visible> ControlSource='number1' | Enabled='NotDefault' | Locked='NotDefault' | Left=7372 | Top=844 | Width=3673 | Height=404 | TabIndex=2
+  [TextBox] a2 <visible> ControlSource='NameENG' | Enabled='NotDefault' | Locked='NotDefault' | Left=1299 | Top=283 | Width=3963 | Height=404 | TabIndex=1
+  [Image] Image232 <HIDDEN> ControlSource='imagepath' | Left=3793 | Top=4765 | Width=2713 | Height=63 | TabIndex=16
+  [TextBox] imagepath <HIDDEN> ControlSource='imagepath' | Enabled='NotDefault' | Locked='NotDefault' | Left=732 | Top=3294 | Width=2265 | Height=405 | TabIndex=14
+  [CommandButton] Command234 <HIDDEN> Caption='اللوجو' | Left=3793 | Top=4201 | Width=2713 | Height=60 | TabIndex=15 | OnClick='[Event Procedure]'
+  [Label] Label382 <visible> Caption='العنوان' | Left=11172 | Top=1369 | Width=1577 | Height=405
+  [TextBox] a5 <visible> ControlSource='adress' | Enabled='NotDefault' | Locked='NotDefault' | Left=1288 | Top=1369 | Width=9757 | Height=404 | TabIndex=4
+  [Label] Label384 <visible> Caption='بطاقة ضريبية' | Left=5438 | Top=1932 | Width=1700 | Height=405
+  [TextBox] a7 <visible> ControlSource='dariba' | Enabled='NotDefault' | Locked='NotDefault' | Left=1296 | Top=1932 | Width=3963 | Height=405 | TabIndex=6
+  [Label] Label386 <visible> Caption='سجل تجارى' | Left=11169 | Top=1932 | Width=1577 | Height=405
+  [TextBox] a6 <visible> ControlSource='togarey' | Enabled='NotDefault' | Locked='NotDefault' | Left=7369 | Top=1932 | Width=3673 | Height=404 | TabIndex=5
+[FormFooter] FormFooter <visible> Height=0

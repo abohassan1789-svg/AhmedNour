@@ -1,0 +1,41 @@
+Option Compare Database
+Option Explicit
+
+Dim backupPath As String
+
+Sub BackupDatabase()
+    Dim sourceFile As String
+    Dim destinationFile As String
+    Dim fdialog As fileDialog
+    Dim fileSystem As Object
+    
+    ' تحديد مسار ملف قاعدة البيانات
+    sourceFile = CurrentProject.Path & "\data8.accdb"
+    
+    ' إذا كان المسار مخزن مسبقًا، استخدمه، وإلا اطلب من المستخدم تحديده
+    If backupPath = "" Then
+        Set fdialog = Application.fileDialog(4) ' 4 تعني اختيار مجلد
+        
+        With fdialog
+            .Title = "حدد المجلد لحفظ النسخة الاحتياطية"
+            .AllowMultiSelect = False
+            If .Show = -1 Then
+                backupPath = .SelectedItems(1)
+            Else
+                MsgBox "لم يتم تحديد مجلد!", vbExclamation, "خطأ"
+                Exit Sub
+            End If
+        End With
+    End If
+    
+    ' تحديد المسار الكامل للملف الاحتياطي
+    destinationFile = backupPath & "\backup_data8_" & Format(Now, "yyyymmdd_hhmmss") & ".accdb"
+    
+    ' نسخ الملف
+    Set fileSystem = CreateObject("Scripting.FileSystemObject")
+    fileSystem.CopyFile sourceFile, destinationFile, True
+    
+    ' إعلام المستخدم
+    MsgBox "تم إنشاء النسخة الاحتياطية بنجاح في: " & destinationFile, vbInformation, "نجاح"
+
+End Sub

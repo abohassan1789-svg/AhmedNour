@@ -1,0 +1,49 @@
+=== FORM Supplier ===
+PROPS: Caption='المزودين' | RecordSource='SELECT supplier.* FROM supplier WHERE ((([supplier].companyname)=Forms![Supplier]!sr1) And (([supplier].mobile)=Forms![Supplier]!sr2)) Or ((([supplier].mobile)=Forms![Supplier]!sr2) And ((Forms![Supplier]!sr1) Is Null)) Or ((([supplier].companyname)=Forms![Supplier]!sr1) And ((Forms![Supplier]!sr2) Is Null)) Or (((Forms![Supplier]!sr1) Is Null) And ((Forms![Supplier]!sr2) Is Null)); ' | DefaultView=0 | AllowDeletions='NotDefault' | PopUp='NotDefault' | Left=3384 | Top=3240 | Width=10797
+[FormHeader] FormHeader <visible> Height=1008
+  [Label] Label2 <visible> Caption='الموردين' | Left=4075 | Top=170 | Width=1680 | Height=432
+  [CommandButton] btnexit <visible> Caption='خروج' | ControlTipText='Close Form' | Left=9637 | Top=113 | Width=1026 | Height=570 | OnClick='[Event Procedure]'
+[Section] Detail <visible> Height=6009 | CanGrow='NotDefault'
+  [TextBox] txtcus <visible> ControlSource='companyname' | Enabled='NotDefault' | Locked='NotDefault' | Left=4740 | Top=708 | Width=4095 | Height=345
+  [TextBox] txtmob <visible> ControlSource='mobile' | Enabled='NotDefault' | Locked='NotDefault' | Left=4740 | Top=1113 | Width=4095 | Height=345 | TabIndex=1
+  [Label] Label1 <visible> Caption='إسم المزود' | Left=8895 | Top=708 | Width=1665 | Height=345
+  [Label] Label11 <visible> Caption='الموبيل' | Left=8895 | Top=1113 | Width=1665 | Height=345
+  [TextBox] adress <HIDDEN> ControlSource='adress' | Enabled='NotDefault' | Locked='NotDefault' | Width=0 | Height=0 | TabIndex=2
+  [Label] Label164 <HIDDEN> Caption='العنوان' | Left=7344 | Top=3312 | Width=30 | Height=345
+  [TextBox] balancef <HIDDEN> ControlSource='balance first' | Format='Standard' | Enabled='NotDefault' | Locked='NotDefault' | Left=4740 | Top=1541 | Width=4095 | Height=345 | TabIndex=3 | OnExit='[Event Procedure]'
+  [Label] Label176 <HIDDEN> Caption='رصيد اول المده' | Left=8895 | Top=1541 | Width=1665 | Height=345
+  [TextBox] id1 <visible> ControlSource='number1' | DefaultValue='=IIf(IsNull(DMax("[number1]","supplier")+1),1,DMax("[number1]","supplier")+1)' | Enabled='NotDefault' | Locked='NotDefault' | Left=6555 | Top=288 | Width=2280 | Height=348 | TabIndex=4
+  [Label] Label232 <visible> Caption='رقم المورد' | Left=8895 | Top=288 | Width=1665 | Height=345
+  [CommandButton] Command447 <visible> Caption=' الاخير' | Left=5725 | Top=5475 | Width=1050 | Height=390 | TabIndex=5 | OnClick='[Event Procedure]'
+  [CommandButton] Command448 <visible> Caption=' الاول              ' | Left=8086 | Top=5457 | Width=870 | Height=390 | TabIndex=6 | OnClick='[Event Procedure]'
+  [CommandButton] Command514 <visible> Caption=' السابق' | Left=6946 | Top=5472 | Width=1050 | Height=390 | TabIndex=7 | OnClick='[Event Procedure]'
+  [CommandButton] Command515 <visible> Caption=' التالي             ' | Left=9106 | Top=5442 | Width=915 | Height=390 | TabIndex=8 | OnClick='[Event Procedure]'
+  [CommandButton] anew <visible> Caption='جديد' | Left=9504 | Top=2448 | Width=1005 | Height=435 | TabIndex=9 | OnClick='[Event Procedure]'
+  [CommandButton] btnsavecat <visible> Caption='حفظ' | ControlTipText='Save Record' | Enabled='NotDefault' | Left=8352 | Top=2448 | Width=996 | Height=435 | TabIndex=10 | OnClick='[Event Procedure]'
+  [CommandButton] btnundocat <visible> Caption='تراجع' | ControlTipText='Undo Record' | Enabled='NotDefault' | Left=4752 | Top=2448 | Width=1026 | Height=435 | TabIndex=11 | OnClick='[Event Procedure]'
+  [CommandButton] aedit <visible> Caption='تعديل' | ControlTipText='Save Record' | Left=7200 | Top=2448 | Width=981 | Height=435 | TabIndex=12 | OnClick='[Event Procedure]'
+  [CommandButton] aeditsave <visible> Caption='حفظ' | ControlTipText='Save Record' | Enabled='NotDefault' | Left=6048 | Top=2448 | Width=996 | Height=435 | TabIndex=13 | OnClick='[Event Procedure]'
+  [ComboBox] sr1 <visible> RowSource='SELECT supplier.companyname FROM supplier; ' | RowSourceType='Table/Query' | Left=5616 | Top=4986 | Width=3045 | Height=315 | TabIndex=14 | AfterUpdate='[Event Procedure]' | OnDblClick='[Event Procedure]'
+  [ComboBox] sr2 <HIDDEN> RowSource='SELECT supplier.mobile FROM supplier WHERE ((Not (supplier.mobile)="")); ' | RowSourceType='Table/Query' | Width=0 | Height=0 | TabIndex=15 | AfterUpdate='[Event Procedure]'
+  [Label] Label239 <HIDDEN> Caption='البحث ب موبيل المورد' | Width=0 | Height=0
+  [Label] Label240 <visible> Caption='البحث ب اسم المورد' | Left=8884 | Top=4971 | Width=1668 | Height=348
+  [CommandButton] update <HIDDEN> Caption='تحديث ' | ControlTipText='Close Form' | Enabled='NotDefault' | Left=8817 | Top=3732 | Width=1011 | Height=411 | TabIndex=16 | OnClick='[Event Procedure]'
+  [TextBox] Text248 <HIDDEN> ControlSource='Date23' | DefaultValue='Date()' | Format='Short Date' | Left=6357 | Top=3312 | Width=2280 | Height=345 | TabIndex=17
+  [Label] Label249 <HIDDEN> Caption='التاريخ' | Left=8667 | Top=3312 | Width=1725 | Height=345
+  [Label] Label254 <visible> Caption='بحث عن مورد' | Left=6531 | Top=4341 | Width=2835 | Height=435
+  [OptionGroup] Frame257 <visible> Top=4053 | Width=10797 | Height=72 | TabIndex=18
+  [Label] Label824 <HIDDEN> Caption='مشتريات المورد' | Left=2019 | Top=432 | Width=1587 | Height=432
+  [TextBox] t256 <HIDDEN> ControlSource='=IIf(IsNull(DSum("[total]","[purchaseHead]","[purchaseHead]![res_id]=[Forms]![Supplier]![id] and [purchaseHead]![op_type]=\'مشتريات\'")),0,DSum("[total]","[purchaseHead]","[purchaseHead]![res_id]=[Forms]![Supplier]![id] and [purchaseHead]![op_type]=\'مشتريات\'"))' | Format='Standard' | Enabled='NotDefault' | Locked='NotDefault' | Left=2019 | Top=864 | Width=1587 | Height=432 | TabIndex=19
+  [Label] Label259 <HIDDEN> Caption='مرتجع مشتريات' | Left=2019 | Top=1416 | Width=1587 | Height=432
+  [TextBox] t3 <HIDDEN> ControlSource='=IIf(IsNull(DSum("[total]","[purchaseHead]","[purchaseHead]![res_id]=[Forms]![Supplier]![id] and [purchaseHead]![op_type]=\'مرتجع مشتريات\'")),0,DSum("[total]","[purchaseHead]","[purchaseHead]![res_id]=[Forms]![Supplier]![id] and [purchaseHead]![op_type]=\'مرتجع مشتريات\'"))' | Format='Standard' | Enabled='NotDefault' | Locked='NotDefault' | Left=2019 | Top=1848 | Width=1587 | Height=432 | TabIndex=20
+  [Label] Label261 <HIDDEN> Caption='مدفوعات للمورد' | Left=147 | Top=432 | Width=1587 | Height=432
+  [TextBox] t2 <HIDDEN> ControlSource='=IIf(IsNull(DSum("[amount]","[sanadpaid]","[sanadpaid]![res_id]=[Forms]![Supplier]![id]")),0,DSum("[amount]","[sanadpaid]","[sanadpaid]![res_id]=[Forms]![Supplier]![id]"))' | Format='Standard' | Enabled='NotDefault' | Locked='NotDefault' | Left=147 | Top=864 | Width=1587 | Height=432 | TabIndex=21
+  [Label] Label263 <HIDDEN> Caption='رصيد أول المده' | Left=147 | Top=1416 | Width=1587 | Height=432
+  [TextBox] t4 <HIDDEN> ControlSource='=IIf(IsNull(DSum("[balance first]","[Supplier]","[Supplier]![id]=[Forms]![Supplier]![id]")),0,DSum("[balance first]","[Supplier]","[Supplier]![id]=[Forms]![Supplier]![id]"))' | Format='Standard' | Enabled='NotDefault' | Locked='NotDefault' | Left=147 | Top=1848 | Width=1587 | Height=432 | TabIndex=22
+  [Label] Label265 <HIDDEN> Caption='رصيد المورد' | Left=144 | Top=2381 | Width=1614 | Height=432
+  [TextBox] Text266 <HIDDEN> ControlSource='=[t256]+[t4]-[t3]-[t2]-[ch]' | Format='Standard' | Enabled='NotDefault' | Locked='NotDefault' | Left=144 | Top=2813 | Width=1614 | Height=432 | TabIndex=23
+  [TextBox] id <HIDDEN> ControlSource='id' | Enabled='NotDefault' | Locked='NotDefault' | Left=1190 | Top=4705 | Width=2280 | Height=348 | TabIndex=24
+  [Label] Label256 <HIDDEN> Caption='رقم المورد' | Left=3530 | Top=4705 | Width=1665 | Height=345
+  [Label] Label271 <HIDDEN> Caption='الشيكات المدفوعه' | Left=2040 | Top=2381 | Width=1587 | Height=432
+  [TextBox] ch <HIDDEN> Format='Standard' | Enabled='NotDefault' | Locked='NotDefault' | Left=2040 | Top=2813 | Width=1587 | Height=432 | TabIndex=25
+[FormFooter] FormFooter <visible> Height=0

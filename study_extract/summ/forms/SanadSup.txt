@@ -1,0 +1,57 @@
+=== FORM SanadSup ===
+PROPS: Caption='ايصال' | RecordSource='SELECT tbSanad.* FROM tbSanad WHERE (((tbSanad.Customer1)=[Forms]![SanadSup]![sr1] Or [Forms]![SanadSup]![sr1] Is Null)) ORDER BY tbSanad.id; ' | Picture='3_صورة واتساب بتاريخ 2023-09-08 في 15_29_24' | DefaultView=0 | PopUp='NotDefault' | Left=4512 | Top=1908 | Width=13680 | BeforeUpdate='[Event Procedure]' | OnLoad='[Event Procedure]'
+[FormHeader] FormHeader <visible> Height=1008
+  [Label] Label2 <visible> Caption='ايصال' | Left=5040 | Top=144 | Width=3285 | Height=435
+  [CommandButton] btnexit <visible> Caption='خروج' | ControlTipText='Close Form' | Left=12528 | Top=144 | Width=1026 | Height=570 | OnClick='[Event Procedure]'
+  [TextBox] x2 <HIDDEN> Enabled='NotDefault' | Locked='NotDefault' | Width=4687 | Height=405 | TabIndex=1
+  [Label] Label495 <HIDDEN> Caption='نوع السند' | Left=2009 | Top=432 | Width=1590 | Height=315
+  [ComboBox] sandy <HIDDEN> RowSource='SELECT TB_tybe1.[id1], TB_tybe1.type_name FROM TB_tybe1; ' | RowSourceType='Table/Query' | DefaultValue=1 | ColumnCount=2 | ColumnWidths=0 | Enabled='NotDefault' | Locked='NotDefault' | Top=432 | Width=1912 | Height=315 | TabIndex=2
+[Section] Detail <visible> Height=6519 | CanGrow='NotDefault'
+  [TextBox] txtid <visible> ControlSource='number1' | DefaultValue='=IIf(IsNull(DMax("[number1]","tbSanad")+1),1,DMax("[number1]","tbSanad")+1)' | Enabled='NotDefault' | Locked='NotDefault' | Left=9942 | Top=432 | Width=1911 | Height=315
+  [TextBox] txtdate <visible> ControlSource='Date123' | DefaultValue='Date()' | Enabled='NotDefault' | Locked='NotDefault' | Left=4753 | Top=432 | Width=3316 | Height=345 | TabIndex=1
+  [Label] Label1 <visible> Caption='رقم السند' | Left=11963 | Top=432 | Width=1590 | Height=315
+  [Label] Label9 <visible> Caption='التاريخ' | Left=8218 | Top=432 | Width=1575 | Height=315
+  [Label] Label11 <visible> Caption='دفعنا الى' | Left=11963 | Top=864 | Width=1590 | Height=345
+  [TextBox] data <visible> ControlSource='Bian' | Enabled='NotDefault' | Locked='NotDefault' | Left=4749 | Top=2100 | Width=7103 | Height=360 | TabIndex=6 | OnExit='[Event Procedure]'
+  [Label] Label358 <visible> Caption='وذلك عن' | Left=11963 | Top=2100 | Width=1590 | Height=315
+  [ComboBox] txtcus <visible> ControlSource='Customer1' | RowSource='SELECT tbSanad.Customer1 FROM tbSanad GROUP BY tbSanad.Customer1; ' | RowSourceType='Table/Query' | Enabled='NotDefault' | Locked='NotDefault' | Left=7889 | Top=864 | Width=3958 | Height=315 | TabIndex=2 | OnGotFocus='[Event Procedure]'
+  [TextBox] amount <visible> ControlSource='amount' | Format='Standard' | Enabled='NotDefault' | Locked='NotDefault' | Left=7889 | Top=1296 | Width=3958 | Height=345 | TabIndex=4
+  [Label] Label373 <visible> Caption='المبلغ' | Left=11963 | Top=1296 | Width=1590 | Height=315
+  [Label] Label374 <visible> Caption='نوع الدفع' | Left=6910 | Top=864 | Width=864 | Height=315
+  [ComboBox] type <visible> ControlSource='type' | RowSourceType='Value List' | Enabled='NotDefault' | Locked='NotDefault' | Left=4753 | Top=864 | Width=2019 | Height=345 | TabIndex=3 | OnChange='[Event Procedure]'
+  [CommandButton] update <HIDDEN> Caption='تحديث ' | ControlTipText='Close Form' | Left=4035 | Top=4524 | Width=1011 | Height=411 | TabIndex=7 | OnClick='[Event Procedure]'
+  [CommandButton] Command447 <visible> Caption=' الاخير' | Left=8352 | Top=4896 | Width=1050 | Height=390 | TabIndex=8 | OnClick='[Event Procedure]'
+  [CommandButton] Command448 <visible> Caption=' الاول              ' | Left=11808 | Top=4896 | Width=1035 | Height=390 | TabIndex=9 | OnClick='[Event Procedure]'
+  [CommandButton] Command514 <visible> Caption=' السابق' | Left=10656 | Top=4896 | Width=1050 | Height=390 | TabIndex=10 | OnClick='[Event Procedure]'
+  [CommandButton] Command515 <visible> Caption=' التالي             ' | Left=9504 | Top=4896 | Width=1035 | Height=390 | TabIndex=11 | OnClick='[Event Procedure]'
+  [Label] Label240 <visible> Caption='الإسم' | Left=11460 | Top=4380 | Width=1935 | Height=345
+  [ComboBox] sr2 <HIDDEN> RowSource='SELECT sanadpaid.number1 FROM sanadpaid; ' | RowSourceType='Table/Query' | Left=2880 | Top=5214 | Width=3015 | Height=315 | TabIndex=12 | AfterUpdate='[Event Procedure]'
+  [Label] Label506 <HIDDEN> Caption='البحث ب رقم السند' | Left=6001 | Top=5184 | Width=1905 | Height=345
+  [ComboBox] sr1 <visible> RowSource='SELECT tbSanad.Customer1 FROM tbSanad GROUP BY tbSanad.Customer1; ' | RowSourceType='Table/Query' | Left=8352 | Top=4380 | Width=3015 | Height=315 | TabIndex=13 | AfterUpdate='[Event Procedure]' | OnChange='[Event Procedure]'
+  [TextBox] balance <HIDDEN> Enabled='NotDefault' | Locked='NotDefault' | Left=144 | Top=762 | Width=2581 | Height=315 | TabIndex=14
+  [Label] Label525 <HIDDEN> Caption='رصيد المورد' | Left=144 | Top=432 | Width=2582 | Height=315
+  [CommandButton] btnsavecat <visible> Caption='حفظ' | ControlTipText='Save Record' | Enabled='NotDefault' | Left=10085 | Top=2963 | Width=996 | Height=435 | TabIndex=15 | OnClick='[Event Procedure]'
+  [CommandButton] btnundocat <visible> Caption='رجوع' | ControlTipText='Undo Record' | Enabled='NotDefault' | Left=7776 | Top=2963 | Width=997 | Height=435 | TabIndex=16 | OnClick='[Event Procedure]'
+  [CommandButton] anew <visible> Caption='جديد' | Left=11237 | Top=2963 | Width=1155 | Height=435 | TabIndex=17 | OnClick='[Event Procedure]'
+  [CommandButton] aedit <visible> Caption='تعديل' | ControlTipText='Save Record' | Left=8933 | Top=2963 | Width=981 | Height=435 | TabIndex=18 | OnClick='[Event Procedure]'
+  [CommandButton] aeditsave <HIDDEN> Caption='حفظ' | ControlTipText='Save Record' | Enabled='NotDefault' | Left=7488 | Top=5760 | Width=996 | Height=435 | TabIndex=19 | OnClick='[Event Procedure]'
+  [CommandButton] Command524 <HIDDEN> Caption='تحديث ' | ControlTipText='Close Form' | Left=2160 | Top=3648 | Width=1011 | Height=435 | TabIndex=20
+  [CommandButton] Command256 <visible> Caption='حذف سند ' | Left=6336 | Top=2963 | Width=1215 | Height=435 | TabIndex=21 | OnClick='[Event Procedure]'
+  [OptionGroup] Frame528 <visible> Top=4092 | Width=13680 | Height=72 | TabIndex=22
+  [ComboBox] TTSHOP <visible> ControlSource='TypeShop' | RowSourceType='Table/Query' | ColumnCount=2 | ColumnWidths=0 | Enabled='NotDefault' | Locked='NotDefault' | Width=0 | Height=0 | TabIndex=23
+    [Label] Label257 <visible> Caption='المحل' | Width=0 | Height=0
+  [CommandButton] Command551 <visible> Caption='معاينة' | Left=3624 | Top=2907 | Width=1215 | Height=435 | TabIndex=24 | OnClick='[Event Procedure]'
+  [CommandButton] Command530 <visible> Caption='طباعة' | Left=3624 | Top=3462 | Width=1215 | Height=435 | TabIndex=25 | OnClick='[Event Procedure]'
+  [Label] Label527 <visible> Caption='مسحوب على' | Left=11963 | Top=1700 | Width=1590 | Height=315
+  [CheckBox] h1 <HIDDEN> ControlSource='=[Forms]![Main]![h1]' | DefaultValue='False' | Left=2768 | Top=45 | TabIndex=26
+    [Label] Label125 <HIDDEN> Caption='تعديل' | Left=1535 | Width=1175 | Height=315
+  [CheckBox] h2 <HIDDEN> ControlSource='=[Forms]![Main]![h2]' | DefaultValue='False' | Left=1233 | Top=45 | TabIndex=27
+    [Label] Label127 <HIDDEN> Caption='حذف' | Width=1175 | Height=315
+  [CommandButton] Command364 <HIDDEN> Caption='open Fille' | Left=453 | Top=5108 | Width=2665 | Height=510 | TabIndex=28 | OnClick='[Event Procedure]'
+  [CommandButton] Command365 <HIDDEN> Caption='ATTACHE PDF OR PIC' | Left=457 | Top=4478 | Width=2665 | Height=510 | TabIndex=29 | OnClick='[Event Procedure]'
+  [CommandButton] Command367 <HIDDEN> Caption='open Pic Or Pdf' | Left=453 | Top=5732 | Width=2665 | Height=510 | TabIndex=30 | OnClick='[Event Procedure]'
+  [TextBox] txt <HIDDEN> Format='Standard' | Enabled='NotDefault' | Locked='NotDefault' | Left=3231 | Top=4365 | Width=4477 | Height=1017 | TabIndex=31
+  [TextBox] x3 <HIDDEN> Format='Standard' | Enabled='NotDefault' | Locked='NotDefault' | Left=3231 | Top=5502 | Width=4477 | Height=1017 | TabIndex=32
+  [TextBox] txtsanadid <visible> ControlSource='MashobAli' | Enabled='NotDefault' | Locked='NotDefault' | Left=7884 | Top=1700 | Width=3976 | Height=315 | TabIndex=5
+  [TextBox] cdn <HIDDEN> ControlSource='id' | Enabled='NotDefault' | Locked='NotDefault' | Left=720 | Top=1584 | Width=2591 | Height=360 | TabIndex=33
+[FormFooter] FormFooter <visible> Height=0

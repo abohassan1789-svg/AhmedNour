@@ -1,0 +1,63 @@
+=== FORM Reports ===
+PROPS: Caption='تقارير' | DefaultView=0 | PopUp='NotDefault' | Left=3384 | Top=3240 | Width=12132
+[Section] Detail <visible> Height=9648 | CanGrow='NotDefault'
+  [TextBox] d1 <visible> Format='Short Date' | Left=5581 | Top=4623 | Width=4237 | Height=300 | TabIndex=13
+    [Label] Label1 <visible> Caption='التاريخ من ' | Left=10058 | Top=4608 | Width=1606 | Height=315
+  [TextBox] d2 <visible> Format='Short Date' | Left=5581 | Top=5058 | Width=4237 | Height=300 | TabIndex=14
+    [Label] Label3 <visible> Caption='التاريخ الي ' | Left=10058 | Top=5043 | Width=1606 | Height=315
+  [CommandButton] Command8 <visible> Caption='معاينه التقرير' | Left=10415 | Top=165 | Width=1470 | Height=570 | OnClick='[Event Procedure]'
+  [CommandButton] Command11 <visible> Caption='طباعه التقرير' | Left=8840 | Top=180 | Width=1470 | Height=570 | TabIndex=1 | OnClick='[Event Procedure]'
+  [TextBox] h <HIDDEN> Left=1890 | Top=6689 | Width=1848 | Height=300 | TabIndex=19
+  [OptionButton] o1 <visible> Left=10897 | Top=1303 | Width=515 | Height=330 | TabIndex=6 | OnClick='[Event Procedure]'
+    [Label] Label15 <visible> Caption='تقرير المشتريات ' | Left=8493 | Top=1303 | Width=2325 | Height=315
+  [OptionButton] O6 <HIDDEN> Left=2683 | Width=516 | Height=330 | TabIndex=5 | OnClick='[Event Procedure]'
+    [Label] Label27 <HIDDEN> Caption='تقرير المصروفات' | Left=288 | Width=2326 | Height=315
+  [OptionGroup] Frame28 <visible> Left=233 | Top=1020 | Width=11787 | Height=2895 | TabIndex=4
+  [TextBox] Text14 <visible> DefaultValue='"التقارير"' | Left=9530 | Top=855 | Width=2025 | Height=300 | TabIndex=3
+  [OptionButton] O7 <visible> Left=7867 | Top=1728 | Width=516 | Height=345 | TabIndex=8 | OnClick='[Event Procedure]'
+    [Label] Label33 <visible> Caption='كشف حساب عامل' | Left=5472 | Top=1728 | Width=2326 | Height=315
+  [OptionButton] O11 <visible> Left=11053 | Top=3168 | Width=300 | Height=330 | TabIndex=9 | OnClick='[Event Procedure]'
+    [Label] Label41 <visible> Caption='كشف حساب عميل' | Left=8496 | Top=3168 | Width=2451 | Height=315
+  [Label] l10 <HIDDEN> Caption='اسم المورد' | Left=10078 | Top=6468 | Width=1606 | Height=345
+  [ComboBox] st1 <HIDDEN> RowSource='SELECT supplier.id, supplier.companyname FROM supplier; ' | RowSourceType='Table/Query' | ColumnCount=2 | ColumnWidths=0 | Left=5601 | Top=6468 | Width=4237 | Height=345 | TabIndex=16 | OnDblClick='[Event Procedure]'
+  [CommandButton] Command53 <HIDDEN> Caption='تصدير اكسيل' | Left=6395 | Top=210 | Width=2370 | Height=540 | TabIndex=2
+  [OptionButton] o13 <HIDDEN> Left=2693 | Top=397 | Width=516 | Height=330 | TabIndex=7 | OnClick='[Event Procedure]'
+    [Label] Label62 <HIDDEN> Caption='كشف حساب استشارى' | Left=288 | Top=397 | Width=2326 | Height=315
+  [OptionButton] o9 <visible> Left=10897 | Top=1728 | Width=515 | Height=330 | TabIndex=10 | OnClick='[Event Procedure]'
+    [Label] Label64 <visible> Caption='كشف حساب مورد' | Left=8493 | Top=1728 | Width=2325 | Height=315
+  [Label] l9 <HIDDEN> Caption='اسم العميل' | Left=10078 | Top=6909 | Width=1606 | Height=345
+  [ComboBox] a1 <HIDDEN> RowSource='SELECT TCustomer.id, TCustomer.CustomerN FROM TCustomer; ' | RowSourceType='Table/Query' | ColumnCount=2 | ColumnWidths=0 | Left=5601 | Top=6909 | Width=4237 | Height=345 | TabIndex=15 | OnDblClick='[Event Procedure]'
+  [Label] l11 <HIDDEN> Caption='اسم الإستشارى' | Left=10078 | Top=5490 | Width=1606 | Height=345
+  [ComboBox] a2 <HIDDEN> RowSource='SELECT Tbeng.id, Tbeng.engname FROM Tbeng; ' | RowSourceType='Table/Query' | ColumnCount=2 | ColumnWidths=0 | Left=5601 | Top=5490 | Width=4237 | Height=345 | TabIndex=17 | OnDblClick='[Event Procedure]'
+  [Label] l20 <HIDDEN> Caption='نوع الفاتوره' | Left=10078 | Top=7713 | Width=1606 | Height=345
+  [ComboBox] a3 <HIDDEN> RowSource='"مشتريات";"مرتجع مشتريات"' | RowSourceType='Value List' | ColumnWidths=4320 | Left=5601 | Top=7713 | Width=4237 | Height=345 | TabIndex=18
+  [OptionGroup] Frame89 <visible> Left=5352 | Top=4155 | Width=6459 | Height=5088 | TabIndex=11
+    [Label] Label90 <visible> Caption='بيانات التقرير' | Left=10086 | Top=4035 | Width=1605 | Height=315
+  [Label] l2 <HIDDEN> Caption='نوع الفاتوره' | Left=10078 | Top=7323 | Width=1606 | Height=345
+  [ComboBox] a4 <HIDDEN> RowSource='"مبيعات";"مرتجع مبيعات"' | RowSourceType='Value List' | ColumnWidths=4320 | Left=5601 | Top=7323 | Width=4237 | Height=345 | TabIndex=12
+  [Label] Label618 <HIDDEN> Caption='دولار / دينار' | Left=2685 | Top=7880 | Width=1716 | Height=375
+  [ComboBox] dollar <HIDDEN> RowSource='"دولار";"دينار"' | RowSourceType='Value List' | Left=2684 | Top=8255 | Width=1716 | Height=390 | TabIndex=20
+  [Label] CO1 <HIDDEN> Caption='نوع المصروف' | Left=10078 | Top=8646 | Width=1606 | Height=345
+  [ComboBox] Co <HIDDEN> RowSource='SELECT typeExpens.id, typeExpens.[expenses typeH] FROM typeExpens; ' | RowSourceType='Table/Query' | ColumnCount=2 | ColumnWidths=0 | Left=5601 | Top=8646 | Width=4237 | Height=345 | TabIndex=21
+  [ComboBox] Shop <HIDDEN> RowSource='SELECT TbAgent.id, TbAgent.AgentName FROM TbAgent; ' | RowSourceType='Table/Query' | ColumnCount=2 | ColumnWidths=0 | Left=225 | Top=4140 | Width=3840 | Height=337 | TabIndex=22
+    [Label] Label156 <HIDDEN> Caption='إسم المقاول' | Left=4127 | Top=4140 | Width=1104 | Height=336
+  [Label] lPaid <HIDDEN> Caption='نوع الدفع' | Left=10067 | Top=8181 | Width=1635 | Height=345
+  [ComboBox] Tpaid <HIDDEN> RowSource='"أجل";"نقدى"' | RowSourceType='Value List' | ColumnWidths=4320 | Left=5601 | Top=8178 | Width=4237 | Height=345 | TabIndex=23
+  [OptionButton] o10 <visible> Left=7879 | Top=1296 | Width=516 | Height=330 | TabIndex=24 | OnClick='[Event Procedure]'
+    [Label] Label162 <visible> Caption='إجمالى مشاريع العملاء' | Left=5472 | Top=1296 | Width=2326 | Height=315
+  [OptionButton] o4 <HIDDEN> Left=6023 | Top=3401 | Width=516 | Height=330 | TabIndex=25 | OnClick='[Event Procedure]'
+    [Label] Label164 <HIDDEN> Caption='تقرير الوحدات المباعة والغير مباعة' | Left=2721 | Top=3401 | Width=3274 | Height=315
+  [OptionButton] o5 <visible> Left=10897 | Top=2239 | Width=515 | Height=330 | TabIndex=26 | OnClick='[Event Procedure]'
+    [Label] Label168 <visible> Caption='كشف حساب مقاول' | Left=8493 | Top=2239 | Width=2325 | Height=315
+  [OptionButton] o8 <visible> Left=10897 | Top=2689 | Width=515 | Height=330 | TabIndex=27 | OnClick='[Event Procedure]'
+    [Label] Label170 <visible> Caption='كشف حساب بنك' | Left=8493 | Top=2689 | Width=2325 | Height=315
+  [Label] lp <HIDDEN> Caption='الصنف' | Left=10078 | Top=5955 | Width=1606 | Height=345
+  [ComboBox] txtp <HIDDEN> RowSource='SELECT PruductMosh.id, PruductMosh.matrialname FROM PruductMosh; ' | RowSourceType='Table/Query' | ColumnCount=2 | ColumnWidths=0 | Left=5601 | Top=5955 | Width=4237 | Height=345 | TabIndex=28
+  [ComboBox] TProject <HIDDEN> RowSource='SELECT [tb-Shopes].id, [tb-Shopes].NameTProject FROM [tb-Shopes]; ' | RowSourceType='Table/Query' | ColumnCount=2 | ColumnWidths=0 | Left=225 | Top=4597 | Width=3840 | Height=337 | TabIndex=29
+    [Label] Lproject <HIDDEN> Caption='المشروع' | Left=4127 | Top=4597 | Width=1104 | Height=336
+  [ComboBox] cus <visible> RowSource='SELECT TCustomer.id, TCustomer.CustomerN FROM TCustomer; ' | RowSourceType='Table/Query' | ColumnCount=2 | ColumnWidths=0 | Left=225 | Top=5054 | Width=3840 | Height=337 | TabIndex=30
+    [Label] Label178 <visible> Caption='اسم العميل' | Left=4127 | Top=5054 | Width=1104 | Height=336
+  [ComboBox] Worker <visible> RowSource='SELECT TbWORKER.id, TbWORKER.CustomerN FROM TbWORKER; ' | RowSourceType='Table/Query' | ColumnCount=2 | ColumnWidths=0 | Left=225 | Top=5511 | Width=3840 | Height=337 | TabIndex=31
+    [Label] Label180 <visible> Caption='اسم العامل' | Left=4127 | Top=5511 | Width=1104 | Height=336
+  [ComboBox] unit <visible> RowSource='SELECT DataProg.id, DataProg.item_id FROM DataProg; ' | RowSourceType='Table/Query' | ColumnCount=2 | ColumnWidths=0 | Left=225 | Top=5968 | Width=3840 | Height=337 | TabIndex=32
+    [Label] Label182 <visible> Caption='الوحدة' | Left=4127 | Top=5968 | Width=1104 | Height=336

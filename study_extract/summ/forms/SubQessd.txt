@@ -1,0 +1,14 @@
+=== FORM SubQessd ===
+PROPS: Caption='فاتوره مشتريات تفصيل subform' | RecordSource='RepQessd' | AllowAdditions='NotDefault' | AllowDeletions='NotDefault' | PopUp='NotDefault' | Left=5160 | Top=7500 | Width=12302
+[FormHeader] FormHeader <visible> Height=453
+  [Label] total_Label <visible> Caption='حالة القسط (مدفوع / غير مدفوع)' | Left=1135 | Top=60 | Width=2958 | Height=360
+  [Label] quantity_Label <visible> Caption='اسم العميل' | Left=8499 | Top=60 | Width=3729 | Height=360
+  [Label] Label345 <visible> Caption='مبلغ القسط' | Left=4176 | Top=61 | Width=1941 | Height=360
+  [Label] Label349 <visible> Caption='تاريخ القسط' | Left=6175 | Top=61 | Width=2274 | Height=360
+[Section] Detail <visible> Height=508
+  [TextBox] S2 <visible> Format='Standard' | Left=1135 | Top=86 | Width=2958 | Height=420 | TabIndex=1
+  [TextBox] Uniot <visible> ControlSource='amount' | Format='Standard' | Left=4176 | Top=87 | Width=1941 | Height=420
+  [TextBox] notes1 <visible> ControlSource='dateqeaad' | Format='Short Date' | Left=6175 | Top=87 | Width=2274 | Height=421 | TabIndex=3
+  [CheckBox] Check351 <visible> ControlSource='sales' | Left=2154 | Top=170 | Width=509 | Height=290 | TabIndex=4
+  [ComboBox] quantity <visible> ControlSource='cod3amil1' | RowSource='SELECT TCustomer.id, TCustomer.CustomerN FROM TCustomer; ' | RowSourceType='Table/Query' | ColumnCount=3 | ColumnWidths=0 | Left=8499 | Top=86 | Width=3729 | Height=421 | TabIndex=2
+[FormFooter] FormFooter <visible> Height=0

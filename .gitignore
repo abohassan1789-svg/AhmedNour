@@ -1,0 +1,20 @@
+# بيانات العمل الحقيقية — لا تُرفع إلى مستودع عامّ
+Rev1/
+import_reports/
+design_review/
+*.accdb
+*.laccdb
+*.mdb
+تقرير المشتريات_*.pdf
+
+# ملفّات مؤقّتة
+__pycache__/
+*.pyc
+.pytest_cache/
+.claude/
+*.log
+
+# ملفّات الاتصال والأسرار
+connection*.json
+*.env
+.env

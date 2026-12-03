@@ -1,0 +1,509 @@
+﻿### QUERY [ACCCUSTomer] type=Select
+SELECT UnionCus.Date123, UnionCus.CusName, UnionCus.id, UnionCus.Depit1, UnionCus.DepitAdd, UnionCus.Credit, UnionCus.bian
+FROM UnionCus
+WHERE (((UnionCus.CusName)=Forms!Reports!cus) And ((UnionCus.id)=Forms!Reports!TProject) And (((UnionCus.Date123) Between Forms!Reports!d1 And "or" Between Forms!Reports!d1 And Forms!Reports!d2) Is Null)) Or (((UnionCus.id)=Forms!Reports!TProject) And (((UnionCus.Date123) Between Forms!Reports!d1 And "or" Between Forms!Reports!d1 And Forms!Reports!d2) Is Null) And ((Forms!Reports!cus) Is Null)) Or (((UnionCus.CusName)=Forms!Reports!cus) And (((UnionCus.Date123) Between Forms!Reports!d1 And "or" Between Forms!Reports!d1 And Forms!Reports!d2) Is Null) And ((Forms!Reports!TProject) Is Null)) Or ((((UnionCus.Date123) Between Forms!Reports!d1 And "or" Between Forms!Reports!d1 And Forms!Reports!d2) Is Null) And ((Forms!Reports!cus) Is Null) And ((Forms!Reports!TProject) Is Null));
+
+### QUERY [AccWorker] type=Select
+SELECT UnionWorker.inv_date, UnionWorker.Worker_Id, UnionWorker.ProjectName, UnionWorker.cusName2, UnionWorker.item_id, UnionWorker.quantity, UnionWorker.price, UnionWorker.Depit, UnionWorker.credit, UnionWorker.bian, UnionWorker.unitN
+FROM UnionWorker
+WHERE (((UnionWorker.inv_date) Between Forms!Reports!d1 And Forms!Reports!d2 Or (UnionWorker.inv_date) Between Forms!Reports!d1 And Forms!Reports!d2 Is Null) And ((UnionWorker.Worker_Id)=Forms!Reports!Worker Or Forms!Reports!Worker Is Null) And ((UnionWorker.ProjectName)=Forms!Reports!TProject Or Forms!Reports!TProject Is Null) And ((UnionWorker.cusName2)=Forms!Reports!cus Or Forms!Reports!cus Is Null) And ((UnionWorker.unitN)=Forms!Reports!unit Or Forms!Reports!unit Is Null));
+
+### QUERY [Cuspr] type=Select
+SELECT [tb-Shopes].CusName, [tb-Shopes].id
+FROM [tb-Shopes];
+
+### QUERY [DataProg] type=Select
+SELECT ProgData.*
+FROM ProgData;
+
+### QUERY [EmpData] type=Select
+SELECT [3ameldata].*
+FROM 3ameldata;
+
+### QUERY [EmpHead] type=Select
+SELECT [3amelHead].*
+FROM 3amelHead
+WHERE ((([3amelHead].id)=Forms!FaccountEmp!t1 Or Forms!FaccountEmp!t1 Is Null) And (([3amelHead].Worker_Id)=Forms!FaccountEmp!t2 Or Forms!FaccountEmp!t2 Is Null) And (([3amelHead].inv_date)=Forms!FaccountEmp!t3 Or Forms!FaccountEmp!t3 Is Null))
+ORDER BY [3amelHead].id;
+
+### QUERY [eng] type=Select
+SELECT sallesHead.inv_date, Sallesdata.ProjectName, Sallesdata.total
+FROM sallesHead INNER JOIN Sallesdata ON sallesHead.id = Sallesdata.inv_id;
+
+### QUERY [Exp2] type=Select
+SELECT TbFinansial.Data123, TbFinansial.NProj, TbFinansial.Amount, TbFinansial.Masrofat, TbFinansial.N3amel
+FROM TbFinansial
+WHERE (((TbFinansial.N3amel)>0));
+
+### QUERY [HissapAccEng] type=Union
+SELECT HissapEng.Date123, HissapEng.EngName2, HissapEng.Proj1, HissapEng.Amunt AS Depit, 0 AS credit, "حساب استشاريين" & " : " & [HissapEng]![Bian] AS [Not]
+FROM HissapEng;
+UNION ALL SELECT PaidEng.Date123, PaidEng.EngName2, PaidEng.Proj1, 0 AS Depit, PaidEng.Amunt AS credit, "مدفوعات استشاريين" & " : " & [PaidEng]![Bian] AS [Not]
+FROM PaidEng;
+
+### QUERY [HissapAgent] type=Union
+SELECT
+    sallesHead.id,
+    sallesHead.inv_date,
+    sallesHead.AGE_id,
+    Sallesdata.item_id,
+    Sallesdata.quantity,
+    Sallesdata.price,
+    Sallesdata.total AS depit,
+    0 AS credit,
+    "حساب مقاولين" AS
+TYPE,
+sallesHead.op_type1,
+"حساب مقاولين أجل" AS ty,
+Sallesdata.ProjectName,
+Sallesdata.cusName2,
+Sallesdata.unitN
+FROM
+    sallesHead
+    INNER JOIN Sallesdata ON sallesHead.id = Sallesdata.inv_id
+WHERE
+    (((sallesHead.op_type1) = "أجل"));
+UNION ALL
+SELECT
+    sallesHead.id,
+    sallesHead.inv_date,
+    sallesHead.AGE_id,
+    Sallesdata.item_id,
+    Sallesdata.quantity,
+    Sallesdata.price,
+    Sallesdata.total AS depit,
+    0 AS credit,
+    "حساب مقاولين" AS
+TYPE,
+sallesHead.op_type1,
+"حساب مقاولين نقدي" AS ty,
+Sallesdata.ProjectName,
+Sallesdata.cusName2,
+Sallesdata.unitN
+FROM
+    sallesHead
+    INNER JOIN Sallesdata ON sallesHead.id = Sallesdata.inv_id
+WHERE
+    (((sallesHead.op_type1) = "نقدى"));
+UNION ALL
+SELECT
+    sallesHead.id,
+    sallesHead.inv_date,
+    sallesHead.AGE_id,
+    "سداد فاتورة مقاولين نقدي" AS item_id,
+    0 AS quantity,
+    0 AS price,
+    0 AS depit,
+    sallesHead.AmountPaid AS credit,
+    "تحصيل فواتير مقاولين نقدي" AS
+TYPE,
+sallesHead.op_type1,
+"تحصيل فواتير مقاولين نقدي" AS ty,
+0 AS ProjectName,
+0 AS cusName2,
+0 AS unit
+FROM
+    sallesHead
+WHERE
+    (((sallesHead.op_type1) = "نقدى"));
+UNION ALL SELECT TbFinansial.id, TbFinansial.Data123, TbFinansial.NEng, "مدفوعات شيك رقم : " & [TbFinansial]![NumChique] AS item_id, 0 AS quantity, 0 AS price, 0 AS depit, TbFinansial.Amount AS credit, "مدفوعات شيك رقم : " & [TbFinansial]![NumChique] AS type, "مدفوعات" AS op_type1, "تحصيلات نقدية" AS ty, TbFinansial.NProj, TbFinansial.cusName2, 0 AS unit
+FROM TbFinansial
+WHERE (((TbFinansial.NEng)>0) AND ((TbFinansial.Masrofat)=True));
+
+### QUERY [HissapEmp] type=Union
+SELECT Tbmokafaat.date123, Tbmokafaat.emp_id, Tbmokafaat.Amount AS dr, 0 AS cr, "مكافأة بتاريخ : " & [Tbmokafaat]![date123] & " عن :" & [Tbmokafaat]![Notes] AS [not]
+FROM Tbmokafaat;
+
+
+
+union all
+SELECT TBSOLF.date123, TBSOLF.emp_id, 0 AS dr, TBSOLF.TTsolfa AS cr, "سلف  " & "بتاريخ : " & [TBSOLF]![date123] & "عن : " & [TBSOLF]![Notes] AS [not]
+FROM TBSOLF;
+
+
+UNION ALL SELECT TbDISCOUNT.date123, TbDISCOUNT.emp_id, 0 AS dr, TbDISCOUNT.Amount AS cr, "خصومات نقدية : " & "بتاريخ : " & [TbDISCOUNT]![date123] & "عن : " & [TbDISCOUNT]![Notes] AS [not]
+FROM TbDISCOUNT
+WHERE (((TbDISCOUNT.Amount)>0));
+union all
+SELECT TBOverTime.date123, TBOverTime.emp_id, TBOverTime.amount AS dr, 0 AS cr, "إضافى بتاريخ" & [TBOverTime]![date123] & " عن :" & [TBOverTime]![bian] AS [not]
+FROM TBOverTime;
+union all
+SELECT TB5iab.date123, TB5iab.emp_id, 0 AS dr, TB5iab.amount AS cr, "غياب بتاريخ " & [TB5iab]![date123] & "عن عدد أيام : " & [TB5iab]![count5iab] AS [not]
+FROM TB5iab;
+UNION ALL SELECT TBAgazaNOTPaid.date123, TBAgazaNOTPaid.emp_id, 0 AS dr, TBAgazaNOTPaid.safTo AS cr, "أجازة تخصم من الراتب بتاريخ " & [TBAgazaNOTPaid]![date123] & "عن عدد أيام : " & [TBAgazaNOTPaid]![count] AS [not]
+FROM TBAgazaNOTPaid
+WHERE (((TBAgazaNOTPaid.t6)=True));
+
+### QUERY [HissapIn3am] type=Select
+SELECT [3amelHead].inv_date, [3ameldata].total, [3ameldata].ProjectName, [3ameldata].cusName2
+FROM 3amelHead INNER JOIN 3ameldata ON [3amelHead].id = [3ameldata].inv_id;
+
+### QUERY [HissapPank] type=Select
+SELECT UUHissapBank.date123, UUHissapBank.depit, UUHissapBank.credit, UUHissapBank.prog, UUHissapBank.eng, UUHissapBank.sup, UUHissapBank.emp, UUHissapBank.Nch, UUHissapBank.bian2, UUHissapBank.cus
+FROM UUHissapBank
+WHERE (((UUHissapBank.date123) Between Forms!Reports!d1 And Forms!Reports!d2 Or (UUHissapBank.date123) Between Forms!Reports!d1 And Forms!Reports!d2 Is Null) And ((UUHissapBank.prog)=Forms!Reports!TProject Or Forms!Reports!TProject Is Null) And ((UUHissapBank.eng)=Forms!Reports!Shop Or Forms!Reports!Shop Is Null) And ((UUHissapBank.sup)=Forms!Reports!st1 Or Forms!Reports!st1 Is Null) And ((UUHissapBank.emp)=Forms!Reports!Worker Or Forms!Reports!Worker Is Null) And ((UUHissapBank.cus)=Forms!Reports!cus Or Forms!Reports!cus Is Null));
+
+### QUERY [hissapPart] type=Union
+SELECT TBPartner.dateAwel, TBPartner.id, TBPartner.balanceawel, TBPartner.balanceawel AS dr, 0 AS cr, "رصيد أول المدة" AS [not]
+FROM TBPartner;
+union all
+SELECT TBEida3.date1, TBEida3.partid, TBEida3.Amount, TBEida3.Amount AS dr, 0 AS cr, "ايداع" AS [not]
+FROM TBEida3
+WHERE (((TBEida3.type)="ايداع"));
+UNION ALL SELECT TBEida3.date1, TBEida3.partid, TBEida3.Amount, 0 AS dr, TBEida3.Amount AS cr, "سحب" AS [not]
+FROM TBEida3
+WHERE (((TBEida3.type)="سحب"));
+
+### QUERY [HissapProject] type=Union
+SELECT [tb-Shopes].Date123, [tb-Shopes].id, [tb-Shopes].CusName, [tb-Shopes].AmountTotalTax AS depit, 0 AS credit, "القيمة الإجمالية للمشروع" AS [note]
+FROM [tb-Shopes];
+UNION ALL
+SELECT CustomerAdd.Date123, CustomerAdd.Proj1, CustomerAdd.cusName2, CustomerAdd.Amunt AS depit, 0 AS credit, "أعمال إضافية للمشروع : " & [CustomerAdd]![Bian] AS [note]
+FROM CustomerAdd;
+UNION ALL SELECT PaidCustomer.Date123, PaidCustomer.Proj1, PaidCustomer.cusName2, 0 AS depit, PaidCustomer.Amunt AS credit, "مدفوعات العملاء - المشاريع" & [PaidCustomer]![Bian] AS [note]
+FROM PaidCustomer;
+
+### QUERY [HissapRes] type=Union
+SELECT
+    purchaseHead.id,
+    purchaseHead.inv_date,
+    purchaseHead.res_id,
+    purchaseData.code_id,
+    purchaseData.quantity,
+    purchaseData.price,
+    purchaseData.total AS Depit,
+    0 AS credit,
+    purchaseHead.op_type,
+    purchaseHead.op_type1,
+    "فاتورة مشتريات أجل" AS ty,
+    purchaseData.ProjectName,
+    purchaseData.cusName2,
+    purchaseData.unitN
+FROM
+    purchaseHead
+    INNER JOIN purchaseData ON purchaseHead.id = purchaseData.inv_id
+WHERE
+    (
+        ((purchaseHead.op_type) = "مشتريات")
+        AND ((purchaseHead.op_type1) = "أجل")
+    );
+UNION ALL
+SELECT
+    purchaseHead.id,
+    purchaseHead.inv_date,
+    purchaseHead.res_id,
+    purchaseData.code_id,
+    purchaseData.quantity,
+    purchaseData.price,
+    purchaseData.total AS Depit,
+    0 AS credit,
+    purchaseHead.op_type,
+    purchaseHead.op_type1,
+    "فاتورة مشتريات نقدى" AS ty,
+    purchaseData.ProjectName,
+    purchaseData.cusName2,
+    purchaseData.unitN
+FROM
+    purchaseHead
+    INNER JOIN purchaseData ON purchaseHead.id = purchaseData.inv_id
+WHERE
+    (
+        ((purchaseHead.op_type) = "مشتريات")
+        AND ((purchaseHead.op_type1) = "نقدى")
+    );
+UNION ALL
+SELECT purchaseHead.id, purchaseHead.inv_date, purchaseHead.res_id, "تحصيل فاتورة مشتريات نقدي" & [purchaseHead]![NumberChiq] AS code_id, 0 AS quantity, 0 AS price, 0 AS Depit, purchaseHead.AmountPaid AS credit, purchaseHead.op_type, purchaseHead.op_type1, "تحصيل نقدي" AS ty, 0 AS TypeShop, 0 AS cusName2, 0 AS unit
+FROM purchaseHead
+WHERE (((purchaseHead.op_type)="مشتريات") AND ((purchaseHead.op_type1)="نقدى"));
+
+
+
+
+
+UNION ALL SELECT TbFinansial.id, TbFinansial.Data123, TbFinansial.Nsupplier, "مدغوعات شيك رقم : " & " - " & [TbFinansial]![NumChique] AS code_id, 0 AS quantity, 0 AS price, 0 AS Depit, TbFinansial.amount AS credit, "مدفوعات موردين" & " - " & [TbFinansial]![bian] AS op_type, "مدفوعات موردين" & " - " & [TbFinansial]![bian] AS op_type1, "مدفوعات موردين" & " - " & [TbFinansial]![bian] AS ty, TbFinansial.NProj, TbFinansial.cusName2, 0 AS unit
+FROM TbFinansial
+WHERE (((TbFinansial.Nsupplier)>0) AND ((TbFinansial.Masrofat)=True));
+
+### QUERY [Income] type=Select
+SELECT TbFinansial.Data123, TbFinansial.Amount, TbFinansial.NProj, TbFinansial.cusName2
+FROM TbFinansial
+WHERE (((TbFinansial.Masrofat)=False));
+
+### QUERY [moshtriat] type=Select
+SELECT purchaseHead.inv_date, purchaseData.ProjectName, purchaseData.total
+FROM purchaseHead INNER JOIN purchaseData ON purchaseHead.id = purchaseData.inv_id;
+
+### QUERY [PrintSand] type=Select
+SELECT tbSanad.*
+FROM tbSanad
+WHERE (((tbSanad.id)=[Forms]![SanadSup]![cdn]));
+
+### QUERY [ProgHead] type=Select
+SELECT [tb-Shopes].*
+FROM [tb-Shopes];
+
+### QUERY [purchase_report] type=Select
+SELECT purchaseHead.inv_date, purchaseHead.op_type, purchaseHead.res_id, purchaseHead.op_type1, purchaseHead.id, purchaseData.code_id, PruductMosh.matrialname, purchaseData.quantity, purchaseData.price, purchaseData.total, purchaseData.inv_id, purchaseHead.discount, purchaseHead.DiscountQ, purchaseHead.TypeShop, purchaseHead.cusName2
+FROM PruductMosh INNER JOIN (purchaseHead INNER JOIN purchaseData ON purchaseHead.id = purchaseData.inv_id) ON PruductMosh.id = purchaseData.code_id
+WHERE (((purchaseHead.inv_date) Between Forms!Reports!d1 And Forms!Reports!d2 Or (purchaseHead.inv_date) Between Forms!Reports!d1 And Forms!Reports!d2 Is Null) And ((purchaseHead.op_type)=Forms!Reports!a3 Or Forms!Reports!a3 Is Null) And ((purchaseHead.res_id)=Forms!Reports!st1 Or Forms!Reports!st1 Is Null) And ((purchaseHead.op_type1)=Forms!Reports!Tpaid Or Forms!Reports!Tpaid Is Null) And ((purchaseData.code_id)=Forms!Reports!txtp Or Forms!Reports!txtp Is Null) And ((purchaseHead.TypeShop)=Forms!Reports!TProject Or Forms!Reports!TProject Is Null) And ((purchaseHead.cusName2)=Forms!Reports!cus Or Forms!Reports!cus Is Null))
+ORDER BY purchaseHead.inv_date;
+
+### QUERY [q_cus_8] type=Select
+SELECT supplier.id, supplier.Date23 AS Expr1, supplier.[balance first] AS Expr2, 0 AS dr, "رصيد اول المده" AS not1, supplier.[balance first] AS cr
+FROM supplier
+GROUP BY supplier.id, supplier.Date23, "رصيد اول المده", supplier.[balance first]
+HAVING ((([supplier].[balance first])>0))
+ORDER BY supplier.Date23;
+
+### QUERY [Q_Exp] type=Select
+SELECT expen.id, expen.Date, Sum(expen.Amount) AS SumOfAmount, expen.data
+FROM expen
+GROUP BY expen.id, expen.Date, expen.data;
+
+### QUERY [Q_kaz_Acc11] type=Select
+SELECT expen.id, expen.Date, expen.Amount, "مصروفات عن :" & "" & [data] AS [note], Sum(expen.Amount) AS dr, Sum(0) AS cr
+FROM expen
+GROUP BY expen.id, expen.Date, expen.Amount, "مصروفات عن :" & "" & [data];
+
+### QUERY [Q_kaz_Acc13] type=Select
+SELECT sanadpaid.type_of_paument, sanadpaid.amount, sanadpaid.id AS id2, IIf([type_of_paument]=1,[amount],0) AS dr, IIf([type_of_paument]=2,[amount],0) AS cr, sanadpaid.sanad_date, "مدفوعات مورد : " & "/// " & [companyname] & "/// " & [data] AS [note], supplier.companyname, sanadpaid.TypeShop
+FROM TB_tybe1 INNER JOIN (supplier INNER JOIN sanadpaid ON supplier.id = sanadpaid.res_id) ON TB_tybe1.id1 = sanadpaid.type_of_paument
+ORDER BY sanadpaid.sanad_date;
+
+### QUERY [Q_PURCHASEData] type=Select
+SELECT purchaseData.id, purchaseData.inv_id, purchaseData.code_id, purchaseData.quantity, purchaseData.price, purchaseData.total, purchaseData.notes, purchaseData.item_id, PruductMosh.matrialname, purchaseData.ProjectName, purchaseData.cusName2, purchaseData.unitN
+FROM PruductMosh INNER JOIN purchaseData ON PruductMosh.id = purchaseData.code_id;
+
+### QUERY [Q_PurshesHead] type=Select
+SELECT purchaseHead.*
+FROM supplier INNER JOIN purchaseHead ON supplier.id = purchaseHead.res_id
+WHERE (((purchaseHead.number1)=Forms!PurInvoice!t1) And ((purchaseHead.t1)=True) And ((purchaseHead.res_id)=Forms!PurInvoice!t2) And ((purchaseHead.inv_date)=Forms!PurInvoice!t3)) Or (((purchaseHead.t1)=True) And ((purchaseHead.res_id)=Forms!PurInvoice!t2) And ((purchaseHead.inv_date)=Forms!PurInvoice!t3) And ((Forms!PurInvoice!t1) Is Null)) Or (((purchaseHead.number1)=Forms!PurInvoice!t1) And ((purchaseHead.t1)=True) And ((purchaseHead.inv_date)=Forms!PurInvoice!t3) And ((Forms!PurInvoice!t2) Is Null)) Or (((purchaseHead.t1)=True) And ((purchaseHead.inv_date)=Forms!PurInvoice!t3) And ((Forms!PurInvoice!t1) Is Null) And ((Forms!PurInvoice!t2) Is Null)) Or (((purchaseHead.number1)=Forms!PurInvoice!t1) And ((purchaseHead.t1)=True) And ((purchaseHead.res_id)=Forms!PurInvoice!t2) And ((Forms!PurInvoice!t3) Is Null)) Or (((purchaseHead.t1)=True) And ((purchaseHead.res_id)=Forms!PurInvoice!t2) And ((Forms!PurInvoice!t1) Is Null) And ((Forms!PurInvoice!t3) Is Null)) Or (((purchaseHead.number1)=Forms!PurInvoice!t1) And ((purchaseHead.t1)=True) And ((Forms!PurInvoice!t2) Is Null) And ((Forms!PurInvoice!t3) Is Null)) Or (((purchaseHead.t1)=True) And ((Forms!PurInvoice!t1) Is Null) And ((Forms!PurInvoice!t2) Is Null) And ((Forms!PurInvoice!t3) Is Null))
+ORDER BY purchaseHead.id;
+
+### QUERY [q_res_3] type=Select
+SELECT supplier.id, purchaseHead.op_type, purchaseHead.total, 0 AS dr, purchaseHead.total AS cr, purchaseHead.id, "فاتوره مشتريات أجل" & " " & "رقم " & [purchaseHead]![id] AS not1, purchaseHead.inv_date, purchaseHead.op_type1, purchaseHead.t1
+FROM supplier INNER JOIN (purchaseHead INNER JOIN purchaseData ON purchaseHead.id = purchaseData.inv_id) ON supplier.id = purchaseHead.res_id
+GROUP BY supplier.id, purchaseHead.op_type, purchaseHead.total, purchaseHead.id, "فاتوره مشتريات أجل" & " " & "رقم " & [purchaseHead]![id], purchaseHead.inv_date, purchaseHead.op_type1, purchaseHead.t1
+HAVING (((purchaseHead.op_type)="مشتريات") AND ((purchaseHead.op_type1)="أجل") AND ((purchaseHead.t1)=True))
+ORDER BY purchaseHead.inv_date;
+
+### QUERY [q_res_5] type=Select
+SELECT supplier.id, purchaseHead.inv_date, purchaseHead.op_type, purchaseHead.total, purchaseHead.total AS dr, 0 AS cr, purchaseHead.id, "فاتوره مرتجع  مشتريات أجل" & " " & "رقم " & [purchaseHead]![id] AS not1, purchaseHead.op_type1, purchaseHead.t1
+FROM supplier INNER JOIN (purchaseHead INNER JOIN purchaseData ON purchaseHead.id = purchaseData.inv_id) ON supplier.id = purchaseHead.res_id
+GROUP BY supplier.id, purchaseHead.inv_date, purchaseHead.op_type, purchaseHead.total, purchaseHead.id, "فاتوره مرتجع  مشتريات أجل" & " " & "رقم " & [purchaseHead]![id], purchaseHead.op_type1, purchaseHead.t1
+HAVING (((purchaseHead.op_type)="مرتجع مشتريات") AND ((purchaseHead.op_type1)="أجل") AND ((purchaseHead.t1)=True))
+ORDER BY purchaseHead.inv_date;
+
+### QUERY [Q_res_Acc1] type=Select
+SELECT sanadpaid.type_of_paument, sanadpaid.amount, sanadpaid.sanad_date, sanadpaid.id, IIf([type_of_paument]=1,[amount],0) AS dr, IIf([type_of_paument]=2,[amount],0) AS cr, supplier.id, sanadpaid.number1 AS id2, TB_tybe1.type_name, "سند" & " " & [type_name] & "/" & "رقم" & [id2] & "/" & [type] AS [note], sanadpaid.type
+FROM TB_tybe1 INNER JOIN (supplier INNER JOIN sanadpaid ON supplier.id = sanadpaid.res_id) ON TB_tybe1.id1 = sanadpaid.type_of_paument
+ORDER BY sanadpaid.sanad_date;
+
+### QUERY [Q_saalesData] type=Select
+SELECT Sallesdata.id, Sallesdata.inv_id, Sallesdata.item_id, Sallesdata.quantity, Sallesdata.price, Sallesdata.total, Sallesdata.cusName2, Sallesdata.unitN, Sallesdata.ProjectName
+FROM Sallesdata;
+
+### QUERY [Q_saalesData03] type=Select
+SELECT Sallesdata.*
+FROM Sallesdata;
+
+### QUERY [Q_saalesHead] type=Select
+SELECT sallesHead.*, TbAgent.AgentName
+FROM TbAgent INNER JOIN sallesHead ON TbAgent.id = sallesHead.AGE_id
+WHERE (((sallesHead.id)=Forms!SallesInvoice!t1) And ((sallesHead.AGE_id)=Forms!SallesInvoice!t2) And ((sallesHead.inv_date)=Forms!SallesInvoice!t3)) Or (((sallesHead.AGE_id)=Forms!SallesInvoice!t2) And ((sallesHead.inv_date)=Forms!SallesInvoice!t3) And ((Forms!SallesInvoice!t1) Is Null)) Or (((sallesHead.id)=Forms!SallesInvoice!t1) And ((sallesHead.inv_date)=Forms!SallesInvoice!t3) And ((Forms!SallesInvoice!t2) Is Null)) Or (((sallesHead.inv_date)=Forms!SallesInvoice!t3) And ((Forms!SallesInvoice!t1) Is Null) And ((Forms!SallesInvoice!t2) Is Null)) Or (((sallesHead.id)=Forms!SallesInvoice!t1) And ((sallesHead.AGE_id)=Forms!SallesInvoice!t2) And ((Forms!SallesInvoice!t3) Is Null)) Or (((sallesHead.AGE_id)=Forms!SallesInvoice!t2) And ((Forms!SallesInvoice!t1) Is Null) And ((Forms!SallesInvoice!t3) Is Null)) Or (((sallesHead.id)=Forms!SallesInvoice!t1) And ((Forms!SallesInvoice!t2) Is Null) And ((Forms!SallesInvoice!t3) Is Null)) Or (((Forms!SallesInvoice!t1) Is Null) And ((Forms!SallesInvoice!t2) Is Null) And ((Forms!SallesInvoice!t3) Is Null))
+ORDER BY sallesHead.id;
+
+### QUERY [Q_saalesHead3] type=Select
+SELECT sallesHead.*
+FROM sallesHead
+WHERE (((sallesHead.id)=Forms!SallesInvoice!t1) And ((sallesHead.inv_date)=Forms!SallesInvoice!t3) And ((sallesHead.cus_id)=Forms!SallesInvoice!t2)) Or (((sallesHead.inv_date)=Forms!SallesInvoice!t3) And ((sallesHead.cus_id)=Forms!SallesInvoice!t2) And ((Forms!SallesInvoice!t1) Is Null)) Or (((sallesHead.id)=Forms!SallesInvoice!t1) And ((sallesHead.cus_id)=Forms!SallesInvoice!t2) And ((Forms!SallesInvoice!t3) Is Null)) Or (((sallesHead.cus_id)=Forms!SallesInvoice!t2) And ((Forms!SallesInvoice!t1) Is Null) And ((Forms!SallesInvoice!t3) Is Null)) Or (((sallesHead.id)=Forms!SallesInvoice!t1) And ((sallesHead.inv_date)=Forms!SallesInvoice!t3) And ((Forms!SallesInvoice!t2) Is Null)) Or (((sallesHead.inv_date)=Forms!SallesInvoice!t3) And ((Forms!SallesInvoice!t1) Is Null) And ((Forms!SallesInvoice!t2) Is Null)) Or (((sallesHead.id)=Forms!SallesInvoice!t1) And ((Forms!SallesInvoice!t3) Is Null) And ((Forms!SallesInvoice!t2) Is Null)) Or (((Forms!SallesInvoice!t1) Is Null) And ((Forms!SallesInvoice!t3) Is Null) And ((Forms!SallesInvoice!t2) Is Null))
+ORDER BY sallesHead.id;
+
+### QUERY [q3] type=Append
+INSERT INTO aqssad1 ( cod3amil1, dateqeaad, amount, number1, DateFrist, DateFinish, projectN, floor, UnitNum )
+SELECT [Forms]![FSakanHa]![t2] AS Expr1, [Forms]![FSakanHa]![dateAwel] AS Expr2, [Forms]![FSakanHa]![qimetqesd] AS Expr3, [Forms]![FSakanHa]![t11] AS Expr4, [Forms]![FSakanHa]![t3] AS Expr5, [Forms]![FSakanHa]![t4] AS Expr6, [Forms]![FSakanHa]![t25] AS Expr7, [Forms]![FSakanHa]![x2] AS Expr8, [Forms]![FSakanHa]![x3] AS Expr9;
+
+### QUERY [q3y] type=Append
+INSERT INTO aqssad1 ( cod3amil1, dateqeaad, amount, number1, DateFrist, DateFinish, projectN, floor, UnitNum )
+SELECT [Forms]![FSakanHa]![t2] AS Expr1, "" AS Expr2, [Forms]![FSakanHa]![qimetqesd] AS Expr3, [Forms]![FSakanHa]![t11] AS Expr4, [Forms]![FSakanHa]![t3] AS Expr5, [Forms]![FSakanHa]![t4] AS Expr6, [Forms]![FSakanHa]![t25] AS Expr7, [Forms]![FSakanHa]![x2] AS Expr8, [Forms]![FSakanHa]![x3] AS Expr9;
+
+### QUERY [q4] type=Append
+INSERT INTO aqssad1 ( cod3amil1, dateqeaad, amount, number1, DateFrist, DateFinish, projectN, floor, UnitNum )
+SELECT [Forms]![FSakanHa]![t2] AS Expr1, DateAdd("m",1,DLast("[dateqeaad]","[3ardaqssad1]")) AS Expr2, [Forms]![FSakanHa]![qimetqesd] AS Expr3, [Forms]![FSakanHa]![t11] AS Expr4, [Forms]![FSakanHa]![t3] AS Expr5, [Forms]![FSakanHa]![t4] AS Expr6, [Forms]![FSakanHa]![t25] AS Expr7, [Forms]![FSakanHa]![x2] AS Expr8, [Forms]![FSakanHa]![x3] AS Expr9;
+
+### QUERY [q5] type=Append
+INSERT INTO aqssad1 ( cod3amil1, dateqeaad, amount, number1, DateFrist, DateFinish, projectN, floor, UnitNum )
+SELECT [Forms]![FSakanHa]![t2] AS Expr1, DateAdd("m",6,DLast("[dateqeaad]","[3ardaqssad1]")) AS Expr2, [Forms]![FSakanHa]![qimetqesd] AS Expr3, [Forms]![FSakanHa]![t11] AS Expr4, [Forms]![FSakanHa]![t3] AS Expr5, [Forms]![FSakanHa]![t4] AS Expr6, [Forms]![FSakanHa]![t25] AS Expr7, [Forms]![FSakanHa]![x2] AS Expr8, [Forms]![FSakanHa]![x3] AS Expr9;
+
+### QUERY [q6] type=Append
+INSERT INTO aqssad1 ( cod3amil1, dateqeaad, amount, number1, DateFrist, DateFinish, projectN, floor, UnitNum )
+SELECT [Forms]![FSakanHa]![t2] AS Expr1, DateAdd("m",3,DLast("[dateqeaad]","[3ardaqssad1]")) AS Expr2, [Forms]![FSakanHa]![qimetqesd] AS Expr3, [Forms]![FSakanHa]![t11] AS Expr4, [Forms]![FSakanHa]![t3] AS Expr5, [Forms]![FSakanHa]![t4] AS Expr6, [Forms]![FSakanHa]![t25] AS Expr7, [Forms]![FSakanHa]![x2] AS Expr8, [Forms]![FSakanHa]![x3] AS Expr9;
+
+### QUERY [q7] type=Append
+INSERT INTO aqssad1 ( cod3amil1, dateqeaad, amount, number1, DateFrist, DateFinish, projectN, floor, UnitNum )
+SELECT [Forms]![FSakanHa]![t2] AS Expr1, DateAdd("m",4,DLast("[dateqeaad]","[3ardaqssad1]")) AS Expr2, [Forms]![FSakanHa]![qimetqesd] AS Expr3, [Forms]![FSakanHa]![t11] AS Expr4, [Forms]![FSakanHa]![t3] AS Expr5, [Forms]![FSakanHa]![t4] AS Expr6, [Forms]![FSakanHa]![t25] AS Expr7, [Forms]![FSakanHa]![x2] AS Expr8, [Forms]![FSakanHa]![x3] AS Expr9;
+
+### QUERY [q-reph] type=Union
+SELECT sallesHead.inv_date, sallesHead.op_type, Sum(sallesHead.total) AS SumOftotal
+FROM sallesHead
+GROUP BY sallesHead.inv_date, sallesHead.op_type;
+
+
+
+
+
+union all
+SELECT purchaseHead.inv_date, purchaseHead.op_type, Sum(purchaseHead.total) AS SumOftotal
+FROM purchaseHead
+GROUP BY purchaseHead.inv_date, purchaseHead.op_type;
+
+
+
+UNION ALL SELECT expen.Date, "مصروفات" AS op_type, Sum(expen.Amount) AS SumOfAmount
+FROM expen
+GROUP BY expen.Date, "مصروفات";
+
+### QUERY [q-reph2] type=Select
+SELECT [q-reph].inv_date, Sum(IIf([op_type]="مشتريات",[SumOftotal],0)) AS moshtriat, Sum(IIf([op_type]="مبيعات",[SumOftotal],0)) AS salles1, Sum(IIf([op_type]="مصروفات",[SumOftotal],0)) AS expn2, Sum(IIf([op_type]="مرتجع مشتريات",[SumOftotal],0)) AS moshtriat1, Sum(IIf([op_type]="مرتجع مبيعات",[SumOftotal],0)) AS mort, Sum(IIf([op_type]="رواتب",[SumOftotal],0)) AS expn3
+FROM [q-reph]
+GROUP BY [q-reph].inv_date
+HAVING ((([q-reph].inv_date) Between [Forms]![Reports]![d1] And [Forms]![Reports]![d2])) OR (((([q-reph].[inv_date]) Between [Forms]![Reports]![d1] And [Forms]![Reports]![d2]) Is Null)) OR ((([q-reph].inv_date) Between [Forms]![Reports]![d1] And [Forms]![Reports]![d2])) OR (((([q-reph].[inv_date]) Between [Forms]![Reports]![d1] And [Forms]![Reports]![d2]) Is Null));
+
+### QUERY [Query1] type=Select
+SELECT sallesHead.inv_date, sallesHead.op_type, pruduct.id, sallesHead.cus_id, sallesHead.op_type1, sallesHead.id, pruduct.matrialname, Sallesdata.quantity, Sallesdata.price, Sallesdata.total, sallesHead.inv_id, sallesHead.number1, Sallesdata.dariba AS Expr1, Sallesdata.TotalDar AS Expr2, sallesHead.TypeShop
+FROM sallesHead INNER JOIN (pruduct INNER JOIN Sallesdata ON pruduct.id = Sallesdata.item_id) ON sallesHead.id = Sallesdata.inv_id
+WHERE (((sallesHead.inv_date) Between [Forms]![Reports]![d1] And [Forms]![Reports]![d2]) AND ((sallesHead.op_type)=[Forms]![Reports]![a4]) AND ((pruduct.id)=[Forms]![Reports]![a2]) AND ((sallesHead.cus_id)=[Forms]![Reports]![a1]) AND ((sallesHead.op_type1)=[Forms]![Reports]![Tpaid]) AND ((sallesHead.TypeShop)=[Forms]![Reports]![TProject])) OR (((sallesHead.op_type)=[Forms]![Reports]![a4]) AND ((pruduct.id)=[Forms]![Reports]![a2]) AND ((sallesHead.cus_id)=[Forms]![Reports]![a1]) AND ((sallesHead.op_type1)=[Forms]![Reports]![Tpaid]) AND ((sallesHead.TypeShop)=[Forms]![Reports]![TProject]) AND ((([sallesHead].[inv_date]) Between [Forms]![Reports]![d1] And [Forms]![Reports]![d2]) Is Null)) OR (((sallesHead.inv_date) Between [Forms]![Reports]![d1] And [Forms]![Reports]![d2]) AND ((pruduct.id)=[Forms]![Reports]![a2]) AND ((sallesHead.cus_id)=[Forms]![Reports]![a1]) AND ((sallesHead.op_type1)=[Forms]![Reports]![Tpaid]) AND ((sallesHead.TypeShop)=[Forms]![Reports]![TProject]) AND (([Forms]![Reports]![a4]) Is Null)) OR (((pruduct.id)=[Forms]![Reports]![a2]) AND ((sallesHead.cus_id)=[Forms]![Reports]![a1]) AND ((sallesHead.op_type1)=[Forms]![Reports]![Tpaid]) AND ((sallesHead.TypeShop)=[Forms]![Reports]![TProject]) AND ((([sallesHead].[inv_date]) Between [Forms]![Reports]![d1] And [Forms]![Reports]![d2]) Is Null) AND (([Forms]![Reports]![a4]) Is Null)) OR (((sallesHead.inv_date) Between [Forms]![Reports]![d1] And [Forms]![Reports]![d2]) AND ((sallesHead.op_type)=[Forms]![Reports]![a4]) AND ((sallesHead.cus_id)=[Forms]![Reports]![a1]) AND ((sallesHead.op_type1)=[Forms]![Reports]![Tpaid]) AND ((sallesHead.TypeShop)=[Forms]![Reports]![TProject]) AND (([Forms]![Reports]![a2]) Is Null)) OR (((sallesHead.op_type)=[Forms]![Reports]![a4]) AND ((sallesHead.cus_id)=[Forms]![Reports]![a1]) AND ((sallesHead.op_type1)=[Forms]![Reports]![Tpaid]) AND ((sallesHead.TypeShop)=[Forms]![Reports]![TProject]) AND ((([sallesHead].[inv_date]) Between [Forms]![Reports]![d1] And [Forms]![Reports]![d2]) Is Null) AND (([Forms]![Reports]![a2]) Is Null)) OR (((sallesHead.inv_date) Between [Forms]![Reports]![d1] And [Forms]![Reports]![d2]) AND ((sallesHead.cus_id)=[Forms]![Reports]![a1]) AND ((sallesHead.op_type1)=[Forms]![Reports]![Tpaid]) AND ((sallesHead.TypeShop)=[Forms]![Reports]![TProject]) AND (([Forms]![Reports]![a4]) Is Null) AND (([Forms]![Reports]![a2]) Is Null)) OR (((sallesHead.cus_id)=[Forms]![Reports]![a1]) AND ((sallesHead.op_type1)=[Forms]![Reports]![Tpaid]) AND ((sallesHead.TypeShop)=[Forms]![Reports]![TProject]) AND ((([sallesHead].[inv_date]) Between [Forms]![Reports]![d1] And [Forms]![Reports]![d2]) Is Null) AND (([Forms]![Reports]![a4]) Is Null) AND (([Forms]![Reports]![a2]) Is Null)) OR (((sallesHead.inv_date) Between [Forms]![Reports]![d1] And [Forms]![Reports]![d2]) AND ((sallesHead.op_type)=[Forms]![Reports]![a4]) AND ((pruduct.id)=[Forms]![Reports]![a2]) AND ((sallesHead.op_type1)=[Forms]![Reports]![Tpaid]) AND ((sallesHead.TypeShop)=[Forms]![Reports]![TProject]) AND (([Forms]![Reports]![a1]) Is Null)) OR (((sallesHead.op_type)=[Forms]![Reports]![a4]) AND ((pruduct.id)=[Forms]![Reports]![a2]) AND ((sallesHead.op_type1)=[Forms]![Reports]![Tpaid]) AND ((sallesHead.TypeShop)=[Forms]![Reports]![TProject]) AND ((([sallesHead].[inv_date]) Between [Forms]![Reports]![d1] And [Forms]![Reports]![d2]) Is Null) AND (([Forms]![Reports]![a1]) Is Null)) OR (((sallesHead.inv_date) Between [Forms]![Reports]![d1] And [Forms]![Reports]![d2]) AND ((pruduct.id)=[Forms]![Reports]![a2]) AND ((sallesHead.op_type1)=[Forms]![Reports]![Tpaid]) AND ((sallesHead.TypeShop)=[Forms]![Reports]![TProject]) AND (([Forms]![Reports]![a4]) Is Null) AND (([Forms]![Reports]![a1]) Is Null)) OR (((pruduct.id)=[Forms]![Reports]![a2]) AND ((sallesHead.op_type1)=[Forms]![Reports]![Tpaid]) AND ((sallesHead.TypeShop)=[Forms]![Reports]![TProject]) AND ((([sallesHead].[inv_date]) Between [Forms]![Reports]![d1] And [Forms]![Reports]![d2]) Is Null) AND (([Forms]![Reports]![a4]) Is Null) AND (([Forms]![Reports]![a1]) Is Null)) OR (((sallesHead.inv_date) Between [Forms]![Reports]![d1] And [Forms]![Reports]![d2]) AND ((sallesHead.op_type)=[Forms]![Reports]![a4]) AND ((sallesHead.op_type1)=[Forms]![Reports]![Tpaid]) AND ((sallesHead.TypeShop)=[Forms]![Reports]![TProject]) AND (([Forms]![Reports]![a2]) Is Null) AND (([Forms]![Reports]![a1]) Is Null)) OR (((sallesHead.op_type)=[Forms]![Reports]![a4]) AND ((sallesHead.op_type1)=[Forms]![Reports]![Tpaid]) AND ((sallesHead.TypeShop)=[Forms]![Reports]![TProject]) AND ((([sallesHead].[inv_date]) Between [Forms]![Reports]![d1] And [Forms]![Reports]![d2]) Is Null) AND (([Forms]![Reports]![a2]) Is Null) AND (([Forms]![Reports]![a1]) Is Null)) OR (((sallesHead.inv_date) Between [Forms]![Reports]![d1] And [Forms]![Reports]![d2]) AND ((sallesHead.op_type1)=[Forms]![Reports]![Tpaid]) AND ((sallesHead.TypeShop)=[Forms]![Reports]![TProject]) AND (([Forms]![Reports]![a4]) Is Null) AND (([Forms]![Reports]![a2]) Is Null) AND (([Forms]![Reports]![a1]) Is Null)) OR (((sallesHead.op_type1)=[Forms]![Reports]![Tpaid]) AND ((sallesHead.TypeShop)=[Forms]![Reports]![TProject]) AND ((([sallesHead].[inv_date]) Between [Forms]![Reports]![d1] And [Forms]![Reports]![d2]) Is Null) AND (([Forms]![Reports]![a4]) Is Null) AND (([Forms]![Reports]![a2]) Is Null) AND (([Forms]![Reports]![a1]) Is Null)) OR (((sallesHead.inv_date) Between [Forms]![Reports]![d1] And [Forms]![Reports]![d2]) AND ((sallesHead.op_type)=[Forms]![Reports]![a4]) AND ((pruduct.id)=[Forms]![Reports]![a2]) AND ((sallesHead.cus_id)=[Forms]![Reports]![a1]) AND ((sallesHead.TypeShop)=[Forms]![Reports]![TProject]) AND (([Forms]![Reports]![Tpaid]) Is Null)) OR (((sallesHead.op_type)=[Forms]![Reports]![a4]) AND ((pruduct.id)=[Forms]![Reports]![a2]) AND ((sallesHead.cus_id)=[Forms]![Reports]![a1]) AND ((sallesHead.TypeShop)=[Forms]![Reports]![TProject]) AND ((([sallesHead].[inv_date]) Between [Forms]![Reports]![d1] And [Forms]![Reports]![d2]) Is Null) AND (([Forms]![Reports]![Tpaid]) Is Null)) OR (((sallesHead.inv_date) Between [Forms]![Reports]![d1] And [Forms]![Reports]![d2]) AND ((pruduct.id)=[Forms]![Reports]![a2]) AND ((sallesHead.cus_id)=[Forms]![Reports]![a1]) AND ((sallesHead.TypeShop)=[Forms]![Reports]![TProject]) AND (([Forms]![Reports]![a4]) Is Null) AND (([Forms]![Reports]![Tpaid]) Is Null)) OR (((pruduct.id)=[Forms]![Reports]![a2]) AND ((sallesHead.cus_id)=[Forms]![Reports]![a1]) AND ((sallesHead.TypeShop)=[Forms]![Reports]![TProject]) AND ((([sallesHead].[inv_date]) Between [Forms]![Reports]![d1] And [Forms]![Reports]![d2]) Is Null) AND (([Forms]![Reports]![a4]) Is Null) AND (([Forms]![Reports]![Tpaid]) Is Null)) OR (((sallesHead.inv_date) Between [Forms]![Reports]![d1] And [Forms]![Reports]![d2]) AND ((sallesHead.op_type)=[Forms]![Reports]![a4]) AND ((sallesHead.cus_id)=[Forms]![Reports]![a1]) AND ((sallesHead.TypeShop)=[Forms]![Reports]![TProject]) AND (([Forms]![Reports]![a2]) Is Null) AND (([Forms]![Reports]![Tpaid]) Is Null)) OR (((sallesHead.op_type)=[Forms]![Reports]![a4]) AND ((sallesHead.cus_id)=[Forms]![Reports]![a1]) AND ((sallesHead.TypeShop)=[Forms]![Reports]![TProject]) AND ((([sallesHead].[inv_date]) Between [Forms]![Reports]![d1] And [Forms]![Reports]![d2]) Is Null) AND (([Forms]![Reports]![a2]) Is Null) AND (([Forms]![Reports]![Tpaid]) Is Null)) OR (((sallesHead.inv_date) Between [Forms]![Reports]![d1] And [Forms]![Reports]![d2]) AND ((sallesHead.cus_id)=[Forms]![Reports]![a1]) AND ((sallesHead.TypeShop)=[Forms]![Reports]![TProject]) AND (([Forms]![Reports]![a4]) Is Null) AND (([Forms]![Reports]![a2]) Is Null) AND (([Forms]![Reports]![Tpaid]) Is Null)) OR (((sallesHead.cus_id)=[Forms]![Reports]![a1]) AND ((sallesHead.TypeShop)=[Forms]![Reports]![TProject]) AND ((([sallesHead].[inv_date]) Between [Forms]![Reports]![d1] And [Forms]![Reports]![d2]) Is Null) AND (([Forms]![Reports]![a4]) Is Null) AND (([Forms]![Reports]![a2]) Is Null) AND (([Forms]![Reports]![Tpaid]) Is Null)) OR (((sallesHead.inv_date) Between [Forms]![Reports]![d1] And [Forms]![Reports]![d2]) AND ((sallesHead.op_type)=[Forms]![Reports]![a4]) AND ((pruduct.id)=[Forms]![Reports]![a2]) AND ((sallesHead.TypeShop)=[Forms]![Reports]![TProject]) AND (([Forms]![Reports]![a1]) Is Null) AND (([Forms]![Reports]![Tpaid]) Is Null)) OR (((sallesHead.op_type)=[Forms]![Reports]![a4]) AND ((pruduct.id)=[Forms]![Reports]![a2]) AND ((sallesHead.TypeShop)=[Forms]![Reports]![TProject]) AND ((([sallesHead].[inv_date]) Between [Forms]![Reports]![d1] And [Forms]![Reports]![d2]) Is Null) AND (([Forms]![Reports]![a1]) Is Null) AND (([Forms]![Reports]![Tpaid]) Is Null)) OR (((sallesHead.inv_date) Between [Forms]![Reports]![d1] And [Forms]![Reports]![d2]) AND ((pruduct.id)=[Forms]![Reports]![a2]) AND ((sallesHead.TypeShop)=[Forms]![Reports]![TProject]) AND (([Forms]![Reports]![a4]) Is Null) AND (([Forms]![Reports]![a1]) Is Null) AND (([Forms]![Reports]![Tpaid]) Is Null)) OR (((pruduct.id)=[Forms]![Reports]![a2]) AND ((sallesHead.TypeShop)=[Forms]![Reports]![TProject]) AND ((([sallesHead].[inv_date]) Between [Forms]![Reports]![d1] And [Forms]![Reports]![d2]) Is Null) AND (([Forms]![Reports]![a4]) Is Null) AND (([Forms]![Reports]![a1]) Is Null) AND (([Forms]![Reports]![Tpaid]) Is Null)) OR (((sallesHead.inv_date) Between [Forms]![Reports]![d1] And [Forms]![Reports]![d2]) AND ((sallesHead.op_type)=[Forms]![Reports]![a4]) AND ((sallesHead.TypeShop)=[Forms]![Reports]![TProject]) AND (([Forms]![Reports]![a2]) Is Null) AND (([Forms]![Reports]![a1]) Is Null) AND (([Forms]![Reports]![Tpaid]) Is Null)) OR (((sallesHead.op_type)=[Forms]![Reports]![a4]) AND ((sallesHead.TypeShop)=[Forms]![Reports]![TProject]) AND ((([sallesHead].[inv_date]) Between [Forms]![Reports]![d1] And [Forms]![Reports]![d2]) Is Null) AND (([Forms]![Reports]![a2]) Is Null) AND (([Forms]![Reports]![a1]) Is Null) AND (([Forms]![Reports]![Tpaid]) Is Null)) OR (((sallesHead.inv_date) Between [Forms]![Reports]![d1] And [Forms]![Reports]![d2]) AND ((sallesHead.TypeShop)=[Forms]![Reports]![TProject]) AND (([Forms]![Reports]![a4]) Is Null) AND (([Forms]![Reports]![a2]) Is Null) AND (([Forms]![Reports]![a1]) Is Null) AND (([Forms]![Reports]![Tpaid]) Is Null)) OR (((sallesHead.TypeShop)=[Forms]![Reports]![TProject]) AND ((([sallesHead].[inv_date]) Between [Forms]![Reports]![d1] And [Forms]![Reports]![d2]) Is Null) AND (([Forms]![Reports]![a4]) Is Null) AND (([Forms]![Reports]![a2]) Is Null) AND (([Forms]![Reports]![a1]) Is Null) AND (([Forms]![Reports]![Tpaid]) Is Null)) OR (((sallesHead.inv_date) Between [Forms]![Reports]![d1] And [Forms]![Reports]![d2]) AND ((sallesHead.op_type)=[Forms]![Reports]![a4]) AND ((pruduct.id)=[Forms]![Reports]![a2]) AND ((sallesHead.cus_id)=[Forms]![Reports]![a1]) AND ((sallesHead.op_type1)=[Forms]![Reports]![Tpaid]) AND (([Forms]![Reports]![TProject]) Is Null)) OR (((sallesHead.op_type)=[Forms]![Reports]![a4]) AND ((pruduct.id)=[Forms]![Reports]![a2]) AND ((sallesHead.cus_id)=[Forms]![Reports]![a1]) AND ((sallesHead.op_type1)=[Forms]![Reports]![Tpaid]) AND ((([sallesHead].[inv_date]) Between [Forms]![Reports]![d1] And [Forms]![Reports]![d2]) Is Null) AND (([Forms]![Reports]![TProject]) Is Null)) OR (((sallesHead.inv_date) Between [Forms]![Reports]![d1] And [Forms]![Reports]![d2]) AND ((pruduct.id)=[Forms]![Reports]![a2]) AND ((sallesHead.cus_id)=[Forms]![Reports]![a1]) AND ((sallesHead.op_type1)=[Forms]![Reports]![Tpaid]) AND (([Forms]![Reports]![a4]) Is Null) AND (([Forms]![Reports]![TProject]) Is Null)) OR (((pruduct.id)=[Forms]![Reports]![a2]) AND ((sallesHead.cus_id)=[Forms]![Reports]![a1]) AND ((sallesHead.op_type1)=[Forms]![Reports]![Tpaid]) AND ((([sallesHead].[inv_date]) Between [Forms]![Reports]![d1] And [Forms]![Reports]![d2]) Is Null) AND (([Forms]![Reports]![a4]) Is Null) AND (([Forms]![Reports]![TProject]) Is Null)) OR (((sallesHead.inv_date) Between [Forms]![Reports]![d1] And [Forms]![Reports]![d2]) AND ((sallesHead.op_type)=[Forms]![Reports]![a4]) AND ((sallesHead.cus_id)=[Forms]![Reports]![a1]) AND ((sallesHead.op_type1)=[Forms]![Reports]![Tpaid]) AND (([Forms]![Reports]![a2]) Is Null) AND (([Forms]![Reports]![TProject]) Is Null)) OR (((sallesHead.op_type)=[Forms]![Reports]![a4]) AND ((sallesHead.cus_id)=[Forms]![Reports]![a1]) AND ((sallesHead.op_type1)=[Forms]![Reports]![Tpaid]) AND ((([sallesHead].[inv_date]) Between [Forms]![Reports]![d1] And [Forms]![Reports]![d2]) Is Null) AND (([Forms]![Reports]![a2]) Is Null) AND (([Forms]![Reports]![TProject]) Is Null)) OR (((sallesHead.inv_date) Between [Forms]![Reports]![d1] And [Forms]![Reports]![d2]) AND ((sallesHead.cus_id)=[Forms]![Reports]![a1]) AND ((sallesHead.op_type1)=[Forms]![Reports]![Tpaid]) AND (([Forms]![Reports]![a4]) Is Null) AND (([Forms]![Reports]![a2]) Is Null) AND (([Forms]![Reports]![TProject]) Is Null)) OR (((sallesHead.cus_id)=[Forms]![Reports]![a1]) AND ((sallesHead.op_type1)=[Forms]![Reports]![Tpaid]) AND ((([sallesHead].[inv_date]) Between [Forms]![Reports]![d1] And [Forms]![Reports]![d2]) Is Null) AND (([Forms]![Reports]![a4]) Is Null) AND (([Forms]![Reports]![a2]) Is Null) AND (([Forms]![Reports]![TProject]) Is Null)) OR (((sallesHead.inv_date) Between [Forms]![Reports]![d1] And [Forms]![Reports]![d2]) AND ((sallesHead.op_type)=[Forms]![Reports]![a4]) AND ((pruduct.id)=[Forms]![Reports]![a2]) AND ((sallesHead.op_type1)=[Forms]![Reports]![Tpaid]) AND (([Forms]![Reports]![a1]) Is Null) AND (([Forms]![Reports]![TProject]) Is Null)) OR (((sallesHead.op_type)=[Forms]![Reports]![a4]) AND ((pruduct.id)=[Forms]![Reports]![a2]) AND ((sallesHead.op_type1)=[Forms]![Reports]![Tpaid]) AND ((([sallesHead].[inv_date]) Between [Forms]![Reports]![d1] And [Forms]![Reports]![d2]) Is Null) AND (([Forms]![Reports]![a1]) Is Null) AND (([Forms]![Reports]![TProject]) Is Null)) OR (((sallesHead.inv_date) Between [Forms]![Reports]![d1] And [Forms]![Reports]![d2]) AND ((pruduct.id)=[Forms]![Reports]![a2]) AND ((sallesHead.op_type1)=[Forms]![Reports]![Tpaid]) AND (([Forms]![Reports]![a4]) Is Null) AND (([Forms]![Reports]![a1]) Is Null) AND (([Forms]![Reports]![TProject]) Is Null)) OR (((pruduct.id)=[Forms]![Reports]![a2]) AND ((sallesHead.op_type1)=[Forms]![Reports]![Tpaid]) AND ((([sallesHead].[inv_date]) Between [Forms]![Reports]![d1] And [Forms]![Reports]![d2]) Is Null) AND (([Forms]![Reports]![a4]) Is Null) AND (([Forms]![Reports]![a1]) Is Null) AND (([Forms]![Reports]![TProject]) Is Null)) OR (((sallesHead.inv_date) Between [Forms]![Reports]![d1] And [Forms]![Reports]![d2]) AND ((sallesHead.op_type)=[Forms]![Reports]![a4]) AND ((sallesHead.op_type1)=[Forms]![Reports]![Tpaid]) AND (([Forms]![Reports]![a2]) Is Null) AND (([Forms]![Reports]![a1]) Is Null) AND (([Forms]![Reports]![TProject]) Is Null)) OR (((sallesHead.op_type)=[Forms]![Reports]![a4]) AND ((sallesHead.op_type1)=[Forms]![Reports]![Tpaid]) AND ((([sallesHead].[inv_date]) Between [Forms]![Reports]![d1] And [Forms]![Reports]![d2]) Is Null) AND (([Forms]![Reports]![a2]) Is Null) AND (([Forms]![Reports]![a1]) Is Null) AND (([Forms]![Reports]![TProject]) Is Null)) OR (((sallesHead.inv_date) Between [Forms]![Reports]![d1] And [Forms]![Reports]![d2]) AND ((sallesHead.op_type1)=[Forms]![Reports]![Tpaid]) AND (([Forms]![Reports]![a4]) Is Null) AND (([Forms]![Reports]![a2]) Is Null) AND (([Forms]![Reports]![a1]) Is Null) AND (([Forms]![Reports]![TProject]) Is Null)) OR (((sallesHead.op_type1)=[Forms]![Reports]![Tpaid]) AND ((([sallesHead].[inv_date]) Between [Forms]![Reports]![d1] And [Forms]![Reports]![d2]) Is Null) AND (([Forms]![Reports]![a4]) Is Null) AND (([Forms]![Reports]![a2]) Is Null) AND (([Forms]![Reports]![a1]) Is Null) AND (([Forms]![Reports]![TProject]) Is Null)) OR (((sallesHead.inv_date) Between [Forms]![Reports]![d1] And [Forms]![Reports]![d2]) AND ((sallesHead.op_type)=[Forms]![Reports]![a4]) AND ((pruduct.id)=[Forms]![Reports]![a2]) AND ((sallesHead.cus_id)=[Forms]![Reports]![a1]) AND (([Forms]![Reports]![Tpaid]) Is Null) AND (([Forms]![Reports]![TProject]) Is Null)) OR (((sallesHead.op_type)=[Forms]![Reports]![a4]) AND ((pruduct.id)=[Forms]![Reports]![a2]) AND ((sallesHead.cus_id)=[Forms]![Reports]![a1]) AND ((([sallesHead].[inv_date]) Between [Forms]![Reports]![d1] And [Forms]![Reports]![d2]) Is Null) AND (([Forms]![Reports]![Tpaid]) Is Null) AND (([Forms]![Reports]![TProject]) Is Null)) OR (((sallesHead.inv_date) Between [Forms]![Reports]![d1] And [Forms]![Reports]![d2]) AND ((pruduct.id)=[Forms]![Reports]![a2]) AND ((sallesHead.cus_id)=[Forms]![Reports]![a1]) AND (([Forms]![Reports]![a4]) Is Null) AND (([Forms]![Reports]![Tpaid]) Is Null) AND (([Forms]![Reports]![TProject]) Is Null)) OR (((pruduct.id)=[Forms]![Reports]![a2]) AND ((sallesHead.cus_id)=[Forms]![Reports]![a1]) AND ((([sallesHead].[inv_date]) Between [Forms]![Reports]![d1] And [Forms]![Reports]![d2]) Is Null) AND (([Forms]![Reports]![a4]) Is Null) AND (([Forms]![Reports]![Tpaid]) Is Null) AND (([Forms]![Reports]![TProject]) Is Null)) OR (((sallesHead.inv_date) Between [Forms]![Reports]![d1] And [Forms]![Reports]![d2]) AND ((sallesHead.op_type)=[Forms]![Reports]![a4]) AND ((sallesHead.cus_id)=[Forms]![Reports]![a1]) AND (([Forms]![Reports]![a2]) Is Null) AND (([Forms]![Reports]![Tpaid]) Is Null) AND (([Forms]![Reports]![TProject]) Is Null)) OR (((sallesHead.op_type)=[Forms]![Reports]![a4]) AND ((sallesHead.cus_id)=[Forms]![Reports]![a1]) AND ((([sallesHead].[inv_date]) Between [Forms]![Reports]![d1] And [Forms]![Reports]![d2]) Is Null) AND (([Forms]![Reports]![a2]) Is Null) AND (([Forms]![Reports]![Tpaid]) Is Null) AND (([Forms]![Reports]![TProject]) Is Null)) OR (((sallesHead.inv_date) Between [Forms]![Reports]![d1] And [Forms]![Reports]![d2]) AND ((sallesHead.cus_id)=[Forms]![Reports]![a1]) AND (([Forms]![Reports]![a4]) Is Null) AND (([Forms]![Reports]![a2]) Is Null) AND (([Forms]![Reports]![Tpaid]) Is Null) AND (([Forms]![Reports]![TProject]) Is Null)) OR (((sallesHead.cus_id)=[Forms]![Reports]![a1]) AND ((([sallesHead].[inv_date]) Between [Forms]![Reports]![d1] And [Forms]![Reports]![d2]) Is Null) AND (([Forms]![Reports]![a4]) Is Null) AND (([Forms]![Reports]![a2]) Is Null) AND (([Forms]![Reports]![Tpaid]) Is Null) AND (([Forms]![Reports]![TProject]) Is Null)) OR (((sallesHead.inv_date) Between [Forms]![Reports]![d1] And [Forms]![Reports]![d2]) AND ((sallesHead.op_type)=[Forms]![Reports]![a4]) AND ((pruduct.id)=[Forms]![Reports]![a2]) AND (([Forms]![Reports]![a1]) Is Null) AND (([Forms]![Reports]![Tpaid]) Is Null) AND (([Forms]![Reports]![TProject]) Is Null)) OR (((sallesHead.op_type)=[Forms]![Reports]![a4]) AND ((pruduct.id)=[Forms]![Reports]![a2]) AND ((([sallesHead].[inv_date]) Between [Forms]![Reports]![d1] And [Forms]![Reports]![d2]) Is Null) AND (([Forms]![Reports]![a1]) Is Null) AND (([Forms]![Reports]![Tpaid]) Is Null) AND (([Forms]![Reports]![TProject]) Is Null)) OR (((sallesHead.inv_date) Between [Forms]![Reports]![d1] And [Forms]![Reports]![d2]) AND ((pruduct.id)=[Forms]![Reports]![a2]) AND (([Forms]![Reports]![a4]) Is Null) AND (([Forms]![Reports]![a1]) Is Null) AND (([Forms]![Reports]![Tpaid]) Is Null) AND (([Forms]![Reports]![TProject]) Is Null)) OR (((pruduct.id)=[Forms]![Reports]![a2]) AND ((([sallesHead].[inv_date]) Between [Forms]![Reports]![d1] And [Forms]![Reports]![d2]) Is Null) AND (([Forms]![Reports]![a4]) Is Null) AND (([Forms]![Reports]![a1]) Is Null) AND (([Forms]![Reports]![Tpaid]) Is Null) AND (([Forms]![Reports]![TProject]) Is Null)) OR (((sallesHead.inv_date) Between [Forms]![Reports]![d1] And [Forms]![Reports]![d2]) AND ((sallesHead.op_type)=[Forms]![Reports]![a4]) AND (([Forms]![Reports]![a2]) Is Null) AND (([Forms]![Reports]![a1]) Is Null) AND (([Forms]![Reports]![Tpaid]) Is Null) AND (([Forms]![Reports]![TProject]) Is Null)) OR (((sallesHead.op_type)=[Forms]![Reports]![a4]) AND ((([sallesHead].[inv_date]) Between [Forms]![Reports]![d1] And [Forms]![Reports]![d2]) Is Null) AND (([Forms]![Reports]![a2]) Is Null) AND (([Forms]![Reports]![a1]) Is Null) AND (([Forms]![Reports]![Tpaid]) Is Null) AND (([Forms]![Reports]![TProject]) Is Null)) OR (((sallesHead.inv_date) Between [Forms]![Reports]![d1] And [Forms]![Reports]![d2]) AND (([Forms]![Reports]![a4]) Is Null) AND (([Forms]![Reports]![a2]) Is Null) AND (([Forms]![Reports]![a1]) Is Null) AND (([Forms]![Reports]![Tpaid]) Is Null) AND (([Forms]![Reports]![TProject]) Is Null)) OR (((([sallesHead].[inv_date]) Between [Forms]![Reports]![d1] And [Forms]![Reports]![d2]) Is Null) AND (([Forms]![Reports]![a4]) Is Null) AND (([Forms]![Reports]![a2]) Is Null) AND (([Forms]![Reports]![a1]) Is Null) AND (([Forms]![Reports]![Tpaid]) Is Null) AND (([Forms]![Reports]![TProject]) Is Null))
+ORDER BY sallesHead.inv_date;
+
+### QUERY [RepAgent] type=Select
+SELECT HissapAgent.id, HissapAgent.inv_date, HissapAgent.AGE_id, HissapAgent.item_id, HissapAgent.quantity, HissapAgent.price, HissapAgent.depit, HissapAgent.credit, HissapAgent.type, HissapAgent.op_type1, HissapAgent.ty, HissapAgent.ProjectName, HissapAgent.cusName2, HissapAgent.unitN
+FROM HissapAgent
+WHERE (((HissapAgent.inv_date) Between Forms!Reports!d1 And Forms!Reports!d2 Or (HissapAgent.inv_date) Between Forms!Reports!d1 And Forms!Reports!d2 Is Null) And ((HissapAgent.AGE_id)=Forms!Reports!Shop Or Forms!Reports!Shop Is Null) And ((HissapAgent.ProjectName)=Forms!Reports!TProject Or Forms!Reports!TProject Is Null) And ((HissapAgent.cusName2)=Forms!Reports!cus Or Forms!Reports!cus Is Null) And ((HissapAgent.unitN)=Forms!Reports!unit Or Forms!Reports!unit Is Null));
+
+### QUERY [RepCus-prj] type=Select
+SELECT HissapProject.Date123, HissapProject.id, HissapProject.CusName, HissapProject.depit, HissapProject.credit, HissapProject.note
+FROM HissapProject
+WHERE (((HissapProject.Date123) Between [Forms]![Reports]![d1] And [Forms]![Reports]![d2]) AND ((HissapProject.id)=[Forms]![Reports]![TProject]) AND ((HissapProject.CusName)=[Forms]![Reports]![a1])) OR (((HissapProject.id)=[Forms]![Reports]![TProject]) AND ((HissapProject.CusName)=[Forms]![Reports]![a1]) AND ((([HissapProject].[Date123]) Between [Forms]![Reports]![d1] And [Forms]![Reports]![d2]) Is Null)) OR (((HissapProject.Date123) Between [Forms]![Reports]![d1] And [Forms]![Reports]![d2]) AND ((HissapProject.CusName)=[Forms]![Reports]![a1]) AND (([Forms]![Reports]![TProject]) Is Null)) OR (((HissapProject.CusName)=[Forms]![Reports]![a1]) AND ((([HissapProject].[Date123]) Between [Forms]![Reports]![d1] And [Forms]![Reports]![d2]) Is Null) AND (([Forms]![Reports]![TProject]) Is Null)) OR (((HissapProject.Date123) Between [Forms]![Reports]![d1] And [Forms]![Reports]![d2]) AND ((HissapProject.id)=[Forms]![Reports]![TProject]) AND (([Forms]![Reports]![a1]) Is Null)) OR (((HissapProject.id)=[Forms]![Reports]![TProject]) AND ((([HissapProject].[Date123]) Between [Forms]![Reports]![d1] And [Forms]![Reports]![d2]) Is Null) AND (([Forms]![Reports]![a1]) Is Null)) OR (((HissapProject.Date123) Between [Forms]![Reports]![d1] And [Forms]![Reports]![d2]) AND (([Forms]![Reports]![TProject]) Is Null) AND (([Forms]![Reports]![a1]) Is Null)) OR (((([HissapProject].[Date123]) Between [Forms]![Reports]![d1] And [Forms]![Reports]![d2]) Is Null) AND (([Forms]![Reports]![TProject]) Is Null) AND (([Forms]![Reports]![a1]) Is Null));
+
+### QUERY [RepEng] type=Select
+SELECT HissapAccEng.Date123, HissapAccEng.EngName2, HissapAccEng.Proj1, HissapAccEng.Depit, HissapAccEng.credit, HissapAccEng.[Not]
+FROM HissapAccEng
+WHERE (((HissapAccEng.Date123) Between [Forms]![Reports]![d1] And [Forms]![Reports]![d2]) AND ((HissapAccEng.EngName2)=[Forms]![Reports]![a2]) AND ((HissapAccEng.Proj1)=[Forms]![Reports]![TProject])) OR (((HissapAccEng.EngName2)=[Forms]![Reports]![a2]) AND ((HissapAccEng.Proj1)=[Forms]![Reports]![TProject]) AND ((([HissapAccEng].[Date123]) Between [Forms]![Reports]![d1] And [Forms]![Reports]![d2]) Is Null)) OR (((HissapAccEng.Date123) Between [Forms]![Reports]![d1] And [Forms]![Reports]![d2]) AND ((HissapAccEng.Proj1)=[Forms]![Reports]![TProject]) AND (([Forms]![Reports]![a2]) Is Null)) OR (((HissapAccEng.Proj1)=[Forms]![Reports]![TProject]) AND ((([HissapAccEng].[Date123]) Between [Forms]![Reports]![d1] And [Forms]![Reports]![d2]) Is Null) AND (([Forms]![Reports]![a2]) Is Null)) OR (((HissapAccEng.Date123) Between [Forms]![Reports]![d1] And [Forms]![Reports]![d2]) AND ((HissapAccEng.EngName2)=[Forms]![Reports]![a2]) AND (([Forms]![Reports]![TProject]) Is Null)) OR (((HissapAccEng.EngName2)=[Forms]![Reports]![a2]) AND ((([HissapAccEng].[Date123]) Between [Forms]![Reports]![d1] And [Forms]![Reports]![d2]) Is Null) AND (([Forms]![Reports]![TProject]) Is Null)) OR (((HissapAccEng.Date123) Between [Forms]![Reports]![d1] And [Forms]![Reports]![d2]) AND (([Forms]![Reports]![a2]) Is Null) AND (([Forms]![Reports]![TProject]) Is Null)) OR (((([HissapAccEng].[Date123]) Between [Forms]![Reports]![d1] And [Forms]![Reports]![d2]) Is Null) AND (([Forms]![Reports]![a2]) Is Null) AND (([Forms]![Reports]![TProject]) Is Null));
+
+### QUERY [RepExpense] type=Select
+SELECT expen.*
+FROM expen
+WHERE (((expen.date) Between Forms!Reports!d1 And Forms!Reports!d2) And ((expen.TypeEXP)=Forms!Reports!Co) And ((expen.TypeShop)=Forms!Reports!TProject)) Or (((expen.TypeEXP)=Forms!Reports!Co) And ((expen.TypeShop)=Forms!Reports!TProject) And (((expen.date) Between Forms!Reports!d1 And Forms!Reports!d2) Is Null)) Or (((expen.date) Between Forms!Reports!d1 And Forms!Reports!d2) And ((expen.TypeShop)=Forms!Reports!TProject) And ((Forms!Reports!Co) Is Null)) Or (((expen.TypeShop)=Forms!Reports!TProject) And (((expen.date) Between Forms!Reports!d1 And Forms!Reports!d2) Is Null) And ((Forms!Reports!Co) Is Null)) Or (((expen.date) Between Forms!Reports!d1 And Forms!Reports!d2) And ((expen.TypeEXP)=Forms!Reports!Co) And ((Forms!Reports!TProject) Is Null)) Or (((expen.TypeEXP)=Forms!Reports!Co) And (((expen.date) Between Forms!Reports!d1 And Forms!Reports!d2) Is Null) And ((Forms!Reports!TProject) Is Null)) Or (((expen.date) Between Forms!Reports!d1 And Forms!Reports!d2) And ((Forms!Reports!Co) Is Null) And ((Forms!Reports!TProject) Is Null)) Or ((((expen.date) Between Forms!Reports!d1 And Forms!Reports!d2) Is Null) And ((Forms!Reports!Co) Is Null) And ((Forms!Reports!TProject) Is Null));
+
+### QUERY [RepProject] type=Select
+SELECT unionprog.inv_date, unionprog.AGE_id, unionprog.res, unionprog.[3amel], unionprog.ProjectName, unionprog.item_id, unionprog.quantity, unionprog.price, unionprog.total, unionprog.credit, unionprog.bian, unionprog.unitN, unionprog.cusName2 AS cusn
+FROM unionprog
+WHERE (((unionprog.inv_date) Between [Forms]![FMO3amil]![a3] And [Forms]![FMO3amil]![a5]) AND ((unionprog.ProjectName)=[Forms]![FMO3amil]![a1]) AND ((unionprog.unitN)=[Forms]![FMO3amil]![unit]) AND ((unionprog.cusName2)=[Forms]![FMO3amil]![cusn])) OR (((unionprog.ProjectName)=[Forms]![FMO3amil]![a1]) AND ((unionprog.unitN)=[Forms]![FMO3amil]![unit]) AND ((unionprog.cusName2)=[Forms]![FMO3amil]![cusn]) AND ((([unionprog].[inv_date]) Between [Forms]![FMO3amil]![a3] And [Forms]![FMO3amil]![a5]) Is Null)) OR (((unionprog.inv_date) Between [Forms]![FMO3amil]![a3] And [Forms]![FMO3amil]![a5]) AND ((unionprog.unitN)=[Forms]![FMO3amil]![unit]) AND ((unionprog.cusName2)=[Forms]![FMO3amil]![cusn]) AND (([Forms]![FMO3amil]![a1]) Is Null)) OR (((unionprog.unitN)=[Forms]![FMO3amil]![unit]) AND ((unionprog.cusName2)=[Forms]![FMO3amil]![cusn]) AND ((([unionprog].[inv_date]) Between [Forms]![FMO3amil]![a3] And [Forms]![FMO3amil]![a5]) Is Null) AND (([Forms]![FMO3amil]![a1]) Is Null)) OR (((unionprog.inv_date) Between [Forms]![FMO3amil]![a3] And [Forms]![FMO3amil]![a5]) AND ((unionprog.ProjectName)=[Forms]![FMO3amil]![a1]) AND ((unionprog.cusName2)=[Forms]![FMO3amil]![cusn]) AND (([Forms]![FMO3amil]![unit]) Is Null)) OR (((unionprog.ProjectName)=[Forms]![FMO3amil]![a1]) AND ((unionprog.cusName2)=[Forms]![FMO3amil]![cusn]) AND ((([unionprog].[inv_date]) Between [Forms]![FMO3amil]![a3] And [Forms]![FMO3amil]![a5]) Is Null) AND (([Forms]![FMO3amil]![unit]) Is Null)) OR (((unionprog.inv_date) Between [Forms]![FMO3amil]![a3] And [Forms]![FMO3amil]![a5]) AND ((unionprog.cusName2)=[Forms]![FMO3amil]![cusn]) AND (([Forms]![FMO3amil]![a1]) Is Null) AND (([Forms]![FMO3amil]![unit]) Is Null)) OR (((unionprog.cusName2)=[Forms]![FMO3amil]![cusn]) AND ((([unionprog].[inv_date]) Between [Forms]![FMO3amil]![a3] And [Forms]![FMO3amil]![a5]) Is Null) AND (([Forms]![FMO3amil]![a1]) Is Null) AND (([Forms]![FMO3amil]![unit]) Is Null)) OR (((unionprog.inv_date) Between [Forms]![FMO3amil]![a3] And [Forms]![FMO3amil]![a5]) AND ((unionprog.ProjectName)=[Forms]![FMO3amil]![a1]) AND ((unionprog.unitN)=[Forms]![FMO3amil]![unit]) AND (([Forms]![FMO3amil]![cusn]) Is Null)) OR (((unionprog.ProjectName)=[Forms]![FMO3amil]![a1]) AND ((unionprog.unitN)=[Forms]![FMO3amil]![unit]) AND ((([unionprog].[inv_date]) Between [Forms]![FMO3amil]![a3] And [Forms]![FMO3amil]![a5]) Is Null) AND (([Forms]![FMO3amil]![cusn]) Is Null)) OR (((unionprog.inv_date) Between [Forms]![FMO3amil]![a3] And [Forms]![FMO3amil]![a5]) AND ((unionprog.unitN)=[Forms]![FMO3amil]![unit]) AND (([Forms]![FMO3amil]![a1]) Is Null) AND (([Forms]![FMO3amil]![cusn]) Is Null)) OR (((unionprog.unitN)=[Forms]![FMO3amil]![unit]) AND ((([unionprog].[inv_date]) Between [Forms]![FMO3amil]![a3] And [Forms]![FMO3amil]![a5]) Is Null) AND (([Forms]![FMO3amil]![a1]) Is Null) AND (([Forms]![FMO3amil]![cusn]) Is Null)) OR (((unionprog.inv_date) Between [Forms]![FMO3amil]![a3] And [Forms]![FMO3amil]![a5]) AND ((unionprog.ProjectName)=[Forms]![FMO3amil]![a1]) AND (([Forms]![FMO3amil]![unit]) Is Null) AND (([Forms]![FMO3amil]![cusn]) Is Null)) OR (((unionprog.ProjectName)=[Forms]![FMO3amil]![a1]) AND ((([unionprog].[inv_date]) Between [Forms]![FMO3amil]![a3] And [Forms]![FMO3amil]![a5]) Is Null) AND (([Forms]![FMO3amil]![unit]) Is Null) AND (([Forms]![FMO3amil]![cusn]) Is Null)) OR (((unionprog.inv_date) Between [Forms]![FMO3amil]![a3] And [Forms]![FMO3amil]![a5]) AND (([Forms]![FMO3amil]![a1]) Is Null) AND (([Forms]![FMO3amil]![unit]) Is Null) AND (([Forms]![FMO3amil]![cusn]) Is Null)) OR (((([unionprog].[inv_date]) Between [Forms]![FMO3amil]![a3] And [Forms]![FMO3amil]![a5]) Is Null) AND (([Forms]![FMO3amil]![a1]) Is Null) AND (([Forms]![FMO3amil]![unit]) Is Null) AND (([Forms]![FMO3amil]![cusn]) Is Null));
+
+### QUERY [RepRes] type=Select
+SELECT HissapRes.id, HissapRes.inv_date, HissapRes.res_id, HissapRes.code_id, HissapRes.quantity, HissapRes.price, HissapRes.Depit, HissapRes.credit, HissapRes.op_type, HissapRes.op_type1, HissapRes.ty, HissapRes.cusName2, HissapRes.ProjectName, HissapRes.unitN
+FROM HissapRes
+WHERE (((HissapRes.inv_date) Between Forms!Reports!d1 And Forms!Reports!d2 Or (HissapRes.inv_date) Between Forms!Reports!d1 And Forms!Reports!d2 Is Null) And ((HissapRes.res_id)=Forms!Reports!st1 Or Forms!Reports!st1 Is Null) And ((HissapRes.cusName2)=Forms!Reports!cus Or Forms!Reports!cus Is Null) And ((HissapRes.ProjectName)=Forms!Reports!TProject Or Forms!Reports!TProject Is Null) And ((HissapRes.unitN)=Forms!Reports!unit Or Forms!Reports!unit Is Null));
+
+### QUERY [TotalCus] type=Select
+SELECT UnionCus.CusName, UnionCus.id, Sum(UnionCus.Depit1) AS SumOfDepit1, Sum(UnionCus.DepitAdd) AS SumOfDepitAdd, Sum(UnionCus.Credit) AS SumOfCredit, [SumOfDepit1]+[SumOfDepitAdd]-[SumOfCredit] AS bal
+FROM UnionCus
+GROUP BY UnionCus.CusName, UnionCus.id
+HAVING (((UnionCus.CusName)=Forms!Reports!cus Or Forms!Reports!cus Is Null) And ((UnionCus.id)=Forms!Reports!TProject Or Forms!Reports!TProject Is Null));
+
+### QUERY [UnionCus] type=Union
+SELECT
+    [tb-Shopes].Date123,
+    [tb-Shopes].CusName,
+    [tb-Shopes].id,
+    [tb-Shopes].AmountTotal AS Depit1,
+    0 AS DepitAdd,
+    0 AS Credit,
+    "تكلفة المشروع" AS bian,
+    0 AS unit
+FROM
+    [tb-Shopes];
+UNION ALL
+SELECT CustomerAdd.Date123, CustomerAdd.cusName2, CustomerAdd.Proj1, 0 AS Depit1, CustomerAdd.Amunt AS DepitAdd, 0 AS Credit, "أعمال إضافية للمشروع عن :" & [CustomerAdd]![Bian] AS bian, 0 AS unit
+FROM CustomerAdd;
+UNION ALL SELECT TbFinansial.Data123, TbFinansial.cusName2, TbFinansial.NProj, 0 AS Depit1, 0 AS DepitAdd, TbFinansial.Amount AS Credit, "مدفوعات مشاريع عن " & [TbFinansial]![bian] AS bian, 0 AS unit
+FROM TbFinansial
+WHERE (((TbFinansial.Masrofat)=False));
+
+### QUERY [unionprog] type=Union
+SELECT sallesHead.inv_date, sallesHead.AGE_id, 0 AS res, 0 AS 3amel, Sallesdata.ProjectName, Sallesdata.item_id, Sallesdata.quantity, Sallesdata.price, Sallesdata.total, 0 AS credit, "عقود مقاولين" AS bian, Sallesdata.unitN, Sallesdata.cusName2
+FROM sallesHead INNER JOIN Sallesdata ON sallesHead.id = Sallesdata.inv_id;
+UNION ALL
+SELECT purchaseHead.inv_date, 0 AS AGE_id, purchaseHead.res_id AS res, 0 AS 3amel, purchaseData.ProjectName, purchaseData.code_id, purchaseData.quantity, purchaseData.price, purchaseData.total, 0 AS credit, "فواتير مشتريات" AS bian, purchaseData.unitN, purchaseData.cusName2
+FROM purchaseHead INNER JOIN purchaseData ON purchaseHead.id = purchaseData.inv_id;
+UNION ALL
+SELECT TbFinansial.Data123, 0 AS AGE_id, 0 AS res, TbFinansial.N3amel AS 3amel, TbFinansial.NProj, "مصروفات" AS code_id, 0 AS quantity, 0 AS price, TbFinansial.Amount AS total, 0 AS credit, "مصروفات" & [TbFinansial]![bian] AS bian, 0 AS unit, TbFinansial.cusName2
+FROM TbFinansial
+WHERE (((TbFinansial.N3amel)>0) AND ((TbFinansial.Masrofat)=True));
+UNION ALL SELECT TbFinansial.Data123, 0 AS AGE_id, 0 AS res, 0 AS 3amel, TbFinansial.NProj, "مدفوعات عملاء عن " & [TbFinansial]![bian] AS code_id, 0 AS quantity, 0 AS price, 0 AS total, TbFinansial.Amount AS credit, "مدفوعات عملاء عن " & [TbFinansial]![bian] AS bian, 0 AS unit, TbFinansial.cusName2
+FROM TbFinansial
+WHERE (((TbFinansial.Masrofat)=False));
+UNION ALL SELECT [3amelHead].inv_date, [3amelHead].Worker_Id, 0 AS res, 0 AS 3amel, [3ameldata].ProjectName, [3ameldata].item_id, [3ameldata].quantity, [3ameldata].price, [3ameldata].total, 0 AS credit, "حساب عمال" AS bian, [3ameldata].unitN, [3ameldata].cusName2
+FROM 3amelHead INNER JOIN 3ameldata ON [3amelHead].id = [3ameldata].inv_id;
+
+### QUERY [UnionWorker] type=Union
+SELECT [3amelHead].inv_date, [3amelHead].Worker_Id, [3ameldata].ProjectName, [3ameldata].cusName2, [3ameldata].item_id, [3ameldata].quantity, [3ameldata].price, [3ameldata].total AS Depit, 0 AS credit, "حساب عمال" AS bian, [3ameldata].unitN
+FROM 3amelHead INNER JOIN 3ameldata ON [3amelHead].id = [3ameldata].inv_id
+WHERE ((([3amelHead].op_type1)="أجل"));
+UNION ALL SELECT TbFinansial.Data123, TbFinansial.N3amelHis, TbFinansial.NProj, TbFinansial.cusName2, "دفعات عمال" & " : " & [TbFinansial]![bian] AS item_id, 0 AS quantity, 0 AS price, 0 AS Depit, TbFinansial.Amount AS credit, "دفعات عمال" AS bian, 0 AS unit
+FROM TbFinansial
+WHERE (((TbFinansial.N3amelHis)>0) AND ((TbFinansial.Masrofat)=True));
+UNION ALL
+SELECT [3amelHead].inv_date, [3amelHead].Worker_Id, [3ameldata].ProjectName, [3ameldata].cusName2, [3ameldata].item_id, [3ameldata].quantity, [3ameldata].price, [3ameldata].total AS Depit, 0 AS credit, "حساب عمال" AS bian, [3ameldata].unitN
+FROM 3amelHead INNER JOIN 3ameldata ON [3amelHead].id = [3ameldata].inv_id
+WHERE ((([3amelHead].op_type1)="نقدى"));
+UNION ALL SELECT [3amelHead].inv_date, [3amelHead].Worker_Id, 0 AS ProjectName, 0 AS cusName2, "سداد قيمة فاتورة رقم : " & [3amelHead]![id] AS item_id, 0 AS quantity, 0 AS price, 0 AS Depit, [3amelHead].AmountPaid AS credit, "سداد قيمة فاتورة رقم : " & [3amelHead]![Nchiq] AS bian, 0 AS uniy
+FROM 3amelHead
+WHERE ((([3amelHead].op_type1)="نقدى"));
+
+### QUERY [UUHissapBank] type=Union
+SELECT TCACHAW1.date123, TCACHAW1.CASHAwel AS depit, 0 AS credit, "رصيد أول المدة" AS prog, "رصيد أول المدة" AS eng, "رصيد أول المدة" AS sup, "رصيد أول المدة" AS emp, "رصيد أول المدة" AS Nch, "رصيد أول المدة" AS bian2, 0 AS cus
+FROM TCACHAW1
+WHERE (((TCACHAW1.CASHAwel)>0));
+UNION ALL
+SELECT TbFinansial.Data123, TbFinansial.Amount AS depit, 0 AS credit, TbFinansial.NProj AS prog, TbFinansial.NEng AS eng, TbFinansial.Nsupplier AS sup, TbFinansial.N3amel AS emp, TbFinansial.NumChique AS Nch, "ايداع عن : " & [TbFinansial]![bian] AS bian2, TbFinansial.cusName2
+FROM TbFinansial
+WHERE (((TbFinansial.Masrofat)=False));
+UNION ALL SELECT TbFinansial.Data123, 0 AS depit, TbFinansial.Amount AS credit, TbFinansial.NProj AS prog, TbFinansial.NEng AS eng, TbFinansial.Nsupplier AS sup, TbFinansial.N3amelHis AS emp, TbFinansial.NumChique AS Nch, "مصروفات عن " & [TbFinansial]![bian] AS bian2, TbFinansial.cusName2
+FROM TbFinansial
+WHERE (((TbFinansial.Masrofat)=True));
+UNION ALL SELECT
+    purchaseHead.inv_date,
+    0 AS depit,
+    purchaseHead.AmountPaid AS credit,
+    purchaseHead.TypeShop AS prog,
+    0 AS eng,
+    purchaseHead.res_id AS sup,
+    0 AS emp,
+    purchaseHead.Nchiq AS Nch,
+    "فاتورة مشتريات نقدى" AS bian2,
+    0 AS cusName2
+FROM
+    purchaseHead
+WHERE
+    (((purchaseHead.op_type1) = "نقدى"));
+    UNION ALL
+    SELECT [3amelHead].inv_date, 0 AS depit, [3amelHead].AmountPaid AS credit, 0 AS prog, 0 AS eng, 0 AS sup, [3amelHead].Worker_Id AS emp, [3amelHead].Nchiq AS Nch, "حساب عمال نقدى" AS bian2, 0 AS cusName2
+FROM 3amelHead
+WHERE ((([3amelHead].op_type1)="نقدى"));
+UNION ALL SELECT
+    sallesHead.inv_date,
+    0 AS depit,
+    sallesHead.AmountPaid AS credit,
+    0 AS prog,
+    sallesHead.AGE_id AS eng,
+    0 AS sup,
+    0 AS emp,
+    sallesHead.Nchiq AS Nch,
+    "حساب مقاولين نقدى" AS bian2,
+    0 AS cusName2
+FROM
+    sallesHead
+WHERE
+    (((sallesHead.op_type1) = "نقدى"));
+

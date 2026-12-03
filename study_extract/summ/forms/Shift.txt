@@ -1,0 +1,7 @@
+=== FORM Shift ===
+PROPS: DefaultView=0 | PopUp='NotDefault' | Left=3225 | Top=2895 | Width=6994
+[Section] Detail <visible> Height=2445
+  [TextBox] txtyes <visible> InputMask='Password' | Left=2145 | Top=495 | Width=3375 | Height=300
+  [CommandButton] btnyes <HIDDEN> Caption='تمكين الشيفت' | Left=2145 | Top=1050 | Width=3375 | Height=525 | TabIndex=1 | OnClick='[Event Procedure]'
+  [CommandButton] btnno <HIDDEN> Caption='إلغاء الشيفت' | Left=2145 | Top=1725 | Width=3375 | Height=525 | TabIndex=2 | OnClick='[Event Procedure]'
+  [CommandButton] Command5 <visible> Caption='تمكين الأزرار' | Left=150 | Top=495 | Width=1905 | Height=1785 | TabIndex=3 | OnClick='[Event Procedure]'

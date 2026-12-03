@@ -1,0 +1,48 @@
+=== REPORT EisalRAT ===
+PROPS: Caption='رواتب مزظفين' | DefaultView=0 | PopUp='NotDefault' | Left=3384 | Top=3240 | Width=11056
+[FormHeader] ReportHeader <visible> Height=8844 | CanGrow='NotDefault' | KeepTogether='NotDefault'
+  [Rectangle] Box200 <visible> Top=2377 | Width=10983 | Height=2387
+  [Label] Auto_Header0 <visible> Caption='إيصال راتب' | Left=2546 | Top=221 | Width=4716 | Height=672
+  [OptionGroup] إطار86 <visible> Left=2431 | Top=108 | Width=4933 | Height=907
+  [Label] Label272 <visible> Caption='إسم الموظف' | Left=3387 | Top=2942 | Width=2157 | Height=405
+  [ComboBox] a1 <visible> ControlSource='=[Forms]![FMO3amil3]![a1]' | RowSource='SELECT tbInformation.id, tbInformation.NAME123 FROM tbInformation; ' | RowSourceType='Table/Query' | ColumnCount=2 | ColumnWidths=0 | Left=100 | Top=2942 | Width=3177 | Height=389 | TabIndex=1
+  [TextBox] a3 <visible> ControlSource='=[Forms]![FMO3amil]![a3]' | Format='Short Date' | Left=1796 | Top=1354 | Width=3114 | Height=448 | TabIndex=2
+    [Label] Label238 <visible> Caption='من' | Left=4917 | Top=1354 | Width=1809 | Height=448
+  [TextBox] a5 <visible> ControlSource='=[Forms]![FMO3amil]![a5]' | Format='Short Date' | Left=1796 | Top=1799 | Width=3114 | Height=460 | TabIndex=3
+  [Label] Label483 <visible> Caption='الراتب خلال  فترة :' | Left=6734 | Top=1352 | Width=2145 | Height=903
+  [Label] Label484 <visible> Caption='إلى' | Left=4917 | Top=1798 | Width=1809 | Height=459
+  [Label] Label194 <visible> Caption='الرقم الوظيفي' | Left=8949 | Top=2942 | Width=1929 | Height=405
+  [ComboBox] Combo195 <visible> ControlSource='=[Forms]![FMO3amil3]![a1]' | RowSource='SELECT tbInformation.id, tbInformation.ScanCode FROM tbInformation; ' | RowSourceType='Table/Query' | ColumnCount=2 | ColumnWidths=0 | Left=5782 | Top=2942 | Width=3057 | Height=389 | TabIndex=6
+  [Label] Label196 <visible> Caption='القسم' | Left=3387 | Top=3467 | Width=2157 | Height=405
+  [Label] Label198 <visible> Caption='المهنة' | Left=8949 | Top=3467 | Width=1929 | Height=405
+  [Rectangle] Box201 <visible> Left=24 | Top=4932 | Width=10983 | Height=3731
+  [Label] Label202 <visible> Caption='بيانات الموظف' | Left=8952 | Top=2436 | Width=1929 | Height=405
+  [Label] Label203 <visible> Caption='تفاصيل الراتب' | Left=8952 | Top=5148 | Width=1929 | Height=405
+  [ComboBox] Combo197 <visible> ControlSource='=DLookUp("[tbInformation]![Dept-id]","[tbInformation]","[tbInformation]![id] =[a1]")' | RowSource='SELECT TbDepart.id, TbDepart.departMent FROM TbDepart; ' | RowSourceType='Table/Query' | ColumnCount=2 | ColumnWidths=0 | Left=100 | Top=3467 | Width=3177 | Height=405 | TabIndex=4
+  [Label] Label210 <visible> Caption='نوع الموظف' | Left=8949 | Top=3992 | Width=1929 | Height=405
+  [TextBox] Text211 <visible> ControlSource='=DLookUp("[tbInformation]![TypTa3in]","[tbInformation]","[tbInformation]![id] =[a1]")' | Left=5782 | Top=3992 | Width=3057 | Height=389 | TabIndex=7
+  [ComboBox] Combo199 <visible> ControlSource='=DLookUp("[tbInformation]![mehna-id]","[tbInformation]","[tbInformation]![id] =[a1]")' | RowSource='SELECT TBJop.id, TBJop.JoNA FROM TBJop; ' | RowSourceType='Table/Query' | ColumnCount=2 | ColumnWidths=0 | Left=5782 | Top=3467 | Width=3057 | Height=405 | TabIndex=5
+  [Label] Label449 <visible> Caption='إخرى' | Left=4907 | Top=5728 | Width=1831 | Height=405
+  [TextBox] d3 <visible> ControlSource='=[Forms]![FMO3amil3]![d3]' | Format='Standard' | Enabled='NotDefault' | Locked='NotDefault' | Left=4907 | Top=6184 | Width=1831 | Height=405 | TabIndex=8
+  [Label] Label481 <visible> Caption='الراتب الأساسى' | Left=8967 | Top=5728 | Width=1927 | Height=405
+  [TextBox] d1 <visible> ControlSource='=[Forms]![FMO3amil3]![d1]' | Format='Standard' | Enabled='NotDefault' | Locked='NotDefault' | Left=8967 | Top=6185 | Width=1927 | Height=405 | TabIndex=9
+  [Label] Label491 <visible> Caption='إجمالى البدلات' | Left=6858 | Top=5728 | Width=1975 | Height=405
+  [TextBox] d2 <visible> ControlSource='=[Forms]![FMO3amil3]![d2]' | Format='Standard' | Enabled='NotDefault' | Locked='NotDefault' | Left=6859 | Top=6181 | Width=1975 | Height=405 | TabIndex=10
+  [Label] Label342 <visible> Caption='المكافأت' | Left=3110 | Top=5728 | Width=1687 | Height=405
+  [TextBox] d4 <visible> ControlSource='=[Forms]![FMO3amil3]![d4]' | Format='Standard' | Enabled='NotDefault' | Locked='NotDefault' | Left=3111 | Top=6185 | Width=1687 | Height=405 | TabIndex=11
+  [Label] Label344 <visible> Caption='الغيابات' | Left=8967 | Top=6688 | Width=1928 | Height=405
+  [TextBox] s1 <visible> ControlSource='=[Forms]![FMO3amil3]![s1]' | Format='Standard' | Enabled='NotDefault' | Locked='NotDefault' | Left=8967 | Top=7145 | Width=1929 | Height=405 | TabIndex=12
+  [Label] Label346 <visible> Caption='السلف' | Left=6851 | Top=6683 | Width=1987 | Height=405
+  [TextBox] s2 <visible> ControlSource='=[Forms]![FMO3amil3]![s2]' | Format='Standard' | Enabled='NotDefault' | Locked='NotDefault' | Left=6852 | Top=7137 | Width=1987 | Height=405 | TabIndex=13
+  [Label] Label350 <visible> Caption='الأجازات' | Left=3107 | Top=6688 | Width=1699 | Height=405
+  [TextBox] s4 <visible> ControlSource='=[Forms]![FMO3amil3]![s4]' | Format='Standard' | Enabled='NotDefault' | Locked='NotDefault' | Left=3107 | Top=7146 | Width=1699 | Height=405 | TabIndex=14
+  [Label] Label356 <visible> Caption='الراتب' | Left=8979 | Top=7652 | Width=1891 | Height=405
+  [TextBox] Text357 <visible> ControlSource='=[Forms]![FMO3amil3]![Text357]' | Format='Standard' | Enabled='NotDefault' | Locked='NotDefault' | Left=8979 | Top=8110 | Width=1891 | Height=405 | TabIndex=15
+  [Label] Label369 <visible> Caption='الخصومات' | Left=4912 | Top=6684 | Width=1807 | Height=405
+  [TextBox] s3 <visible> ControlSource='=[Forms]![FMO3amil3]![s3]' | Format='Standard' | Enabled='NotDefault' | Locked='NotDefault' | Left=4913 | Top=7137 | Width=1807 | Height=405 | TabIndex=16
+  [Label] Label373 <visible> Caption='الإضافى' | Left=1303 | Top=5724 | Width=1687 | Height=405
+  [TextBox] d5 <visible> ControlSource='=[Forms]![FMO3amil3]![d5]' | Format='Standard' | Enabled='NotDefault' | Locked='NotDefault' | Left=1304 | Top=6181 | Width=1687 | Height=405 | TabIndex=17
+[PageHeader] PageHeaderSection <visible> Height=0
+[Section] Detail <visible> Height=0 | CanGrow='NotDefault' | KeepTogether='NotDefault'
+[PageFooter] PageFooterSection <visible> Height=0
+[FormFooter] ReportFooter <visible> Height=0 | CanGrow='NotDefault' | KeepTogether='NotDefault'

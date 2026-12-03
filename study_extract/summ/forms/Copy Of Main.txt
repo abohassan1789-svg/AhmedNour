@@ -1,0 +1,40 @@
+=== FORM Copy Of Main ===
+PROPS: Caption='SYSTEM A.H.CODE' | RecordSource='SELECT user.* FROM [user] WHERE (((user.User_Name)=[Forms]![EnterUser]![txtname])); ' | Picture='لقطة شاشة 2024-03-11 000443' | DefaultView=0 | AllowAdditions='NotDefault' | PopUp='NotDefault' | Left=3372 | Top=3240 | Width=18368 | OnLoad='[Event Procedure]'
+[FormHeader] FormHeader <visible> Height=0
+[Section] Detail <visible> Height=9864 | CanGrow='NotDefault' | OnClick='[Event Procedure]'
+  [CommandButton] btn2 <visible> Caption='أصناف المقاولات' | Left=16049 | Top=3798 | Width=1881 | Height=662 | TabIndex=1 | OnClick='[Event Procedure]'
+  [Image] Image822 <HIDDEN> Picture='reseller_programm' | Left=12717 | Top=8632 | Width=396 | Height=421 | TabIndex=27
+  [TextBox] Txt1 <HIDDEN> ControlSource='User_Name' | Left=8853 | Top=8627 | Width=2173 | Height=420
+  [Label] Label820 <HIDDEN> Caption='إسم المستخدم' | Left=11074 | Top=8627 | Width=1605 | Height=420
+  [CommandButton] Command868 <visible> Caption='تعديل حالة الطلاب' | Picture='time_add.png' | Left=3128 | Width=0 | Height=0 | TabIndex=2 | OnClick='[Event Procedure]'
+  [CommandButton] Command869 <visible> Caption='قوائم الطلاب' | Picture='search_plus.png' | Left=3128 | Width=0 | Height=0 | TabIndex=3 | OnClick='[Event Procedure]'
+  [CommandButton] Command876 <visible> Caption='الموظفين' | Left=16044 | Top=5261 | Width=1881 | Height=662 | TabIndex=5 | OnClick='[Event Procedure]'
+  [CommandButton] btnexit <visible> Caption='خروج' | ControlTipText='Close Form' | Left=170 | Top=9184 | Width=1650 | Height=570 | TabIndex=4 | OnClick='[Event Procedure]'
+  [CommandButton] Command879 <visible> Caption='فاتورة بيع' | Left=14058 | Top=5268 | Width=1881 | Height=662 | TabIndex=9 | OnClick='[Event Procedure]'
+  [CommandButton] Command881 <visible> Caption='الأرباح' | Left=12018 | Top=5272 | Width=1881 | Height=662 | TabIndex=10 | OnClick='[Event Procedure]'
+  [CommandButton] Command884 <visible> Caption='سندات العملاء' | Left=12023 | Top=3061 | Width=1881 | Height=662 | TabIndex=8 | OnClick='[Event Procedure]'
+  [CommandButton] Command886 <visible> Caption='فاتورة شراء' | Left=14057 | Top=3060 | Width=1881 | Height=662 | TabIndex=18 | OnClick='[Event Procedure]'
+  [CommandButton] Command888 <HIDDEN> Caption='المستخدمين' | Left=453 | Top=4365 | Width=1881 | Height=662 | TabIndex=6 | OnClick='[Event Procedure]'
+  [CommandButton] Command889 <visible> Caption='مصروفات' | Left=14052 | Top=3791 | Width=1881 | Height=662 | TabIndex=7 | OnClick='[Event Procedure]'
+  [Image] Image891 <visible> Picture='صورة واتساب بتاريخ 2023-09-08 في 15_30_56' | Left=8777 | Top=2265 | Width=56 | Height=0 | TabIndex=28
+  [CommandButton] Command892 <visible> Caption='الرواتب' | Left=14052 | Top=4523 | Width=1881 | Height=662 | TabIndex=17 | OnClick='[Event Procedure]'
+  [Label] Label272 <visible> Caption='SYSTEM A.H.CODE' | Left=7224 | Top=1128 | Width=3885 | Height=693
+  [CommandButton] Command894 <visible> Caption='سندات الموردين' | Left=12018 | Top=3792 | Width=1881 | Height=662 | TabIndex=16 | OnClick='[Event Procedure]'
+  [Rectangle] Box900 <visible> Left=56 | Top=56 | Width=18142 | Height=2725
+  [Rectangle] Box901 <visible> Left=56 | Top=2901 | Width=18142 | Height=5545
+  [CommandButton] Command902 <visible> Caption='أصناف المشتريات' | Left=16044 | Top=4529 | Width=1881 | Height=662 | TabIndex=15 | OnClick='[Event Procedure]'
+  [CommandButton] Command903 <visible> Caption='العملاء' | Left=16050 | Top=6005 | Width=1881 | Height=662 | TabIndex=14 | OnClick='[Event Procedure]'
+  [CommandButton] Command904 <visible> Caption='الموردين' | Left=16044 | Top=6803 | Width=1881 | Height=662 | TabIndex=13 | OnClick='[Event Procedure]'
+  [CommandButton] Command906 <visible> Caption='التقارير' | Left=12018 | Top=4524 | Width=1881 | Height=662 | TabIndex=12 | OnClick='[Event Procedure]'
+  [CommandButton] Command907 <HIDDEN> Caption='الإعدادات' | Left=5045 | Top=3118 | Width=1881 | Height=662 | TabIndex=11 | OnClick='[Event Procedure]'
+  [CommandButton] Command910 <visible> Caption='أنواع المصروفات' | Left=16044 | Top=7585 | Width=1881 | Height=662 | TabIndex=19 | OnClick='[Event Procedure]'
+  [CommandButton] Command911 <visible> Caption='المشاريع' | Left=16049 | Top=3060 | Width=1881 | Height=662 | TabIndex=20 | OnClick='[Event Procedure]'
+  [CommandButton] Command913 <visible> Caption='عرض سعر' | Left=14058 | Top=6006 | Width=1881 | Height=662 | TabIndex=21 | OnClick='[Event Procedure]'
+  [CommandButton] Command914 <visible> Caption='أقساط العملاء' | Left=14058 | Top=6803 | Width=1881 | Height=662 | TabIndex=22 | OnClick='[Event Procedure]'
+  [CommandButton] Command915 <visible> Caption='تقرير أقساط العملاء' | Left=14058 | Top=7585 | Width=1881 | Height=662 | TabIndex=23 | OnClick='[Event Procedure]'
+  [CommandButton] Command916 <visible> Caption='المستخدمين' | Left=12018 | Top=6054 | Width=1881 | Height=662 | TabIndex=24 | OnClick='[Event Procedure]'
+  [CheckBox] h1 <visible> ControlSource='h1' | DefaultValue='False' | Left=7983 | Top=2029 | TabIndex=25
+    [Label] Label125 <visible> Caption='تعديل' | Left=6750 | Top=1984 | Width=1175 | Height=315
+  [CheckBox] h2 <visible> ControlSource='h2' | DefaultValue='False' | Left=6448 | Top=2029 | TabIndex=26
+    [Label] Label127 <visible> Caption='حذف' | Left=5215 | Top=1984 | Width=1175 | Height=315
+[FormFooter] FormFooter <visible> Height=0 | CanGrow='NotDefault'

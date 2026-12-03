@@ -1,0 +1,27 @@
+=== REPORT ~TMPCLP213871 ===
+PROPS: Caption='تقرير المصروفات' | RecordSource='RepExpense' | DefaultView=0 | PopUp='NotDefault' | Left=3855 | Top=2505 | Width=10140
+[FormHeader] ReportHeader <visible> Height=3600 | CanGrow='NotDefault' | KeepTogether='NotDefault'
+  [TextBox] Text77 <visible> ControlSource='=Date()' | Format='Short Date' | Enabled='NotDefault' | Locked='NotDefault' | Left=120 | Top=2160 | Width=2220 | Height=300
+  [TextBox] Auto_Time <visible> ControlSource='=Time()' | Format='Medium Time' | Enabled='NotDefault' | Locked='NotDefault' | Left=120 | Top=2580 | Width=2220 | Height=300 | TabIndex=1
+  [TextBox] Text69 <visible> ControlSource='=[Forms]![Reports]![d1]' | Left=6423 | Top=1980 | Width=2220 | Height=300 | TabIndex=2
+    [Label] Label70 <visible> Caption='من تاريخ :' | Left=8733 | Top=1980 | Width=1185 | Height=300
+  [TextBox] Text71 <visible> ControlSource='=[Forms]![Reports]![d2]' | Left=6423 | Top=2355 | Width=2220 | Height=300 | TabIndex=3
+    [Label] Label72 <visible> Caption='إلي تاريخ :' | Left=8718 | Top=2356 | Width=1215 | Height=300
+  [Label] Auto_Header0 <visible> Caption='تقرير المصروفات' | Left=2213 | Top=533 | Width=4648 | Height=660
+  [OptionGroup] إطار86 <visible> Left=2100 | Top=420 | Width=4933 | Height=907 | TabIndex=5
+  [ComboBox] Text86 <visible> ControlSource='=[Forms]![Reports]![Co]' | RowSource='SELECT typeExpens.id, typeExpens.[expenses typeH] FROM typeExpens; ' | RowSourceType='Table/Query' | ColumnCount=2 | ColumnWidths=0 | Left=6423 | Top=2776 | Width=2220 | Height=299 | TabIndex=4
+    [Label] Label87 <visible> Caption='نوع المصروف' | Left=8718 | Top=2777 | Width=1215 | Height=300
+[PageHeader] PageHeaderSection <visible> Height=345
+  [Label] Label0 <visible> Caption='تاريخ ' | Left=7800 | Width=2160 | Height=345
+  [Label] Label4 <visible> Caption='المبلغ' | Left=6181 | Width=1620 | Height=345
+  [Label] Label7 <visible> Caption='البيان' | Width=4260 | Height=345
+  [Label] Label84 <visible> Caption='نوع المصروف' | Left=4260 | Width=1920 | Height=345
+[Section] Detail <visible> Height=345 | CanGrow='NotDefault' | KeepTogether='NotDefault'
+  [TextBox] price <visible> ControlSource='Amount' | Format='General Number' | Left=6180 | Width=1620 | Height=345 | CanGrow='NotDefault'
+  [TextBox] total <visible> ControlSource='data' | Format='General Number' | Width=4260 | Height=345 | TabIndex=1 | CanGrow='NotDefault'
+  [TextBox] inv_date <visible> ControlSource='Date' | Format='dd-mm-yy' | Left=7800 | Width=2159 | Height=345 | TabIndex=3 | CanGrow='NotDefault'
+  [ComboBox] Text85 <visible> ControlSource='TypeEXP' | RowSource='SELECT typeExpens.id, typeExpens.[expenses typeH] FROM typeExpens; ' | RowSourceType='Table/Query' | Format='General Number' | ColumnCount=2 | ColumnWidths=0 | Left=4260 | Width=1920 | Height=345 | TabIndex=2 | CanGrow=255
+[PageFooter] PageFooterSection <visible> Height=0
+[FormFooter] ReportFooter <visible> Height=810 | CanGrow='NotDefault' | KeepTogether='NotDefault'
+  [TextBox] d3 <visible> ControlSource='=Sum([Amount])' | Format='General Number' | Left=6240 | Top=120 | Width=2145 | Height=465
+    [Label] Label67 <visible> Caption='إجمالي المصروفات' | Left=8400 | Top=120 | Width=1575 | Height=464

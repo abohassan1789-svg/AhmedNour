@@ -1,0 +1,88 @@
+=== REPORT kash7 ===
+PROPS: Caption='طلب أجازة' | DefaultView=0 | PopUp='NotDefault' | Left=3600 | Top=3240 | Width=10331
+[FormHeader] ReportHeader <visible> Height=15950 | CanGrow='NotDefault' | KeepTogether='NotDefault'
+  [Rectangle] Box355 <visible> Top=6142 | Width=10261 | Height=4977
+  [Label] Label400 <visible> Caption='   رقم الموظف :  ' | Left=8618 | Top=1927 | Width=1576 | Height=633
+  [ComboBox] t2 <HIDDEN> ControlSource='=[Forms]![FAGAZANOTPaid]![t2]' | RowSource='SELECT tbInformation.id, tbInformation.ScanCode FROM tbInformation; ' | RowSourceType='Table/Query' | ColumnCount=2 | ColumnWidths=0 | Enabled='NotDefault' | Locked='NotDefault' | Left=4648 | Width=859 | Height=405
+  [Label] Label290 <visible> Caption=' إدارة الموارد البشرية والشؤون الإدارية' | Left=6631 | Width=3700 | Height=957
+  [Label] Label291 <visible> Caption=' طلب أجازة' | Left=3685 | Top=1077 | Width=2968 | Height=513
+  [Label] Label292 <visible> Caption=' .............................' | Width=3700 | Height=957
+  [ComboBox] z1 <visible> ControlSource='=[Forms]![FAGAZANOTPaid]![t2]' | RowSource='SELECT tbInformation.id, tbInformation.ScanCode FROM tbInformation; ' | RowSourceType='Table/Query' | ColumnCount=2 | ColumnWidths=0 | Enabled='NotDefault' | Locked='NotDefault' | Left=7143 | Top=1927 | Width=1459 | Height=630 | TabIndex=1
+  [Label] Label297 <visible> Caption='الإسم : ' | Left=6120 | Top=1927 | Width=1012 | Height=633
+  [ComboBox] Combo298 <visible> ControlSource='=[Forms]![FAGAZANOTPaid]![t2]' | RowSource='SELECT tbInformation.id, tbInformation.NAME123 FROM tbInformation; ' | RowSourceType='Table/Query' | ColumnCount=2 | ColumnWidths=0 | Enabled='NotDefault' | Locked='NotDefault' | Left=2557 | Top=1927 | Width=3559 | Height=630 | TabIndex=5
+  [Label] Label299 <visible> Caption='التاريخ :  ' | Left=1763 | Top=1932 | Width=796 | Height=633
+  [TextBox] Combo300 <visible> ControlSource='=[Forms]![FAGAZANOTPaid]![t1]' | Enabled='NotDefault' | Locked='NotDefault' | Top=1932 | Width=1747 | Height=630 | TabIndex=2
+  [Label] Label301 <visible> Caption='   الجنسية :  ' | Left=8618 | Top=2556 | Width=1576 | Height=633
+  [Label] Label303 <visible> Caption='الإدارة: ' | Left=6120 | Top=2556 | Width=1012 | Height=633
+  [Label] Label305 <visible> Caption='الوظيفة:  ' | Left=1763 | Top=2561 | Width=796 | Height=633
+  [TextBox] Text306 <visible> ControlSource='=DLookUp("[tbInformation]![Mehna]","[tbInformation]","[tbInformation]![id] = [t2]")' | Enabled='NotDefault' | Locked='NotDefault' | Top=2561 | Width=1747 | Height=630 | TabIndex=7
+  [TextBox] ginsiaa <visible> ControlSource='=DLookUp("[tbInformation]![ginsia]","[tbInformation]","[tbInformation]![id] = [t2]")' | Enabled='NotDefault' | Locked='NotDefault' | Left=7143 | Top=2556 | Width=1459 | Height=630 | TabIndex=3
+  [Label] Label307 <visible> Caption='القسم: ' | Left=3789 | Top=2557 | Width=1036 | Height=633
+  [TextBox] Combo304 <visible> ControlSource='=DLookUp("[tbInformation]![Edara]","[tbInformation]","[tbInformation]![id] = [t2]")' | Enabled='NotDefault' | Locked='NotDefault' | Left=4825 | Top=2556 | Width=1291 | Height=630 | TabIndex=4
+  [TextBox] Combo308 <visible> ControlSource='=DLookUp("[tbInformation]![Edara]","[tbInformation]","[tbInformation]![id] = [t2]")' | Enabled='NotDefault' | Locked='NotDefault' | Left=2554 | Top=2557 | Width=1243 | Height=630 | TabIndex=6
+  [Label] Label309 <visible> Caption='نوع الأجازة :  ' | Left=8618 | Top=3169 | Width=1576 | Height=634
+  [Label] Label310 <visible> Caption='تاريخ بداية الأجازة: ' | Left=6120 | Top=3169 | Width=1012 | Height=634
+  [Label] Label311 <visible> Caption='عدد أيام الأجازة:  ' | Left=1763 | Top=3169 | Width=796 | Height=634
+  [TextBox] Text312 <visible> ControlSource='=[Forms]![FAGAZANOTPaid]![t10]' | Enabled='NotDefault' | Locked='NotDefault' | Top=3169 | Width=1747 | Height=634 | TabIndex=8
+  [TextBox] Text313 <visible> ControlSource='=[Forms]![FAGAZANOTPaid]![t7]' | Enabled='NotDefault' | Locked='NotDefault' | Left=7143 | Top=3169 | Width=1459 | Height=634 | TabIndex=9
+  [Label] Label314 <visible> Caption='تاريخ نهاية الأجازة: ' | Left=3789 | Top=3169 | Width=1036 | Height=634
+  [TextBox] Text315 <visible> ControlSource='=[Forms]![FAGAZANOTPaid]![t8]' | Enabled='NotDefault' | Locked='NotDefault' | Left=4826 | Top=3169 | Width=1291 | Height=634 | TabIndex=10
+  [TextBox] Text316 <visible> ControlSource='=[Forms]![FAGAZANOTPaid]![t9]' | Enabled='NotDefault' | Locked='NotDefault' | Left=2554 | Top=3169 | Width=1243 | Height=634 | TabIndex=11
+  [Label] Label317 <visible> Caption='العنوان أثناء الأجازة :  ' | Left=7970 | Top=3793 | Width=2224 | Height=574
+  [Label] Label318 <visible> Caption='رقم الجوال: ' | Left=2559 | Top=3793 | Width=1231 | Height=574
+  [TextBox] Text319 <visible> ControlSource='=[Forms]![FAGAZANOTPaid]![t5]' | Enabled='NotDefault' | Locked='NotDefault' | Left=3792 | Top=3793 | Width=4231 | Height=574 | TabIndex=12
+  [TextBox] Text320 <visible> ControlSource='=[Forms]![FAGAZANOTPaid]![t4]' | Enabled='NotDefault' | Locked='NotDefault' | Top=3793 | Width=2551 | Height=574 | TabIndex=13
+  [Label] Label321 <visible> Caption=' يعبأ بواسطة الموظف' | Left=7200 | Top=1417 | Width=2968 | Height=453
+  [Label] Label322 <visible> Caption='   أتعهد أنا الموقع أدناه بأن أباشر مهام عملي بعد عودتي من الإجازة الممنوحة لي من الشركة وعند تأخري أتحمل كافة الإجراءات النظامية     المتبعة في الشركة.\\015\\012   توقيع طالب الإجازة: .....................................:          التاريخ: ' | Left=2 | Top=4487 | Width=10300 | Height=1066
+  [Rectangle] Box327 <visible> Left=9921 | Top=6310 | Width=284 | Height=284
+  [Label] Label329 <visible> Caption='موافق ' | Left=8796 | Top=6310 | Width=1060 | Height=285
+  [Rectangle] Box330 <visible> Left=6744 | Top=6300 | Width=284 | Height=284
+  [Label] Label331 <visible> Caption='Approved ' | Left=7142 | Top=6300 | Width=1600 | Height=285
+  [Label] Label332 <visible> Caption='اعتبارا من:                   وحتــــــــى:               ولمدة (    ) يوم                  ' | Left=252 | Top=6300 | Width=6216 | Height=298
+  [Rectangle] Box334 <visible> Top=6762 | Width=10261 | Height=29
+  [Rectangle] Box335 <visible> Left=9921 | Top=6921 | Width=284 | Height=284
+  [Label] Label336 <visible> Caption=' غير موافق ' | Left=8796 | Top=6921 | Width=1060 | Height=285
+  [Rectangle] Box337 <visible> Left=6744 | Top=6911 | Width=284 | Height=284
+  [Label] Label338 <visible> Caption='Not  Approved ' | Left=7142 | Top=6911 | Width=1600 | Height=285
+  [Label] Label339 <visible> Caption='الأسباب                                                                            Reasons    ' | Left=252 | Top=6911 | Width=6216 | Height=298
+  [Rectangle] Box340 <visible> Top=7783 | Width=10261 | Height=29
+  [Rectangle] Box342 <visible> Left=6552 | Top=6132 | Width=18 | Height=1650
+  [Label] Label343 <visible> Caption='البديل : ' | Left=8916 | Top=8350 | Width=1060 | Height=285
+  [Rectangle] Box346 <visible> Left=9645 | Top=8758 | Width=284 | Height=284
+  [Label] Label347 <visible> Caption='يحتاج ' | Left=8520 | Top=8758 | Width=1060 | Height=285
+  [Rectangle] Box348 <visible> Left=9645 | Top=9163 | Width=284 | Height=284
+  [Label] Label349 <visible> Caption='لا يحتاج ' | Left=8520 | Top=9163 | Width=1060 | Height=285
+  [Label] Label350 <visible> Caption=' اسم البديل...............................Replacement Name التوقيع..............................Signature                   \\011                               العهد  المدرجة......................................Replacement Name                                                                                                           يتم تسليمها لـ......................................................Signature  ' | Left=252 | Top=9778 | Width=9904 | Height=1236
+  [Rectangle] Box351 <visible> Left=276 | Top=8986 | Width=284 | Height=284
+  [Label] Label352 <visible> Caption='Rent :placemen ' | Left=674 | Top=8986 | Width=2380 | Height=285
+  [Rectangle] Box353 <visible> Left=276 | Top=9370 | Width=284 | Height=284
+  [Label] Label354 <visible> Caption='Required NotRequir ' | Left=674 | Top=9370 | Width=2380 | Height=285
+  [Label] Label356 <visible> Caption='  اسم الرئيس المباشر:.......................                                                                  مدير الإدارة:................................ \\015\\012  التوقيع .......................................                                                                    التوقيع .................................   ' | Top=11172 | Width=10156 | Height=646
+  [Label] Label357 <visible> Caption=' يعبأ من قبل الرئيس المباشر:' | Left=7188 | Top=5616 | Width=2968 | Height=453
+  [Label] Label358 <visible> Caption=' يعبأ من قبل إدارة الموارد البشرية' | Left=6972 | Top=11882 | Width=3184 | Height=453
+  [Label] Label359 <visible> Caption='تاريخ بداية الخدمة ' | Left=7996 | Top=12398 | Width=2200 | Height=970
+  [Label] Label360 <visible> Caption='رصيد الإجازات ' | Left=6620 | Top=12398 | Width=1372 | Height=970
+  [Label] Label361 <visible> Caption='تاريخ آخراجازة ' | Left=4990 | Top=12398 | Width=1648 | Height=970
+  [Label] Label362 <visible> Caption='عدد الأيام الممنوحة ' | Left=2724 | Top=12398 | Width=2272 | Height=970
+  [Label] Label363 <visible> Caption='تاريخ بداية الإجازة الفعلي ' | Top=12398 | Width=2728 | Height=970
+  [TextBox] Text364 <visible> ControlSource='=DLookUp("[tbInformation]![datT3in]","[tbInformation]","[tbInformation]![id] = [t2]")' | Enabled='NotDefault' | Locked='NotDefault' | Left=8390 | Top=12682 | Width=1459 | Height=342 | TabIndex=14
+  [TextBox] Text365 <visible> ControlSource='=DLast("[TBAgazaNOTPaid]![dateFirest]","[TBAgazaNOTPaid]","[TBAgazaNOTPaid]![Code_id] = [t2]")' | Enabled='NotDefault' | Locked='NotDefault' | Left=5064 | Top=12682 | Width=1459 | Height=342 | TabIndex=15
+  [TextBox] Text366 <visible> ControlSource='=[Forms]![FAGAZANOTPaid]![t10]' | Enabled='NotDefault' | Locked='NotDefault' | Left=2940 | Top=12682 | Width=1807 | Height=342 | TabIndex=16
+  [TextBox] Text367 <visible> ControlSource='=[Forms]![FAGAZANOTPaid]![t8]' | Enabled='NotDefault' | Locked='NotDefault' | Left=283 | Top=12682 | Width=2071 | Height=342 | TabIndex=17
+  [TextBox] Text368 <visible> ControlSource='=[balanc]-[totalAg]' | Format='Standard' | Enabled='NotDefault' | Locked='NotDefault' | Left=6828 | Top=12686 | Width=1051 | Height=342 | TabIndex=18
+  [Label] Label369 <visible> Caption=' ملاحظات إدارة الموارد البشرية:  ' | Top=13370 | Width=10204 | Height=970
+  [TextBox] Text371 <visible> ControlSource='=[Forms]![FAGAZANOTPaid]![t6]' | Enabled='NotDefault' | Locked='NotDefault' | Left=277 | Top=13646 | Width=7531 | Height=498 | TabIndex=19
+  [Label] Label372 <visible> Caption=' إدارة الموارد البشرية: ...................................' | Left=5497 | Top=14400 | Width=4660 | Height=453
+  [Label] Label373 <visible> Caption='............................................................. ' | Left=5208 | Top=15316 | Width=4996 | Height=634
+  [Label] Label374 <visible> Caption='لاســـم :  ............................................................. التوقيع : .............................................................   ' | Top=15316 | Width=5224 | Height=634
+  [Label] Label375 <visible> Caption='اعتماد السيد المدير العام  ' | Top=14904 | Width=10204 | Height=406
+  [TextBox] dateT <HIDDEN> ControlSource='=DLookUp("[tbInformation]![datetaa3in]","[tbInformation]","[tbInformation]![id] = [t2]")' | Enabled='NotDefault' | Locked='NotDefault' | Top=1020 | Width=1639 | Height=330 | TabIndex=20
+  [TextBox] date1 <HIDDEN> ControlSource='=Date()' | Enabled='NotDefault' | Locked='NotDefault' | Left=1700 | Top=1020 | Width=1639 | Height=330 | TabIndex=21
+  [TextBox] res <HIDDEN> ControlSource='=([date1]-[dateT])' | Enabled='NotDefault' | Locked='NotDefault' | Top=1470 | Width=1639 | Height=330 | TabIndex=22
+  [TextBox] balanc <HIDDEN> ControlSource='=[res]*0.0822' | Enabled='NotDefault' | Locked='NotDefault' | Left=1700 | Top=1470 | Width=1639 | Height=330 | TabIndex=23
+  [TextBox] totalAg <HIDDEN> ControlSource='=DSum("[TBAgazaNOTPaid]![count]","[TBAgazaNOTPaid]","[TBAgazaNOTPaid]![Code_id] =[t2]")' | Enabled='NotDefault' | Locked='NotDefault' | Left=4308 | Top=566 | Width=1639 | Height=330 | TabIndex=24
+  [TextBox] agnabi1 <HIDDEN> ControlSource='=[res]*0.0617' | Format='Standard' | Enabled='NotDefault' | Locked='NotDefault' | Left=6973 | Top=1020 | Width=1639 | Height=330 | TabIndex=25
+[PageHeader] PageHeaderSection <visible> Height=0
+[Section] Detail <visible> Height=0 | CanGrow='NotDefault' | KeepTogether='NotDefault'
+[PageFooter] PageFooterSection <visible> Height=0
+[FormFooter] ReportFooter <visible> Height=0 | CanGrow='NotDefault' | KeepTogether='NotDefault'

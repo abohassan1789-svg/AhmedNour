@@ -1,0 +1,45 @@
+=== FORM FCASHAW ===
+PROPS: Caption='رصيد أول المدة للبنك' | RecordSource='SELECT TCACHAW1.* FROM TCACHAW1; ' | DefaultView=0 | AllowAdditions='NotDefault' | AllowDeletions='NotDefault' | PopUp='NotDefault' | Left=5580 | Top=2508 | Width=12528
+[FormHeader] FormHeader <visible> Height=0
+[Section] Detail <visible> Height=5760
+  [Rectangle] Box275 <visible> Left=3021 | Top=340 | Width=9153 | Height=2269
+  [Rectangle] Box266 <visible> Left=720 | Top=288 | Width=2095 | Height=1539
+  [Label] Label9 <HIDDEN> Caption='إسم العامل' | Left=8209 | Top=3456 | Width=2062 | Height=405
+  [Label] Label3 <visible> Caption='التاريخ' | Left=9807 | Top=1360 | Width=2062 | Height=405
+  [Label] Label12 <HIDDEN> Caption='نوع الحركة' | Left=10343 | Top=4251 | Width=1905 | Height=405
+  [CommandButton] btnNew <HIDDEN> Caption='جديد' | Left=1584 | Top=2880 | Width=1500 | Height=510 | TabIndex=13 | OnClick='[Event Procedure]'
+  [CommandButton] btnSave <visible> Caption='حفظ' | Enabled='NotDefault' | Left=1057 | Top=464 | Width=1500 | Height=510 | TabIndex=14 | OnClick='[Event Procedure]'
+  [CommandButton] BtnUndo <HIDDEN> Caption='رجوع ' | Enabled='NotDefault' | Left=1596 | Top=4126 | Width=1500 | Height=510 | TabIndex=15 | OnClick='[Event Procedure]'
+  [CommandButton] btnEDIT <visible> Caption='تعديل' | Left=1056 | Top=1080 | Width=1500 | Height=510 | TabIndex=16 | OnClick='[Event Procedure]'
+  [CommandButton] Command176 <HIDDEN> Caption='حذف' | Left=5472 | Top=3744 | Width=1500 | Height=510 | TabIndex=17 | OnClick='[Event Procedure]'
+  [CommandButton] Command447 <HIDDEN> Caption=' الاخير' | Left=576 | Top=2751 | Width=1050 | Height=390 | TabIndex=18
+  [CommandButton] Command448 <HIDDEN> Caption=' الاول              ' | Left=2901 | Top=2736 | Width=870 | Height=390 | TabIndex=19
+  [CommandButton] Command514 <HIDDEN> Caption=' السابق' | Left=1761 | Top=2751 | Width=1050 | Height=390 | TabIndex=20
+  [CommandButton] Command515 <HIDDEN> Caption=' التالي             ' | Left=3921 | Top=2736 | Width=915 | Height=390 | TabIndex=21
+  [TextBox] t4 <HIDDEN> Enabled='NotDefault' | Locked='NotDefault' | Left=5821 | Top=3421 | Width=3917 | Height=405 | TabIndex=5
+  [Label] Label238 <HIDDEN> Caption='قابض الشيك' | Left=10046 | Top=3456 | Width=1486 | Height=405
+  [Label] Auto_Header0 <visible> Caption='رصيد أول المدة للبنك' | Left=3232 | Top=510 | Width=8667 | Height=645
+  [TextBox] t7 <HIDDEN> Format='ddd' | Enabled='NotDefault' | Locked='NotDefault' | Left=662 | Top=3988 | Width=3181 | Height=405 | TabIndex=7
+  [Label] Label317 <HIDDEN> Caption=' العنوان' | Left=3925 | Top=3988 | Width=1905 | Height=405
+  [TextBox] t6 <visible> ControlSource='CASHAwel' | Format='Standard' | Enabled='NotDefault' | Locked='NotDefault' | Left=5038 | Top=1876 | Width=4658 | Height=405 | TabIndex=6
+  [Label] Label319 <visible> Caption='المبلغ' | Left=9806 | Top=1876 | Width=2062 | Height=405
+  [Label] Label329 <HIDDEN> Caption='البيان' | Left=6104 | Top=3705 | Width=1185 | Height=405
+  [TextBox] t8 <HIDDEN> Enabled='NotDefault' | Locked='NotDefault' | Left=5934 | Top=4045 | Width=3917 | Height=405 | TabIndex=8
+  [Label] Label331 <HIDDEN> Caption='نوعه' | Left=10100 | Top=3965 | Width=1486 | Height=405
+  [TextBox] t12 <HIDDEN> Enabled='NotDefault' | Locked='NotDefault' | Left=432 | Top=3308 | Width=3181 | Height=405 | TabIndex=12
+  [Label] Label333 <HIDDEN> Caption='سيرى' | Left=3698 | Top=3421 | Width=1905 | Height=405
+  [Label] Label335 <HIDDEN> Caption='إسم البنك' | Left=2592 | Top=4249 | Width=1905 | Height=405
+  [TextBox] t3 <HIDDEN> Enabled='NotDefault' | Locked='NotDefault' | Left=1936 | Top=3795 | Width=3181 | Height=405 | TabIndex=3
+  [Label] Label345 <HIDDEN> Caption='دافع الشيك' | Left=5200 | Top=3795 | Width=1905 | Height=405
+  [TextBox] t10 <HIDDEN> Enabled='NotDefault' | Locked='NotDefault' | Left=4569 | Top=4248 | Width=3649 | Height=405 | TabIndex=11
+  [Label] Label349 <HIDDEN> Caption='رقم الشيك' | Left=8194 | Top=3773 | Width=2062 | Height=405
+  [TextBox] t1 <visible> ControlSource='date123' | Format='Short Date' | Enabled='NotDefault' | Locked='NotDefault' | Left=6065 | Top=1360 | Width=3626 | Height=405 | TabIndex=1
+  [TextBox] t1155 <HIDDEN> Enabled='NotDefault' | Locked='NotDefault' | Left=576 | Top=4249 | Width=1933 | Height=405 | TabIndex=10
+  [TextBox] t9 <HIDDEN> Enabled='NotDefault' | Locked='NotDefault' | Left=885 | Top=3705 | Width=5101 | Height=405 | TabIndex=9
+  [ComboBox] t5 <HIDDEN> RowSourceType='Value List' | Enabled='NotDefault' | Locked='NotDefault' | Left=6951 | Top=3024 | Width=3181 | Height=405 | TabIndex=4
+  [Label] Label350 <HIDDEN> Caption='نوع الدفع' | Left=3668 | Top=3081 | Width=2062 | Height=405
+  [ComboBox] t11 <HIDDEN> RowSourceType='Value List' | Enabled='NotDefault' | Locked='NotDefault' | Left=658 | Top=3081 | Width=2893 | Height=405 | TabIndex=2
+  [Label] Label352 <HIDDEN> Caption='مسلسل' | Left=6622 | Top=3567 | Width=2062 | Height=405
+  [TextBox] Text353 <HIDDEN> ControlSource='number1' | DefaultValue='=IIf(IsNull(DMax("[number1]","TCACHAW")+1),1,DMax("[number1]","TCACHAW")+1)' | Format='General Number' | Enabled='NotDefault' | Locked='NotDefault' | Left=2880 | Top=3567 | Width=3626 | Height=405 | TabIndex=22
+  [TextBox] t2 <HIDDEN> Enabled='NotDefault' | Locked='NotDefault' | Left=5080 | Top=3591 | Width=3637 | Height=405
+[FormFooter] FormFooter <visible> Height=0

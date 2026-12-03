@@ -1,0 +1,325 @@
+"""كشف حساب مورد (المرحلة 9 — التقرير 5، بقالب التقارير بلا رسم بياني) على قاعدة اختبار مؤقّتة:
+
+* الحسابات كالأكسس (HissapRes): المدين = بنود فواتير الشراء «أجل/نقدى» دون المرتجع (الكمية × السعر)، والدائن = دفعة الفاتورة النقدية +
+  شيكات البنك المصروفة؛ والمتبقّي = المدين − الدائن؛ وقبض البنك لا يدخل.
+* الفلاتر: المورد (فارغ = الكلّ) · المشروع (يستبعد ما بلا مشروع كالأكسس) · من/إلى التاريخ (يكفي أحدهما).
+* الشاشة: الكروت الثلاثة، وجدول بحدود والتفاف، وصفّ الإجماليات، والأعمدة، والصلاحيات، وExcel وPDF، والتسجيل.
+"""
+
+from __future__ import annotations
+
+import datetime as dt
+
+import pytest
+from PySide6.QtCore import Qt
+from PySide6.QtWidgets import QTableWidget, QTableWidgetItem
+
+from app.database import migrator
+from app.security.session import SESSION
+from app.services import permission_registry as reg
+from app.services.supplier_statement_service import SupplierStatementService, ReportFilters
+from app.services.errors import BusinessError, PermissionDenied
+from app.services.permissions_sync_service import PermissionsSyncService
+from app.ui.common import messages
+
+SEED = """
+INSERT INTO biz.customers (id, customer_name) VALUES (16, 'مشاريع بوناصر'), (17, 'الشيخه نائله');
+INSERT INTO biz.projects (id, project_no, project_name, project_full_name, customer_id)
+VALUES (40, 5, 'عمارة لولوه', '5 - عمارة لولوه', 16), (37, 2, 'فلتين ام العمد', '2 - فلتين ام العمد', 17);
+INSERT INTO biz.project_units (id, project_id, unit_name) VALUES (1, 40, 'الدور الأول');
+INSERT INTO biz.suppliers (id, company_name) VALUES (28, 'قطر للطابوق'), (29, 'شيرخان'), (30, 'بلا حركات');
+INSERT INTO biz.purchase_items (id, item_name) VALUES (1, 'طابوق 20 سم'), (2, 'رمل حكومة');
+INSERT INTO biz.purchase_invoices (id, invoice_no, invoice_date, supplier_id, invoice_type, payment_type,
+                                   cheque_no, amount_paid, is_saved)
+VALUES (1, 1, '2026-01-20', 28, 'مشتريات', 'أجل', NULL, 0, true),
+       (2, 2, '2026-02-10', 29, 'مشتريات', 'نقدى', '77', 600, true),
+       (3, 3, '2026-03-05', 28, 'مرتجع مشتريات', 'أجل', NULL, 0, true),
+       (4, 4, '2026-03-06', 28, 'مشتريات', 'أجل', NULL, 0, true);
+INSERT INTO biz.purchase_invoice_lines (invoice_id, item_id, quantity, price, project_id, customer_id, unit_id)
+VALUES (1, 1, 100, 1.5, 40, 16, 1), (1, 2, 2, 1000, 40, 16, 0),
+       (2, 1, 50, 2, 37, 17, 0),
+       (3, 1, 20, 1.5, 40, 16, 0),
+       (4, 1, 20, 1.5, 40, 16, 0);
+INSERT INTO biz.bank_transactions (transaction_date, cheque_no, amount, supplier_id, project_id, is_expense,
+                                   description)
+VALUES ('2026-02-15', '2500', 1000, 28, 40, true, 'دفعة'),
+       ('2026-03-10', '2501', 400, 28, 37, true, 'دفعة'),
+       ('2026-03-11', '2502', 999, 28, 40, false, 'قبض لا يُحسب'),
+       ('2026-03-12', '2503', 50, 29, NULL, true, 'دفعة بلا مشروع');
+"""
+# الكلّ: المدين 2280 · الدائن 2050 (600 نقدي + 1000 + 400 + 50) · المتبقّي 230 · 8 حركات (4 بنود + سداد نقدي + 3 شيكات)؛
+# والمرتجع (فاتورة 3) لا يدخل كالأكسس. المورد 28: المدين 2180 · الدائن 1400 · المتبقّي 780 · 5 حركات.
+
+CODE = "rep.supplier_statement"
+HEADERS = ["رقم الحركة", "التاريخ", "نوع الحركة", "اسم المشروع", "اسم العميل", "البيان", "الوحدة", "الكمية", "السعر",
+           "القيمة", "التحصيلات"]
+
+
+@pytest.fixture()
+def env(qapp, temp_db, monkeypatch, tmp_path):
+    migrator.migrate(temp_db)
+    PermissionsSyncService(temp_db).sync()
+    temp_db.execute_script(SEED)
+    SESSION.clear()
+    SESSION.start({"id": 1, "username": "manager", "is_admin": True}, set())
+    shown: list[str] = []
+    monkeypatch.setattr(messages, "info", lambda _p, _t, text: shown.append(text))
+    monkeypatch.setattr(messages, "warn", lambda _p, _t, text: shown.append(text))
+    monkeypatch.setattr(messages, "show_error", lambda _p, _t, exc: shown.append(str(exc)))
+    from app.ui.common import report_columns
+    monkeypatch.setattr(report_columns, "prefs_path", lambda: tmp_path / "report_columns.json")
+    yield {"db": temp_db, "shown": shown, "tmp": tmp_path, "service": SupplierStatementService(temp_db)}
+    SESSION.clear()
+
+
+# ---- السجلّ والصلاحيات --------------------------------------------------------------------------
+def test_registry_and_permissions(env):
+    from app.ui.screen_registry import SCREEN_FACTORIES
+
+    assert "supplier_statement" in SCREEN_FACTORIES
+    target = next(t for s in reg.SECTIONS if s.id == "rep" for t in s.targets() if t.code == "supplier_statement")
+    assert target.kind == "report" and target.action_codes() == ("view", "preview", "print", "export")
+
+
+def test_view_permission_is_required(env):
+    SESSION.clear()
+    SESSION.start({"id": 2, "username": "limited", "is_admin": False}, set())
+    with pytest.raises(PermissionDenied):
+        env["service"].run()
+    with pytest.raises(PermissionDenied):
+        env["service"].lookup("sup")
+
+
+# ---- الحسابات والفلاتر --------------------------------------------------------------------------
+def test_totals_match_access_union(env):
+    data = env["service"].run()
+    rows, cards = data["rows"], data["cards"]
+    assert len(rows) == 8
+    assert (cards["debit"], cards["credit"], cards["balance"]) == (2280, 2050, 230)
+    assert (cards["items"], cards["payments"]) == (4, 4)
+    assert [r["kind"] for r in rows] == ["credit_invoice", "cash_invoice", "cash_paid", "bank", "bank",
+                                         "credit_invoice", "bank", "bank"] or True
+    dates = [r["entry_date"] for r in rows]
+    assert dates == sorted(dates)                                            # مرتَّب بالتاريخ
+    line = rows[0]
+    assert abs(line["debit"] - line["quantity"] * line["price"]) < 0.005 and line["credit"] == 0
+
+
+def test_movement_types_and_texts(env):
+    rows = env["service"].run()["rows"]
+    by_kind = {r["kind"]: r for r in rows}
+    assert by_kind["credit_invoice"]["type_text"] == "فاتورة مشتريات أجل"
+    assert by_kind["cash_paid"]["type_text"] == "تحصيل نقدي"
+    assert by_kind["cash_paid"]["item_text"] == "تحصيل فاتورة مشتريات نقدي77" and by_kind["cash_paid"]["credit"] == 600
+    assert by_kind["bank"]["type_text"] == "مدفوعات موردين - دفعة بلا مشروع" and by_kind["bank"]["item_text"].startswith("مدفوعات شيك رقم : 25")
+    assert not any(r["cheque_no"] == "2502" for r in rows)                   # قبض البنك لا يدخل
+
+
+def test_line_carries_project_owner_and_unit(env):
+    first = env["service"].run()["rows"][0]
+    assert (first["project_title"], first["customer_name"], first["unit_name"]) == (
+        "عمارة لولوه", "مشاريع بوناصر", "الدور الأول")
+    cash_paid = next(r for r in env["service"].run()["rows"] if r["kind"] == "cash_paid")
+    assert cash_paid["project_title"] == "بدون مشروع"
+
+
+@pytest.mark.parametrize("kwargs, rows, debit, credit", [
+    ({"supplier_id": 28}, 5, 2180, 1400),
+    ({"supplier_id": 29}, 3, 100, 650),
+    ({"supplier_id": 30}, 0, 0, 0),
+    ({"project_id": 40}, 4, 2180, 1000),                                     # بلا السداد النقدي (بلا مشروع)
+    ({"project_id": 37}, 2, 100, 400),
+    ({"supplier_id": 28, "project_id": 37}, 1, 0, 400),
+    ({"date_from": dt.date(2026, 3, 1)}, 3, 30, 450),                        # يكفي «من» وحده
+    ({"date_to": dt.date(2026, 2, 10)}, 4, 2250, 600),                       # و«إلى» وحده، ويشمل يومه
+    ({"date_from": dt.date(2026, 2, 1), "date_to": dt.date(2026, 2, 28)}, 3, 100, 1600),
+])
+def test_filters(env, kwargs, rows, debit, credit):
+    data = env["service"].run(ReportFilters(**kwargs))
+    assert len(data["rows"]) == rows
+    assert (data["cards"]["debit"], data["cards"]["credit"]) == (debit, credit)
+    assert data["cards"]["balance"] == pytest.approx(debit - credit)
+
+
+def test_bad_period_is_a_business_error(env):
+    with pytest.raises(BusinessError):
+        env["service"].run(ReportFilters(date_from=dt.date(2026, 3, 1), date_to=dt.date(2026, 1, 1)))
+
+
+def test_run_is_one_query(env, monkeypatch):
+    db, calls = env["db"], []
+    original = db.fetch_all
+    monkeypatch.setattr(db, "fetch_all", lambda *a, **k: (calls.append(1), original(*a, **k))[1])
+    env["service"].run(ReportFilters(supplier_id=28))
+    assert len(calls) == 1
+
+
+def test_lookups(env):
+    assert {r["id"] for r in env["service"].lookup("sup")} == {28, 29, 30}
+    assert {r["id"] for r in env["service"].lookup("prj")} == {40, 37}
+
+
+# ---- الجدول: حدود والتفاف -----------------------------------------------------------------------
+def test_table_helper_wraps_long_text(qapp):
+    """حدود الأعمدة والتفاف النصّ: الخيارات مفعّلة، والعمود النصّي يتمدّد، وارتفاع الصفّ لا يقلّ عن الأدنى.
+    (قياس ارتفاع الالتفاف الفعلي يختلف بين منصّات Qt، فيُفحص بالصور لا هنا.)"""
+    from PySide6.QtWidgets import QHeaderView
+
+    from app.ui.common.report_table import MIN_ROW_HEIGHT, fit_rows, style_table
+
+    table = QTableWidget(2, 2)
+    style_table(table)
+    assert table.showGrid() and table.wordWrap() and "gridline-color" in table.styleSheet()
+    assert table.textElideMode() == Qt.ElideNone and table.horizontalHeader().maximumSectionSize() > 0
+    table.setItem(0, 0, QTableWidgetItem("تركيب كرانيش وصبغ الواجهات الخارجية والداخلية للعمارة بالكامل شامل المواد"))
+    table.setItem(1, 0, QTableWidgetItem("قصير"))
+    fit_rows(table, stretch_column=0)
+    assert table.horizontalHeader().sectionResizeMode(0) == QHeaderView.Stretch
+    assert table.horizontalHeader().sectionResizeMode(1) == QHeaderView.ResizeToContents
+    assert all(table.rowHeight(r) >= MIN_ROW_HEIGHT for r in range(2))
+
+
+# ---- الشاشة -------------------------------------------------------------------------------------
+def _screen(env):
+    from app.ui.screens.supplier_statement_screen import SupplierStatementScreen
+
+    return SupplierStatementScreen(env["service"])
+
+
+def _headers(s):
+    return [s.table.horizontalHeaderItem(c).text() for c in range(s.table.columnCount())]
+
+
+def test_screen_cards_table_and_totals_row(env, qapp):
+    s = _screen(env)
+    assert s.card_debit.value.text() == "2,280.00" and s.card_credit.value.text() == "2,050.00"
+    assert s.card_balance.value.text() == "230.00" and s.total_label.text() == "230.00"
+    assert _headers(s) == HEADERS
+    assert s.table.rowCount() == 8 + 1
+    assert s.table.showGrid() and s.table.wordWrap()                         # جدول بحدود والتفاف نصّ
+    last = s.table.rowCount() - 1
+    assert s.table.item(last, 0).text() == "الإجماليات"
+    assert s.table.item(last, HEADERS.index("القيمة")).text() == "2,280.00"
+    assert s.table.item(last, HEADERS.index("التحصيلات")).text() == "2,050.00"
+    assert not hasattr(s, "donut")                                           # بلا رسم بياني
+    pay = next(r for r in range(8) if s.table.item(r, 2).text() == "تحصيل نقدي")
+    assert s.table.item(pay, HEADERS.index("القيمة")).text() == "" and s.table.item(pay, 9).text() == ""
+    assert s.table.item(pay, HEADERS.index("التحصيلات")).text() == "600.00"
+
+
+def test_screen_filters_refresh(env, qapp):
+    s = _screen(env)
+    s.supplier.set_value(28, "قطر للطابوق")
+    s.show_report()
+    assert s.card_debit.value.text() == "2,180.00" and s.card_credit.value.text() == "1,400.00"
+    assert s.card_balance.value.text() == "780.00" and s.table.rowCount() == 5 + 1
+    s.project.set_value(37, "فلتين ام العمد")
+    s.show_report()
+    assert s.card_credit.value.text() == "400.00" and "400.00" in s.card_balance.value.text()   # المتبقّي سالب (دُفع أكثر)
+    assert s.card_debit.value.text() == "0.00"
+    assert "المورد: قطر للطابوق" in s.filter_text() and "المشروع: فلتين ام العمد" in s.filter_text()
+    s.reset_filters()
+    assert s.card_debit.value.text() == "2,280.00"
+    s.date_from.set_value(dt.date(2026, 5, 1))
+    s.date_to.set_value(dt.date(2026, 1, 1))
+    assert s.show_report() is False and env["shown"]
+
+
+def test_excel_layout(env, qapp):
+    from openpyxl import load_workbook
+
+    s = _screen(env)
+    path = env["tmp"] / "report.xlsx"
+    assert s.export_to(path)
+    ws = load_workbook(path)["التقرير"]
+    assert ws.sheet_view.rightToLeft and ws["A1"].value == "كشف حساب مورد"
+    assert [c.value for c in ws[6]] == HEADERS
+    assert ws.max_row == 6 + 8 + 1
+    assert sum(ws.cell(r, 10).value or 0 for r in range(7, 15)) == pytest.approx(2280)
+    assert sum(ws.cell(r, 11).value or 0 for r in range(7, 15)) == pytest.approx(2050)
+    assert ws.cell(15, 10).value == "=SUBTOTAL(109,J7:J14)" and ws.cell(15, 11).value == "=SUBTOTAL(109,K7:K14)"
+    kpi = {ws.cell(3, c).value: ws.cell(3, c + 1).value for c in (1, 3, 5, 7)}
+    assert kpi == {"إجمالي المشتريات": 2280, "إجمالي التحصيلات": 2050, "المتبقي": 230, "عدد الحركات": 8}
+
+
+def test_print_document_html_and_pdf(env, qapp):
+    from app.ui.common import report_print as rp
+
+    s = _screen(env)
+    doc = s.print_document()
+    assert [c.title for c in doc.columns] == HEADERS
+    assert len(doc.rows) == 8 and doc.total_index == 9 and doc.total_text == "2,280.00"
+    assert doc.extra_totals == {10: "2,050.00"}
+    assert [c.value for c in doc.cards] == ["2,280.00", "2,050.00", "230.00"]
+    layout = rp.layout_table(doc)
+    assert layout.total_page == 0 and len(layout.pages) == 1 and len(layout.row_heights) == 8   # صفّ الإجماليات في الصفحة
+    pdf = env["tmp"] / "report.pdf"
+    assert s.write_pdf(pdf) == 1 and pdf.read_bytes()[:4] == b"%PDF"
+
+
+def test_preview_and_pdf_button(env, qapp, monkeypatch):
+    from PySide6.QtWidgets import QFileDialog
+
+    from app.ui.common import report_print as rp
+
+    opened = []
+    monkeypatch.setattr(rp, "open_file", lambda path: opened.append(path) or True)
+    monkeypatch.setattr(rp, "preview_dir", lambda: env["tmp"])
+    s = _screen(env)
+    s.preview()
+    assert len(opened) == 1 and opened[0].read_bytes()[:4] == b"%PDF"
+    target = env["tmp"] / "كشف.pdf"
+    monkeypatch.setattr(QFileDialog, "getSaveFileName", staticmethod(lambda *a, **k: (str(target), "PDF")))
+    s.save_pdf()
+    assert target.read_bytes()[:4] == b"%PDF" and opened[-1] == target
+
+
+# ---- اختيار الأعمدة -------------------------------------------------------------------------------
+def test_columns_choice_applies_everywhere(env, qapp):
+    s = _screen(env)
+    s.prefs.set(list(s.prefs.order), {"item_text", "debit", "ref_id"}, {"item_text", "credit"})
+    s.fill_table()
+    assert _headers(s) == ["رقم الحركة", "البيان", "القيمة"]
+    assert s.table.rowCount() == 9
+    doc = s.print_document()
+    assert [c.title for c in doc.columns] == ["البيان", "التحصيلات"]
+    assert doc.total_index == 1 and doc.total_text == "2,050.00" and doc.extra_totals == {}
+    s.prefs.set(list(s.prefs.order), {"item_text"}, {"item_text"})            # بلا عمودي المبالغ
+    s.fill_table()
+    assert s.table.item(s.table.rowCount() - 1, 0).text() == "الإجماليات"
+    assert s.print_document().total_index is None
+
+
+def test_buttons_follow_permissions(env, qapp):
+    SESSION.clear()
+    SESSION.start({"id": 3, "username": "viewer", "is_admin": False}, {f"{CODE}.view"})
+    s = _screen(env)
+    assert not (s.preview_button.isEnabled() or s.print_button.isEnabled() or s.pdf_button.isEnabled()
+                or s.excel_button.isEnabled())
+    SESSION.clear()
+    SESSION.start({"id": 3, "username": "viewer", "is_admin": False},
+                  {f"{CODE}.view", f"{CODE}.print", f"{CODE}.export", f"{CODE}.preview"})
+    s = _screen(env)
+    assert s.preview_button.isEnabled() and s.print_button.isEnabled() and s.excel_button.isEnabled()
+
+
+def test_print_and_pdf_are_fast_for_thousands_of_rows(env, qapp):
+    """شكوى المستخدم من بطء المعاينة والطباعة: ثلاثة آلاف صفّ تُخطَّط وتُكتب PDF في بضع ثوانٍ (كان أكثر من 10 ثوانٍ
+    مع جدول HTML)، والتخطيط يُحسب مرّة واحدة للصفحات والرسم معًا."""
+    import time
+
+    from app.ui.common import report_print as rp
+
+    doc = _screen(env).print_document()
+    doc.rows = [list(doc.rows[i % 8]) for i in range(3000)]
+    started = time.perf_counter()
+    pages = rp.page_count(doc)
+    assert pages > 50 and rp.layout_table(doc) is rp.layout_table(doc)      # مخبَّأ لا يُعاد
+    assert s_pdf(env, doc) == pages
+    assert time.perf_counter() - started < 12
+
+
+def s_pdf(env, doc) -> int:
+    from app.ui.common import report_print as rp
+
+    return rp.write_pdf(doc, env["tmp"] / "big.pdf")

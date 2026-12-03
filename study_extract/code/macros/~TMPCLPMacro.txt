@@ -1,0 +1,21 @@
+Version =196610
+ColumnsShown =0
+Begin
+    Action ="OnError"
+    Argument ="0"
+End
+Begin
+    Action ="GoToRecord"
+    Argument ="-1"
+    Argument =""
+    Argument ="1"
+End
+Begin
+    Comment ="_AXL:<?xml version=\"1.0\" encoding=\"UTF-16\" standalone=\"no\"?>\015\012<UserI"
+        "nterfaceMacro For=\"Command515\" Event=\"OnClick\" xmlns=\"http://schemas.micros"
+        "oft.com/office/accessservices/2009/11/application\"><Statements><Action Name=\"O"
+        "nError\"/><Action Name=\"GoToRecor"
+End
+Begin
+    Comment ="_AXL:d\"/></Statements></UserInterfaceMacro>"
+End

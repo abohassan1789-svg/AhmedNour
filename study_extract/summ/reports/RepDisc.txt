@@ -1,0 +1,19 @@
+=== REPORT RepDisc ===
+PROPS: Caption='تقرير خصومات الموظين' | RecordSource='ReportDiscount' | DefaultView=0 | PopUp='NotDefault' | Left=3384 | Top=3240 | Width=10492
+[FormHeader] ReportHeader <visible> Height=1474 | CanGrow='NotDefault' | KeepTogether='NotDefault'
+  [Label] Auto_Header0 <visible> Caption='تقرير خصومات الموظين' | Left=2892 | Top=453 | Width=4716 | Height=672
+  [OptionGroup] إطار86 <visible> Left=2777 | Top=340 | Width=4933 | Height=907
+[PageHeader] PageHeaderSection <visible> Height=339
+  [Label] Label111 <visible> Caption='رقم الموظف' | Left=7362 | Width=1646 | Height=339
+  [Label] Label125 <visible> Caption='التاريخ' | Left=9009 | Width=1416 | Height=339
+  [Label] Label152 <visible> Caption='اسم الموظف' | Left=4371 | Width=2994 | Height=339
+  [Label] Label172 <visible> Caption='ملاحظات' | Width=2786 | Height=339
+  [Label] Label173 <visible> Caption='المبلغ' | Left=2777 | Width=1584 | Height=339
+[Section] Detail <visible> Height=334 | CanGrow='NotDefault' | KeepTogether='NotDefault'
+  [TextBox] Text126 <visible> ControlSource='date123' | Format='Short Date' | Left=9009 | Width=1417 | Height=332 | TabIndex=2
+  [TextBox] s1 <visible> ControlSource='Notes' | Format='Standard' | Width=2786 | Height=332 | TabIndex=3
+  [ComboBox] Text112 <visible> ControlSource='Code_id' | RowSource='SELECT tbInformation.id, tbInformation.ScanCode FROM tbInformation; ' | RowSourceType='Table/Query' | ColumnCount=2 | ColumnWidths=0 | Left=7362 | Width=1646 | Height=332 | TabIndex=4
+  [ComboBox] Text155 <visible> ControlSource='emp_id' | RowSource='SELECT tbInformation.id, tbInformation.NAME123 FROM tbInformation; ' | RowSourceType='Table/Query' | ColumnCount=2 | ColumnWidths=0 | Left=4371 | Width=2994 | Height=332
+  [TextBox] z1 <visible> ControlSource='Amount' | Format='Standard' | Left=2777 | Width=1584 | Height=334 | TabIndex=1
+[PageFooter] PageFooterSection <visible> Height=0
+[FormFooter] ReportFooter <visible> Height=0 | CanGrow='NotDefault' | KeepTogether='NotDefault'

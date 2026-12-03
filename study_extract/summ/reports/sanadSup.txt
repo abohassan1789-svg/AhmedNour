@@ -1,0 +1,28 @@
+=== REPORT sanadSup ===
+PROPS: Caption='رقم المستند' | RecordSource='PrintSand' | DefaultView=0 | PopUp='NotDefault' | Left=4230 | Top=3030 | Width=10728
+[FormHeader] ReportHeader <visible> Height=6912 | CanGrow='NotDefault' | KeepTogether='NotDefault'
+  [Rectangle] Box120 <visible> Top=576 | Width=10728 | Height=6048
+  [Label] Label118 <visible> Caption='برايتن للتجارة والمقاولات   تليفون:77744000-فاكس:44110023-ص.ب:60961الدوحة-قطر                                                   ' | Left=5760 | Top=720 | Width=4752 | Height=576
+  [Label] Label119 <visible> Caption='BARYTON TRADING &CONTRACTING   Tel:77744000-fax:44110023-P.X60961Doha-qaar' | Left=144 | Top=720 | Width=4752 | Height=576
+  [Label] Label121 <visible> Caption='سنـدصـرف / Payment Voucher' | Left=3888 | Top=2304 | Width=3024 | Height=576
+  [Label] Label122 <visible> Caption=' NO:' | Left=4608 | Top=1584 | Width=1728 | Height=432
+  [TextBox] Label123 <visible> ControlSource='number1' | Left=5084 | Top=1670 | Width=1152 | Height=288
+  [Label] Label124 <visible> Caption='  التاريخ :                                                     :Date' | Left=7056 | Top=2304 | Width=3600 | Height=576
+  [TextBox] Text125 <visible> ControlSource='Date123' | Format='Short Date' | Left=7776 | Top=2376 | Width=2160 | Height=288 | TabIndex=1
+  [Label] Label126 <visible> Caption='  المبلغ :                                               : Amount' | Left=144 | Top=2304 | Width=3600 | Height=576
+  [TextBox] a5 <visible> ControlSource='Amount' | Format='Standard' | Left=1152 | Top=2376 | Width=1872 | Height=288 | TabIndex=2
+  [Label] Label128 <visible> Caption='  دفعنا الى :                                                                                                                                                                                                       :Paid To' | Left=144 | Top=3000 | Width=10512 | Height=576
+  [TextBox] Text129 <visible> ControlSource='Customer1' | Left=1152 | Top=3072 | Width=8640 | Height=288 | TabIndex=3
+  [Label] Label130 <visible> Caption='   المبلغ :                                                                                                                                                                                                :The Sum QRs' | Left=144 | Top=3696 | Width=10512 | Height=576
+  [TextBox] Text131 <visible> ControlSource='=NoToTxt([a5].[Value],DLookUp("[r]","sd"),DLookUp("[h]","sd")) & " لا غير"' | Left=1728 | Top=3768 | Width=8064 | Height=408 | TabIndex=4
+  [Label] Label132 <visible> Caption='  نقدا / شيك :                                                 :Cash/cheque' | Left=6048 | Top=4464 | Width=4608 | Height=576
+  [TextBox] Text133 <visible> ControlSource='Type' | Left=7632 | Top=4536 | Width=2016 | Height=288 | TabIndex=5
+  [Label] Label134 <visible> Caption='  مسحوباَ على  :                                                                                    : Bank' | Left=144 | Top=4464 | Width=5472 | Height=576
+  [TextBox] Text135 <visible> ControlSource='MashobAli' | Left=1152 | Top=4536 | Width=3312 | Height=288 | TabIndex=6
+  [Label] Label136 <visible> Caption='   وذلك عبارة عن  :                                                                                                                                                                                                 :FOR' | Left=144 | Top=5184 | Width=10512 | Height=576
+  [TextBox] Text137 <visible> ControlSource='Bian' | Left=1158 | Top=5256 | Width=8058 | Height=408 | TabIndex=7
+  [Label] Label138 <visible> Caption='الحسابات/الادارة/ــــــــــــــــــــــــــــــــــــــــــــــــــــAccounts/Management                                                                                                   المستلم:ـــــــــــــــــــــــــــــــــــــــــــــــــــRrceiver' | Left=144 | Top=5880 | Width=10512 | Height=576
+[PageHeader] PageHeaderSection <visible> Height=0
+[Section] Detail <visible> Height=0 | CanGrow='NotDefault' | KeepTogether='NotDefault'
+[PageFooter] PageFooterSection <visible> Height=0
+[FormFooter] ReportFooter <visible> Height=0 | CanGrow='NotDefault' | KeepTogether='NotDefault'

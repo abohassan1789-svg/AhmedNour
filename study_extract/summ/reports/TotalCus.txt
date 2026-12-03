@@ -1,0 +1,31 @@
+=== REPORT TotalCus ===
+PROPS: Caption='كشف حساب عميل' | RecordSource='TotalCus' | DefaultView=0 | PopUp='NotDefault' | Left=3384 | Top=3240 | Width=15482
+[FormHeader] ReportHeader <visible> Height=1872 | CanGrow='NotDefault' | KeepTogether='NotDefault'
+  [Label] Auto_Header0 <visible> Caption='اجمالي مشاريع العملاء' | Left=6317 | Top=963 | Width=3876 | Height=600
+  [OptionGroup] إطار86 <visible> Left=6112 | Top=850 | Width=4201 | Height=919
+[PageHeader] PageHeaderSection <visible> Height=345
+  [Label] Label0 <visible> Caption='م' | Left=14405 | Width=1005 | Height=345
+  [Label] Label1 <visible> Caption='تكلفة المشروع' | Left=6048 | Width=1544 | Height=345
+  [Label] Label2 <visible> Caption='الأعمال الإضافية' | Left=4464 | Width=1590 | Height=345
+  [Label] Label3 <visible> Caption='المدفوعات' | Left=2736 | Width=1708 | Height=345
+  [Label] Label86 <visible> Caption='الرصيد' | Width=2733 | Height=345
+  [Label] Label145 <visible> Caption='اسم المشروع' | Left=10800 | Width=3596 | Height=345
+  [Label] Label150 <visible> Caption='اسم العميل' | Left=7632 | Width=3164 | Height=345
+[BreakHeader] GroupHeader0 <visible> Height=427 | CanGrow='NotDefault' | KeepTogether='NotDefault'
+  [ComboBox] Combo154 <visible> ControlSource='CusName' | RowSource='SELECT TCustomer.id, TCustomer.CustomerN FROM TCustomer; ' | RowSourceType='Table/Query' | Format='Standard' | ColumnCount=2 | ColumnWidths=0 | Width=15417 | Height=427
+[Section] Detail <visible> Height=429 | CanGrow='NotDefault' | KeepTogether='NotDefault'
+  [TextBox] cash <visible> ControlSource='bal' | Format='Standard' | Width=2733 | Height=429 | TabIndex=4
+  [TextBox] tot <visible> ControlSource='SumOfCredit' | Format='Standard' | Left=2736 | Width=1708 | Height=429 | TabIndex=3
+  [TextBox] cr <visible> ControlSource='SumOfDepitAdd' | Format='Standard' | Left=4464 | Width=1590 | Height=429 | TabIndex=2
+  [TextBox] dr <visible> ControlSource='SumOfDepit1' | Format='Standard' | Left=6049 | Width=1544 | Height=429
+  [TextBox] sanad_date <visible> ControlSource='=1' | Left=14405 | Width=1005 | Height=429 | TabIndex=1 | RunningSum=2
+  [ComboBox] Combo146 <visible> ControlSource='id' | RowSource='SELECT [tb-Shopes].id, [tb-Shopes].NameTProject FROM [tb-Shopes]; ' | RowSourceType='Table/Query' | Format='Standard' | ColumnCount=2 | ColumnWidths=0 | Left=10801 | Width=3596 | Height=427 | TabIndex=5
+  [ComboBox] Combo151 <visible> ControlSource='CusName' | RowSource='SELECT TCustomer.id, TCustomer.CustomerN FROM TCustomer; ' | RowSourceType='Table/Query' | Format='Standard' | ColumnCount=2 | ColumnWidths=0 | Left=7633 | Width=3164 | Height=427 | TabIndex=6
+[BreakFooter] GroupFooter1 <visible> Height=360 | CanGrow='NotDefault' | KeepTogether='NotDefault'
+  [TextBox] Text155 <visible> ControlSource='=Sum([bal])' | Format='Standard' | Width=2733 | Height=360
+  [TextBox] Text156 <visible> ControlSource='=Sum([SumOfCredit])' | Format='Standard' | Left=2736 | Width=1708 | Height=360 | TabIndex=1
+  [TextBox] Text157 <visible> ControlSource='=Sum([SumOfDepitAdd])' | Format='Standard' | Left=4464 | Width=1590 | Height=360 | TabIndex=2
+  [TextBox] Text158 <visible> ControlSource='=Sum([SumOfDepit1])' | Format='Standard' | Left=6049 | Width=1544 | Height=360 | TabIndex=3
+  [TextBox] Text159 <visible> ControlSource='="الإجمالى"' | Left=7625 | Width=7790 | Height=360 | TabIndex=4 | RunningSum=2
+[PageFooter] PageFooterSection <visible> Height=0
+[FormFooter] ReportFooter <visible> Height=0 | CanGrow='NotDefault' | KeepTogether='NotDefault'

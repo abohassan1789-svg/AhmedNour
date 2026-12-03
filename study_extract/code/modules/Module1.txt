@@ -1,0 +1,44 @@
+Option Compare Database
+
+Public Function req()
+Dim dada
+Dim wrkjet0 As Workspace
+Dim dbs0 As DAO.Database
+adad = CurrentProject.Path & "\data8.accdb"
+Set wrkjet0 = DBEngine.Workspaces(0)
+'Set dbs = wrkjet.OpenDatabase(adad, False, False, ";pwd =" & "000000")
+
+Dim db As DAO.Database
+    Dim tdf As DAO.TableDef
+    
+    
+    Set db = CurrentDb()
+    For Each tdf In db.TableDefs
+      If (tdf.Attributes And dbAttachedTable) = dbAttachedTable Then
+      On Error Resume Next
+      tdf.Connect = ";DATABASE=" & adad
+      tdf.RefreshLink
+      End If
+      Next
+End Function
+Public Function req1()
+Dim dada
+Dim wrkjet0 As Workspace
+Dim dbs0 As DAO.Database
+adad = CurrentProject.Path & "\data2.accdb"
+Set wrkjet0 = DBEngine.Workspaces(0)
+'Set dbs = wrkjet.OpenDatabase(adad, False, False, ";pwd =" & "000000")
+
+Dim db As DAO.Database
+    Dim tdf As DAO.TableDef
+    
+    
+    Set db = CurrentDb()
+    For Each tdf In db.TableDefs
+      If (tdf.Attributes And dbAttachedTable) = dbAttachedTable Then
+      On Error Resume Next
+      tdf.Connect = ";DATABASE=" & adad
+      tdf.RefreshLink
+      End If
+      Next
+End Function

@@ -1,0 +1,26 @@
+=== FORM Main1 ===
+PROPS: Caption='برنامج الموارد البشرية' | Picture='لقطة شاشة 2024-03-11 000443' | DefaultView=0 | AllowAdditions='NotDefault' | PopUp='NotDefault' | Left=3384 | Top=3240 | Width=11905 | OnLoad='[Event Procedure]'
+[FormHeader] FormHeader <visible> Height=0
+[Section] Detail <visible> Height=6179 | CanGrow='NotDefault' | OnClick='[Event Procedure]'
+  [CommandButton] btn2 <visible> Caption='ملف الموظفين' | Left=7639 | Top=2031 | Width=1881 | Height=662 | OnClick='[Event Procedure]'
+  [CommandButton] Command876 <visible> Caption='الإضافى' | Left=7634 | Top=3494 | Width=1881 | Height=662 | TabIndex=1 | OnClick='[Event Procedure]'
+  [CommandButton] Command879 <visible> Caption='الأجازات' | Left=5656 | Top=4238 | Width=1881 | Height=662 | TabIndex=3 | OnClick='[Event Procedure]'
+  [CommandButton] Command881 <visible> Caption='ايصال الراتب + كشف حساب موظف' | Left=3616 | Top=3506 | Width=1881 | Height=662 | TabIndex=2 | OnClick='[Event Procedure]'
+  [CommandButton] Command884 <visible> Caption='التقارير' | Left=3621 | Top=2031 | Width=1881 | Height=662 | TabIndex=4 | OnClick='[Event Procedure]'
+  [CommandButton] Command886 <visible> Caption='الغيابات' | Left=5655 | Top=2031 | Width=1881 | Height=662 | TabIndex=7 | OnClick='[Event Procedure]'
+  [CommandButton] Command888 <HIDDEN> Caption='المستخدمين' | Left=3617 | Top=5037 | Width=1881 | Height=662 | TabIndex=6 | OnClick='[Event Procedure]'
+  [CommandButton] Command889 <visible> Caption='السلف' | Left=5650 | Top=2762 | Width=1881 | Height=662 | TabIndex=5 | OnClick='[Event Procedure]'
+  [Image] Image891 <visible> Picture='صورة واتساب بتاريخ 2023-09-08 في 15_30_56' | Left=2307 | Top=2265 | Width=56 | Height=0 | TabIndex=17
+  [CommandButton] Command892 <visible> Caption='الخصومات' | Left=5650 | Top=3494 | Width=1881 | Height=662 | TabIndex=8 | OnClick='[Event Procedure]'
+  [Label] Label272 <visible> Caption='الموارد البشرية' | Left=3911 | Top=737 | Width=3885 | Height=693
+  [CommandButton] Command894 <visible> Caption='تقرير الإشعارات' | Left=3616 | Top=2762 | Width=1881 | Height=662 | TabIndex=9 | OnClick='[Event Procedure]'
+  [Rectangle] Box900 <visible> Left=282 | Top=56 | Width=11446 | Height=1645
+  [Rectangle] Box901 <visible> Left=288 | Top=1872 | Width=11446 | Height=4129
+  [CommandButton] Command902 <visible> Caption='المكافأت' | Left=7634 | Top=2762 | Width=1881 | Height=662 | TabIndex=10 | OnClick='[Event Procedure]'
+  [CommandButton] Command903 <visible> Caption='السيارات' | Left=7641 | Top=4238 | Width=1881 | Height=662 | TabIndex=11 | OnClick='[Event Procedure]'
+  [CommandButton] Command904 <visible> Caption='سجلات الشركة' | Left=9693 | Top=2769 | Width=1881 | Height=662 | TabIndex=12 | OnClick='[Event Procedure]'
+  [CommandButton] Command906 <HIDDEN> Caption='العهد' | Left=7641 | Top=5037 | Width=1881 | Height=662 | TabIndex=13 | OnClick='[Event Procedure]'
+  [CommandButton] Command907 <visible> Caption='الإعدادات' | Left=9687 | Top=2031 | Width=1881 | Height=662 | TabIndex=14 | OnClick='[Event Procedure]'
+  [CommandButton] Command908 <visible> Caption='مكافأة نهاية الخدمة' | Left=3617 | Top=4238 | Width=1881 | Height=662 | TabIndex=15 | OnClick='[Event Procedure]'
+  [CommandButton] Command910 <visible> Caption='الموظفين غير نشطين' | Left=9693 | Top=3551 | Width=1881 | Height=662 | TabIndex=16 | OnClick='[Event Procedure]'
+[FormFooter] FormFooter <visible> Height=0 | CanGrow='NotDefault'

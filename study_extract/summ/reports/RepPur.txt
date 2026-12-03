@@ -1,0 +1,41 @@
+=== REPORT RepPur ===
+PROPS: Caption='تقرير  (مشتريات - مرتجع مشتريات )' | RecordSource='purchase_report' | DefaultView=0 | PopUp='NotDefault' | Left=3384 | Top=3240 | Width=14880
+[FormHeader] ReportHeader <visible> Height=4322 | CanGrow='NotDefault' | KeepTogether='NotDefault'
+  [TextBox] Text69 <visible> ControlSource='=[Forms]![Reports]![d1]' | Left=5926 | Top=1523 | Width=1950 | Height=300
+    [Label] Label70 <visible> Caption='من تاريخ :' | Left=7966 | Top=1508 | Width=1185 | Height=315
+  [TextBox] Text71 <visible> ControlSource='=[Forms]![Reports]![d2]' | Left=2551 | Top=1538 | Width=1950 | Height=300 | TabIndex=2
+    [Label] Label72 <visible> Caption='إلي تاريخ :' | Left=4576 | Top=1523 | Width=1215 | Height=315
+  [Label] Label77 <visible> Caption='اسم المشروع' | Left=12972 | Top=2100 | Width=1692 | Height=348
+  [Label] Label71 <visible> Caption='اسم الصنف' | Left=12972 | Top=2580 | Width=1692 | Height=348
+  [ComboBox] Text72 <visible> ControlSource='=[Forms]![Reports]![txtp]' | RowSource='SELECT PruductMosh.id, PruductMosh.matrialname FROM PruductMosh; ' | RowSourceType='Table/Query' | ColumnCount=2 | ColumnWidths=0 | Left=9780 | Top=2580 | Width=3036 | Height=336 | TabIndex=3
+  [Label] Label88 <visible> Caption='اسم المورد' | Left=12972 | Top=3048 | Width=1692 | Height=348
+  [ComboBox] Combo89 <visible> ControlSource='=[Forms]![Reports]![st1]' | RowSource='SELECT supplier.id, supplier.companyname FROM supplier; ' | RowSourceType='Table/Query' | ColumnCount=2 | ColumnWidths=0 | Left=9780 | Top=3048 | Width=3036 | Height=336 | TabIndex=4
+  [Label] Auto_Header0 <visible> Caption='تقرير المشتريات' | Left=3444 | Top=301 | Width=4648 | Height=660
+  [OptionGroup] إطار86 <visible> Left=3331 | Top=188 | Width=4933 | Height=907 | TabIndex=5
+  [Label] Label93 <HIDDEN> Caption='المحل' | Left=36 | Top=36 | Width=0 | Height=0
+  [ComboBox] Combo94 <HIDDEN> ControlSource='=[Forms]![Reports]![Shop]' | RowSource='SELECT [tb-Shopes].id, [tb-Shopes].[NumberPices] FROM [tb-Shopes]; ' | RowSourceType='Table/Query' | ColumnCount=2 | ColumnWidths=0 | Left=36 | Top=36 | Width=0 | Height=0 | TabIndex=7
+  [Label] Label97 <visible> Caption='نوع الدفع' | Left=12972 | Top=3516 | Width=1692 | Height=348
+  [TextBox] Combo98 <visible> ControlSource='=[Forms]![Reports]![Tpaid]' | Left=9780 | Top=3516 | Width=3036 | Height=336 | TabIndex=6
+  [ComboBox] Text78 <visible> ControlSource='=[Forms]![Reports]![TProject]' | RowSource='SELECT [tb-Shopes].id, [tb-Shopes].NameTProject FROM [tb-Shopes]; ' | RowSourceType='Table/Query' | ColumnCount=2 | ColumnWidths=0 | Left=9780 | Top=2100 | Width=3036 | Height=348 | TabIndex=1
+[PageHeader] PageHeaderSection <visible> Height=345
+  [Label] Label0 <visible> Caption='تاريخ الفاتوره' | Width=1335 | Height=344
+  [Label] Label2 <visible> Caption='اسم الصنف' | Left=1350 | Width=2358 | Height=344
+  [Label] Label3 <visible> Caption='الكميه' | Left=3708 | Width=801 | Height=344
+  [Label] Label4 <visible> Caption='سعر الشراء' | Left=4537 | Width=1155 | Height=345
+  [Label] Label7 <visible> Caption='الاجمالي' | Left=5710 | Width=1379 | Height=344
+  [Label] Label81 <visible> Caption='اسم المورد' | Left=8606 | Width=2538 | Height=345
+  [Label] Label102 <visible> Caption='اسم المشروع' | Left=7094 | Width=1506 | Height=345
+  [Label] Label104 <visible> Caption='اسم العميل' | Left=11160 | Width=3498 | Height=345
+[Section] Detail <visible> Height=480 | CanGrow='NotDefault' | KeepTogether='NotDefault'
+  [ComboBox] Text82 <visible> ControlSource='res_id' | RowSource='SELECT supplier.id, supplier.companyname FROM supplier; ' | RowSourceType='Table/Query' | Format='General Number' | ColumnCount=2 | ColumnWidths=0 | Left=8607 | Width=2538 | Height=480 | TabIndex=1
+  [TextBox] total <visible> ControlSource='total' | Format='Standard' | Left=5710 | Width=1380 | Height=480 | CanGrow='NotDefault'
+  [TextBox] quantity <visible> ControlSource='quantity' | Left=3708 | Width=801 | Height=480 | TabIndex=2 | CanGrow='NotDefault'
+  [TextBox] price <visible> ControlSource='price' | Format='Standard' | Left=4538 | Width=1155 | Height=480 | TabIndex=3 | CanGrow='NotDefault'
+  [TextBox] matrialname <visible> ControlSource='matrialname' | Left=1350 | Width=2358 | Height=480 | TabIndex=4
+  [TextBox] inv_date <visible> ControlSource='inv_date' | Format='dd-mm-yy' | Width=1335 | Height=480 | TabIndex=5
+  [ComboBox] Combo103 <visible> ControlSource='TypeShop' | RowSource='SELECT [tb-Shopes].id, [tb-Shopes].NameProj FROM [tb-Shopes]; ' | RowSourceType='Table/Query' | Format='General Number' | ColumnCount=2 | ColumnWidths=0 | Left=7095 | Width=1506 | Height=480 | TabIndex=6
+  [ComboBox] Combo105 <visible> ControlSource='cusName2' | RowSource='SELECT TCustomer.id, TCustomer.CustomerN FROM TCustomer; ' | RowSourceType='Table/Query' | Format='General Number' | ColumnCount=2 | ColumnWidths=0 | Left=11161 | Width=3498 | Height=480 | TabIndex=7
+[PageFooter] PageFooterSection <visible> Height=0
+[FormFooter] ReportFooter <visible> Height=590 | CanGrow='NotDefault' | KeepTogether='NotDefault'
+  [TextBox] d3 <visible> ControlSource='=Sum([total])' | Format='Standard' | Left=10500 | Top=75 | Width=2745 | Height=300
+    [Label] Label67 <visible> Caption='إجمالي' | Left=13440 | Top=60 | Width=1245 | Height=315

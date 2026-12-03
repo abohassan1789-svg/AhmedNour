@@ -1,0 +1,31 @@
+=== FORM Invoice Pur subform ===
+PROPS: Caption='فاتوره مشتريات تفصيل subform' | RecordSource='Q_PURCHASEData' | Width=16704 | BeforeUpdate='[Event Procedure]' | OnError='[Event Procedure]'
+[FormHeader] FormHeader <visible> Height=510
+  [Label] notes_Label <HIDDEN> Caption='ملاحظات' | Left=864 | Top=60 | Width=270 | Height=360
+  [Label] total_Label <visible> Caption='إجمالي ' | Left=7920 | Top=55 | Width=1812 | Height=360
+  [Label] quantity_Label <visible> Caption='الكميه ' | Left=11808 | Top=56 | Width=1348 | Height=360
+  [Label] price1_Label <visible> Caption='سعر الشراء' | Left=9853 | Top=56 | Width=1767 | Height=360
+  [Label] unitname_Label <HIDDEN> Caption='نوع الصنف' | Left=153 | Top=60 | Width=0 | Height=360
+  [Label] Label229 <HIDDEN> Caption='اسم الصنف' | Left=864 | Top=60 | Width=285 | Height=360
+  [Label] id_Label <HIDDEN> Caption='حذف ' | Left=1011 | Width=135 | Height=360
+  [Label] item_id_Label <visible> Caption='إسم الصنف' | Left=13252 | Top=56 | Width=3168 | Height=360
+  [Label] Label332 <visible> Caption='حذف ' | Top=60 | Width=720 | Height=360
+  [Label] Label347 <visible> Caption='اسم المشروع' | Left=2736 | Top=55 | Width=2307 | Height=360
+  [Label] Label349 <visible> Caption='اسم العميل' | Left=5184 | Top=55 | Width=2595 | Height=360
+  [Label] Label351 <visible> Caption='الوحدة' | Left=864 | Top=55 | Width=1731 | Height=360
+[Section] Detail <visible> Height=496
+  [TextBox] id <HIDDEN> ControlSource='id' | Left=864 | Top=72 | Width=300 | Height=420 | TabIndex=7 | OnClick='[Event Procedure]'
+  [ComboBox] a <visible> ControlSource='code_id' | RowSource='SELECT PruductMosh.id, PruductMosh.matrialname FROM PruductMosh; ' | RowSourceType='Table/Query' | ColumnCount=2 | ColumnWidths=0 | Left=13252 | Top=60 | Width=3168 | Height=420 | AfterUpdate='[Event Procedure]' | OnDblClick='[Event Procedure]' | OnGotFocus='[Event Procedure]'
+  [TextBox] unitname <HIDDEN> ControlSource='unit' | Enabled='NotDefault' | Locked='NotDefault' | Left=183 | Top=76 | Width=0 | Height=285 | TabIndex=9
+  [TextBox] price <visible> ControlSource='price' | Format='Standard' | Left=9853 | Top=60 | Width=1767 | Height=420 | TabIndex=2 | AfterUpdate='[Event Procedure]'
+  [TextBox] quantity <visible> ControlSource='quantity' | Left=11808 | Top=60 | Width=1348 | Height=420 | TabIndex=1 | AfterUpdate='[Event Procedure]'
+  [TextBox] total <visible> ControlSource='total' | Format='Standard' | Left=7920 | Top=60 | Width=1812 | Height=420 | TabIndex=3
+  [TextBox] notes <HIDDEN> ControlSource='notes' | Left=33 | Top=76 | Width=150 | Height=285 | TabIndex=10
+  [TextBox] mat1 <HIDDEN> ControlSource='matrialname' | Format='General Number' | Left=864 | Top=72 | Width=285 | Height=420 | TabIndex=8
+  [TextBox] Text333 <visible> DefaultValue='"حذف"' | Left=12 | Top=76 | Width=720 | Height=420 | TabIndex=11 | OnClick='[Event Procedure]'
+  [ComboBox] notes1 <visible> ControlSource='ProjectName' | RowSource='SELECT [tb-Shopes].id, [tb-Shopes].NameTProject FROM [tb-Shopes]; ' | RowSourceType='Table/Query' | ColumnCount=2 | ColumnWidths=0 | Left=2737 | Top=60 | Width=2307 | Height=420 | TabIndex=4 | AfterUpdate='[Event Procedure]'
+  [ComboBox] z11 <visible> ControlSource='cusName2' | RowSource='SELECT TCustomer.id, TCustomer.CustomerN FROM TCustomer; ' | RowSourceType='Table/Query' | ColumnCount=2 | ColumnWidths=0 | Left=5185 | Top=60 | Width=2595 | Height=420 | TabIndex=6
+  [ComboBox] Combo352 <visible> ControlSource='unitN' | RowSource='SELECT ProgData.id, ProgData.item_id FROM ProgData; ' | RowSourceType='Table/Query' | ColumnCount=2 | ColumnWidths=0 | Left=865 | Top=60 | Width=1731 | Height=420 | TabIndex=5
+[FormFooter] FormFooter <visible> Height=0
+  [TextBox] itemcount <HIDDEN> ControlSource='=Count([inv_id])' | Left=16227 | Width=45 | Height=0
+  [TextBox] totalall <HIDDEN> ControlSource='=Sum([total])' | Format='General Number' | Left=16563 | Width=0 | Height=0 | TabIndex=1

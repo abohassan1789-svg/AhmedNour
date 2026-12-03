@@ -1,0 +1,83 @@
+=== FORM Copy Of PurInvoice ===
+PROPS: Caption='المشتريات' | RecordSource='Q_PurshesHead' | Picture='3_صورة واتساب بتاريخ 2023-09-08 في 15_29_24' | DefaultView=0 | PopUp='NotDefault' | Left=3384 | Top=3240 | Width=17571 | OnCurrent='[Event Procedure]' | BeforeUpdate='[Event Procedure]' | AfterUpdate='[Event Procedure]' | OnClick='[Event Procedure]' | OnDblClick='[Event Procedure]' | OnLoad='[Event Procedure]' | OnError='[Event Procedure]'
+[FormHeader] FormHeader <visible> Height=1133
+  [Label] Label824 <visible> Caption='المشتريات اليومية' | Left=1584 | Width=0 | Height=0
+  [TextBox] t256 <visible> ControlSource='=IIf(IsNull(DSum("[total]","[purchaseHead]","[purchaseHead]![inv_date]=[Forms]![PurInvoice]![txtdate] and [purchaseHead]![op_type]=\'مشتريات\'")),0,DSum("[total]","[purchaseHead]","[purchaseHead]![inv_date]=[Forms]![PurInvoice]![txtdate] and [purchaseHead]![op_type]=\'مشتريات\'"))' | Format='General Number' | Enabled='NotDefault' | Locked='NotDefault' | Left=1584 | Width=0 | Height=0
+  [Label] Label658 <visible> Caption='إجمالي المشتريات' | Left=1584 | Width=0 | Height=0
+  [TextBox] Text659 <visible> ControlSource='=DSum("[total]","[purchaseHead]","[purchaseHead]![op_type]=\'مشتريات\'")' | Format='General Number' | Enabled='NotDefault' | Locked='NotDefault' | Left=1584 | Width=0 | Height=0 | TabIndex=1
+  [Label] Label660 <visible> Caption=' مرتجع المشتريات اليومية' | Left=1584 | Width=0 | Height=0
+  [TextBox] Text661 <visible> ControlSource='=IIf(IsNull(DSum("[total]","[purchaseHead]","[purchaseHead]![inv_date]=[Forms]![PurInvoice]![txtdate] and [purchaseHead]![op_type]=\'مرتجع مشتريات\'")),0,DSum("[total]","[purchaseHead]","[purchaseHead]![inv_date]=[Forms]![PurInvoice]![txtdate] and [purchaseHead]![op_type]=\'مرتجع مشتريات\'"))' | Format='General Number' | Enabled='NotDefault' | Locked='NotDefault' | Left=1584 | Width=0 | Height=0 | TabIndex=2
+  [Label] Label662 <visible> Caption='إجمالي مرتجع المشتريات' | Left=1584 | Width=0 | Height=0
+  [TextBox] Text663 <visible> ControlSource='=DSum("[total]","[purchaseHead]","[purchaseHead]![op_type]=\'مرتجع مشتريات\'")' | Format='General Number' | Enabled='NotDefault' | Locked='NotDefault' | Left=1584 | Width=0 | Height=0 | TabIndex=3
+  [CommandButton] btnexit <visible> Caption='خروج' | ControlTipText='Close Form' | Left=16359 | Top=60 | Width=1026 | Height=570 | TabIndex=4 | OnClick='[Event Procedure]'
+  [CheckBox] h1 <HIDDEN> ControlSource='=[Forms]![Main]![h1]' | DefaultValue='False' | Left=4635 | Top=158 | TabIndex=5
+    [Label] Label125 <HIDDEN> Caption='تعديل' | Left=3402 | Top=113 | Width=1175 | Height=315
+  [CheckBox] h2 <HIDDEN> ControlSource='=[Forms]![Main]![h2]' | DefaultValue='False' | Left=3100 | Top=158 | TabIndex=6
+    [Label] Label127 <HIDDEN> Caption='حذف' | Left=1867 | Top=113 | Width=1175 | Height=315
+  [Rectangle] Box673 <visible> Top=907 | Width=17571 | Height=57
+  [Label] Auto_Header0 <visible> Caption='المشتريات' | Left=8387 | Width=2781 | Height=840
+  [Label] Label678 <HIDDEN> Caption='رقم الشيك' | Left=13770 | Top=144 | Width=1440 | Height=345
+  [TextBox] Nchiqe <HIDDEN> ControlSource='NumberChiq' | Left=10512 | Top=144 | Width=3108 | Height=345 | TabIndex=7
+  [Label] Label677 <HIDDEN> Caption='المشروع' | Left=7647 | Width=1170 | Height=345
+  [ComboBox] TypeShop <HIDDEN> ControlSource='TypeShop' | RowSource='SELECT [tb-Shopes].id, [tb-Shopes].NameTProject FROM [tb-Shopes]; ' | RowSourceType='Table/Query' | ColumnCount=2 | ColumnWidths=0 | Enabled='NotDefault' | Locked='NotDefault' | Left=4320 | Width=3189 | Height=345 | TabIndex=8 | AfterUpdate='[Event Procedure]'
+  [Label] Label680 <HIDDEN> Caption='اسم العميل' | Left=7647 | Top=465 | Width=1170 | Height=345
+  [ComboBox] z11 <HIDDEN> ControlSource='cusName2' | RowSource='SELECT TCustomer.id, TCustomer.CustomerN FROM TCustomer; ' | RowSourceType='Table/Query' | ColumnCount=2 | ColumnWidths=0 | Enabled='NotDefault' | Locked='NotDefault' | Left=4320 | Top=465 | Width=3189 | Height=345 | TabIndex=9
+[Section] Detail <visible> Height=5430 | CanGrow='NotDefault'
+  [Subform] w1 <visible> SourceObject='Form.Invoice Pur subform' | LinkChildFields='inv_id' | LinkMasterFields='id' | Enabled='NotDefault' | Locked='NotDefault' | Left=144 | Top=1728 | Width=17124 | Height=3702 | TabIndex=6
+  [CommandButton] btnsavecat <HIDDEN> Caption='Command3' | ControlTipText='Save Record' | Left=9804 | Top=4535 | Width=1161 | Height=636 | TabIndex=7
+  [Label] Label428 <visible> Left=4116
+  [Label] Label429 <visible> Left=4116
+  [TextBox] txtMATNAME <visible> ControlSource='number1' | DefaultValue='=IIf(IsNull(DMax("[number1]","purchaseHead")+1),1,DMax("[number1]","purchaseHead")+1)' | Enabled='NotDefault' | Locked='NotDefault' | Left=4080 | Top=108 | Width=3189 | Height=345 | TabIndex=8
+  [Label] Label172 <visible> Caption='نوع الفاتوره' | Left=11143 | Top=108 | Width=1280 | Height=345
+  [TextBox] txtinvoiceid <HIDDEN> ControlSource='inv_id' | DefaultValue=0 | Enabled='NotDefault' | Locked='NotDefault' | Left=1584 | Width=0 | Height=0 | TabIndex=9
+  [TextBox] txtdate <visible> ControlSource='inv_date' | DefaultValue='Date()' | Enabled='NotDefault' | Locked='NotDefault' | Left=12589 | Top=144 | Width=3109 | Height=345
+  [Label] Label1 <visible> Caption='رقم الفاتوره' | Left=7407 | Top=108 | Width=1170 | Height=345
+  [Label] Label7 <HIDDEN> Caption='رقم الفاتوره' | Left=1584 | Width=0 | Height=0
+  [Label] Label9 <visible> Caption='التاريخ' | Left=15847 | Top=144 | Width=1441 | Height=345
+  [Label] Label11 <visible> Caption='اسم المورد' | Left=15846 | Top=624 | Width=1440 | Height=345
+  [TextBox] Text357 <HIDDEN> ControlSource='notes' | Enabled='NotDefault' | Locked='NotDefault' | Left=1584 | Width=0 | Height=0 | TabIndex=10
+  [Label] Label358 <HIDDEN> Caption='ملاحظات' | Left=1584 | Width=0 | Height=0
+  [ComboBox] op_type <visible> ControlSource='op_type' | RowSource='"مشتريات"' | RowSourceType='Value List' | DefaultValue='"مشتريات"' | Enabled='NotDefault' | Locked='NotDefault' | Left=8724 | Top=108 | Width=2331 | Height=345 | TabIndex=1
+  [CommandButton] Command430 <HIDDEN> Caption=' معاينه                       ' | Left=1584 | Width=0 | Height=0 | TabIndex=11 | OnClick='[Event Procedure]' | OnGotFocus='[Event Procedure]'
+  [CommandButton] Command431 <HIDDEN> Caption='طباعه  ' | Left=1584 | Width=0 | Height=0 | TabIndex=12 | OnClick='[Event Procedure]'
+  [ComboBox] txtcompanyname <visible> ControlSource='res_id' | RowSource='SELECT supplier.id, supplier.companyname FROM supplier; ' | RowSourceType='Table/Query' | ColumnCount=2 | ColumnWidths=0 | Enabled='NotDefault' | Locked='NotDefault' | Left=12588 | Top=624 | Width=3107 | Height=345 | TabIndex=2 | OnExit='[Event Procedure]' | OnDblClick='[Event Procedure]'
+  [ComboBox] op_type1 <visible> ControlSource='op_type1' | RowSource='"أجل";"نقدى"' | RowSourceType='Value List' | DefaultValue='"أجل"' | Enabled='NotDefault' | Locked='NotDefault' | Left=8725 | Top=624 | Width=2318 | Height=345 | TabIndex=3 | AfterUpdate='[Event Procedure]'
+    [Label] Label663 <visible> Caption='نوع الدفع' | Left=11142 | Top=624 | Width=1304 | Height=345
+  [CheckBox] chsave <visible> ControlSource='t1' | DefaultValue='False' | Enabled='NotDefault' | Locked='NotDefault' | Left=1978 | Top=175 | Width=261 | TabIndex=13
+    [Label] Label74 <visible> Caption='حفظ الفاتورة' | Left=144 | Top=144 | Width=1785 | Height=315
+  [Label] Label722 <visible> Caption='رقم الشيك' | Left=15847 | Top=1152 | Width=1427 | Height=345
+  [TextBox] nch <visible> ControlSource='Nchiq' | Enabled='NotDefault' | Locked='NotDefault' | Left=12588 | Top=1152 | Width=3107 | Height=345 | TabIndex=4
+  [TextBox] amount <visible> ControlSource='AmountPaid' | Format='Standard' | Enabled='NotDefault' | Locked='NotDefault' | Left=8725 | Top=1152 | Width=2318 | Height=345 | TabIndex=5
+    [Label] Label725 <visible> Caption='قيمة الدفعة' | Left=11142 | Top=1152 | Width=1304 | Height=345
+[FormFooter] FormFooter <visible> Height=3401
+  [Label] Label400 <HIDDEN> Caption='عدد اصناف ' | Left=6686 | Top=680 | Width=585 | Height=540
+  [TextBox] x3 <HIDDEN> ControlSource='=[txtdollar]-[dis2]' | DefaultValue=0 | Format='Standard' | Enabled='NotDefault' | Locked='NotDefault' | Left=6572 | Top=113 | Width=585 | Height=540
+  [CommandButton] new <visible> Caption='  جديد' | ControlTipText='Save Record' | Left=11802 | Top=2376 | Width=1116 | Height=396 | TabIndex=1 | OnClick='[Event Procedure]'
+  [CommandButton] btnnew <visible> Caption='حفظ' | ControlTipText='Save Record' | Enabled='NotDefault' | Left=10587 | Top=2376 | Width=1116 | Height=396 | TabIndex=2 | OnClick='[Event Procedure]'
+  [CommandButton] edit <visible> Caption='تعديل' | ControlTipText='Save Record' | Left=9387 | Top=2376 | Width=1116 | Height=396 | TabIndex=3 | OnClick='[Event Procedure]'
+  [CommandButton] undo1 <visible> Caption='رجوع' | ControlTipText='Save Record' | Left=8172 | Top=2376 | Width=1116 | Height=396 | TabIndex=4 | OnClick='[Event Procedure]'
+  [CommandButton] Command256 <visible> Caption='حذف الفاتوره' | Left=6588 | Top=2376 | Width=1440 | Height=405 | TabIndex=5 | OnClick='[Event Procedure]'
+  [Label] Label540 <visible> Caption='رقم الفاتوره' | Left=4743 | Top=576 | Width=1020 | Height=285
+  [Label] Label542 <visible> Caption='التاريخ' | Left=4743 | Top=996 | Width=1020 | Height=285
+  [OptionGroup] Frame549 <visible> Left=1728 | Top=282 | Width=4182 | Height=1797 | TabIndex=6
+  [TextBox] Text551 <visible> DefaultValue='"معايير البحث"' | Left=4182 | Top=144 | Width=1584 | Height=300 | TabIndex=7
+  [ComboBox] t1 <visible> RowSource='SELECT purchaseHead.number1, purchaseHead.t1 FROM purchaseHead WHERE (((purchaseHead.t1)=True)); ' | RowSourceType='Table/Query' | Left=1878 | Top=576 | Width=2742 | Height=315 | TabIndex=8 | AfterUpdate='[Event Procedure]'
+  [ComboBox] t3 <visible> RowSource='SELECT purchaseHead.inv_date FROM purchaseHead GROUP BY purchaseHead.inv_date; ' | RowSourceType='Table/Query' | Format='Short Date' | Left=1878 | Top=996 | Width=2742 | Height=315 | TabIndex=9 | AfterUpdate='[Event Procedure]'
+  [CommandButton] Command531 <visible> Caption=' الاول              ' | Left=5060 | Top=2154 | Width=870 | Height=390 | TabIndex=10 | OnClick='[Event Procedure]'
+  [CommandButton] Command532 <visible> Caption=' التالي' | Left=4052 | Top=2157 | Width=855 | Height=390 | TabIndex=11 | OnClick='[Event Procedure]'
+  [CommandButton] Command514 <visible> Caption=' السابق' | Left=2900 | Top=2157 | Width=1005 | Height=390 | TabIndex=12 | OnClick='[Event Procedure]'
+  [CommandButton] Command530 <visible> Caption=' الاخير' | Left=1754 | Top=2154 | Width=900 | Height=390 | TabIndex=13 | OnClick='[Event Procedure]'
+  [OptionGroup] Frame656 <visible> Left=6342 | Width=60 | Height=3348 | TabIndex=14
+  [TextBox] txtdollar <visible> ControlSource='=[w1].[Form]![totalall]' | DefaultValue=0 | Format='Standard' | Enabled='NotDefault' | Locked='NotDefault' | Left=13320 | Top=165 | Width=2205 | Height=420 | TabIndex=15 | BeforeUpdate='[Event Procedure]' | AfterUpdate='[Event Procedure]' | OnChange='[Event Procedure]'
+  [Label] lbltotal1 <visible> Caption='اجمالي الفاتورة' | Left=15647 | Top=171 | Width=1626 | Height=420
+  [TextBox] itemcount <visible> ControlSource='=[w1].[Form]![itemcount]' | Locked='NotDefault' | Left=17054 | Top=340 | Width=111 | Height=60 | TabIndex=16
+  [Label] Label659 <visible> Caption='إسم المورد' | Left=4734 | Top=1425 | Width=1050 | Height=300
+  [ComboBox] t2 <visible> RowSource='SELECT supplier.id, supplier.companyname FROM supplier; ' | RowSourceType='Table/Query' | Format='General Number' | ColumnCount=2 | ColumnWidths=0 | Left=1878 | Top=1431 | Width=2742 | Height=315 | TabIndex=17 | AfterUpdate='[Event Procedure]'
+  [TextBox] darP <HIDDEN> ControlSource='dar' | DefaultValue=0 | Format='Percent' | Left=13320 | Top=672 | Width=2205 | Height=420 | TabIndex=18
+  [Label] Label667 <HIDDEN> Caption='الضريبة' | Left=15647 | Top=678 | Width=1626 | Height=420
+  [TextBox] txtSaf <HIDDEN> ControlSource='=[txtdollar]+[darQ]' | DefaultValue=0 | Format='Standard' | Enabled='NotDefault' | Locked='NotDefault' | Left=13320 | Top=1764 | Width=2205 | Height=420 | TabIndex=20
+  [Label] Label669 <HIDDEN> Caption='الصافى' | Left=15647 | Top=1770 | Width=1626 | Height=420
+  [TextBox] darQ <HIDDEN> ControlSource='=[txtdollar]*[darP]' | DefaultValue=0 | Format='Standard' | Enabled='NotDefault' | Locked='NotDefault' | Left=13320 | Top=1218 | Width=2205 | Height=420 | TabIndex=19
+  [Label] Label671 <HIDDEN> Caption='قيمة الضريبة' | Left=15647 | Top=1224 | Width=1626 | Height=420
+  [CommandButton] Command670 <HIDDEN> Caption=' معاينه                       ' | Left=7884 | Top=2886 | Width=1125 | Height=345 | TabIndex=21 | OnClick='[Event Procedure]'
+  [CommandButton] Command671 <HIDDEN> Caption='طباعه  ' | Left=6588 | Top=2886 | Width=1125 | Height=345 | TabIndex=22 | OnClick='[Event Procedure]'

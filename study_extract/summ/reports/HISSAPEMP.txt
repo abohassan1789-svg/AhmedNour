@@ -1,0 +1,60 @@
+=== REPORT HISSAPEMP ===
+PROPS: Caption='كشف حساب موظف' | RecordSource='KashEMP' | DefaultView=0 | PopUp='NotDefault' | Left=3384 | Top=3240 | Width=11127
+[FormHeader] ReportHeader <visible> Height=4422 | CanGrow='NotDefault' | KeepTogether='NotDefault'
+  [Label] Auto_Header0 <visible> Caption='كشف حساب موظف' | Left=4054 | Top=401 | Width=3876 | Height=600
+  [OptionGroup] إطار86 <visible> Left=3849 | Top=288 | Width=4201 | Height=919
+  [Label] Label12 <visible> Caption='إسم الموظف' | Left=9154 | Top=1421 | Width=1914 | Height=405
+  [TextBox] a3 <visible> ControlSource='=[Forms]![FMO3amil3]![a3]' | Enabled='NotDefault' | Locked='NotDefault' | Left=7194 | Top=1911 | Width=2445 | Height=405 | TabIndex=1
+  [Label] Label195 <visible> Caption='من تاريخ' | Left=9739 | Top=1911 | Width=1329 | Height=405
+  [ComboBox] a1 <visible> ControlSource='=[Forms]![FMO3amil3]![a1]' | RowSource='SELECT tbInformation.id, tbInformation.NAME123 FROM tbInformation; ' | RowSourceType='Table/Query' | ColumnCount=2 | ColumnWidths=0 | Enabled='NotDefault' | Locked='NotDefault' | Left=3501 | Top=1421 | Width=5397 | Height=405 | TabIndex=2
+  [TextBox] a5 <visible> ControlSource='=[Forms]![FMO3amil3]![a5]' | Enabled='NotDefault' | Locked='NotDefault' | Left=3509 | Top=1911 | Width=2442 | Height=405 | TabIndex=3
+  [Label] Label291 <visible> Caption='إلي تاريخ' | Left=6051 | Top=1911 | Width=1035 | Height=405
+  [TextBox] Text111 <HIDDEN> ControlSource='=Sum([dr])' | Format='Standard' | Enabled='NotDefault' | Locked='NotDefault' | Left=340 | Top=408 | Width=1581 | Height=300 | TabIndex=4
+  [Label] Label449 <visible> Caption='إخرى' | Left=4867 | Top=2442 | Width=1951 | Height=405
+  [TextBox] d3 <visible> ControlSource='=[Forms]![FMO3amil3]![d3]' | Format='Standard' | Enabled='NotDefault' | Locked='NotDefault' | Left=4867 | Top=2899 | Width=1951 | Height=405 | TabIndex=5
+  [Label] Label481 <visible> Caption='الراتب الأساسى' | Left=9074 | Top=2448 | Width=1987 | Height=405
+  [TextBox] d1 <visible> ControlSource='=[Forms]![FMO3amil3]![d1]' | Format='Standard' | Enabled='NotDefault' | Locked='NotDefault' | Left=9074 | Top=2905 | Width=1987 | Height=405 | TabIndex=6
+  [Label] Label491 <visible> Caption='إجمالى البدلات' | Left=6912 | Top=2448 | Width=2035 | Height=405
+  [TextBox] d2 <visible> ControlSource='=[Forms]![FMO3amil3]![d2]' | Format='Standard' | Enabled='NotDefault' | Locked='NotDefault' | Left=6913 | Top=2905 | Width=2035 | Height=405 | TabIndex=7
+  [Label] Label342 <visible> Caption='المكافأت' | Left=2773 | Top=2442 | Width=1927 | Height=405
+  [TextBox] s1 <visible> ControlSource='=[Forms]![FMO3amil3]![d4]' | Format='Standard' | Enabled='NotDefault' | Locked='NotDefault' | Left=2774 | Top=2899 | Width=1927 | Height=405 | TabIndex=8
+  [Label] Label344 <visible> Caption='الإضافى' | Left=233 | Top=2442 | Width=2383 | Height=405
+  [TextBox] s2 <visible> ControlSource='=[Forms]![FMO3amil3]![d5]' | Format='Standard' | Enabled='NotDefault' | Locked='NotDefault' | Left=233 | Top=2899 | Width=2383 | Height=405 | TabIndex=9
+  [Label] Label346 <visible> Caption='الغيابات' | Left=9071 | Top=3406 | Width=1987 | Height=405
+  [TextBox] s3 <visible> ControlSource='=[Forms]![FMO3amil3]![s1]' | Format='Standard' | Enabled='NotDefault' | Locked='NotDefault' | Left=9071 | Top=3860 | Width=1987 | Height=405 | TabIndex=10
+  [Label] Label350 <visible> Caption='الخصومات' | Left=4874 | Top=3406 | Width=1927 | Height=405
+  [TextBox] s4 <visible> ControlSource='=[Forms]![FMO3amil3]![s3]' | Format='Standard' | Enabled='NotDefault' | Locked='NotDefault' | Left=4874 | Top=3860 | Width=1927 | Height=405 | TabIndex=11
+  [Label] Label117 <visible> Caption='السلف' | Left=6917 | Top=3406 | Width=2047 | Height=405
+  [TextBox] Text118 <visible> ControlSource='=[Forms]![FMO3amil3]![s2]' | Format='Standard' | Enabled='NotDefault' | Locked='NotDefault' | Left=6917 | Top=3860 | Width=2047 | Height=405 | TabIndex=12
+  [Label] Label119 <visible> Caption='الأجازات' | Left=2787 | Top=3406 | Width=1915 | Height=405
+  [TextBox] Text120 <visible> ControlSource='=[Forms]![FMO3amil3]![s4]' | Format='Standard' | Enabled='NotDefault' | Locked='NotDefault' | Left=2787 | Top=3860 | Width=1915 | Height=405 | TabIndex=13
+  [Label] Label121 <visible> Caption='القسم' | Left=2077 | Top=1421 | Width=1314 | Height=405
+  [ComboBox] Combo122 <visible> ControlSource='=DLookUp("[tbInformation]![Dept-id]","[tbInformation]","[tbInformation]![id] =[a1]")' | RowSource='SELECT TbDepart.id, TbDepart.departMent FROM TbDepart; ' | RowSourceType='Table/Query' | ColumnCount=2 | ColumnWidths=0 | Enabled='NotDefault' | Locked='NotDefault' | Left=228 | Top=1421 | Width=1761 | Height=405 | TabIndex=15
+  [Label] Label123 <visible> Caption='نوع العامل' | Left=2077 | Top=1911 | Width=1314 | Height=405
+  [TextBox] Combo124 <visible> ControlSource='=DLookUp("[tbInformation]![TypTa3in]","[tbInformation]","[tbInformation]![id] =[a1]")' | Enabled='NotDefault' | Locked='NotDefault' | Left=228 | Top=1911 | Width=1761 | Height=405 | TabIndex=14
+  [Label] Label125 <visible> Caption='صافى الراتب' | Left=233 | Top=3406 | Width=2383 | Height=405
+  [TextBox] Text126 <visible> ControlSource='=[Forms]![FMO3amil3]![Text357]' | Format='Standard' | Enabled='NotDefault' | Locked='NotDefault' | Left=233 | Top=3860 | Width=2383 | Height=405 | TabIndex=16
+[PageHeader] PageHeaderSection <visible> Height=345
+  [Label] Label0 <visible> Caption='التاريخ' | Left=9745 | Width=1377 | Height=345
+  [Label] Label1 <visible> Caption='الإستحقاقات' | Left=7368 | Width=1364 | Height=345
+  [Label] Label2 <visible> Caption='الإستقطاعات' | Left=6117 | Width=1254 | Height=345
+  [Label] Label3 <visible> Caption='البيان' | Width=6107 | Height=345
+  [Label] Label115 <visible> Caption='اليوم' | Left=8722 | Width=1017 | Height=345
+[Section] Detail <visible> Height=393 | CanGrow='NotDefault' | KeepTogether='NotDefault'
+  [TextBox] dr <visible> ControlSource='dr' | Format='Standard' | Left=7369 | Width=1364 | Height=393
+  [TextBox] sanad_date <visible> ControlSource='date123' | Format='dd-mm-yy' | Left=9745 | Width=1377 | Height=393 | TabIndex=1
+  [TextBox] cr <visible> ControlSource='cr' | Format='Standard' | Left=6117 | Width=1254 | Height=393 | TabIndex=2
+  [TextBox] amount <visible> ControlSource='not' | Format='General Number' | Width=6107 | Height=393 | TabIndex=3
+  [TextBox] Text116 <visible> ControlSource='date123' | Format='dddd' | Left=8722 | Width=1017 | Height=393 | TabIndex=4
+[PageFooter] PageFooterSection <visible> Height=0
+[FormFooter] ReportFooter <visible> Height=2834 | CanGrow='NotDefault' | KeepTogether='NotDefault'
+  [TextBox] t1 <visible> ControlSource='=[d1]+[d2]+[d3]' | DefaultValue=0 | Format='Standard' | Enabled='NotDefault' | Locked='NotDefault' | Left=4872 | Top=108 | Width=3058 | Height=420
+  [Label] Label130 <visible> Caption='الراتب الأساسى + البدلات + إخرى' | Left=8051 | Top=108 | Width=3061 | Height=420
+  [TextBox] t2 <visible> ControlSource='=Sum([dr])' | DefaultValue=0 | Format='Standard' | Enabled='NotDefault' | Locked='NotDefault' | Left=4872 | Top=648 | Width=3058 | Height=420 | TabIndex=1
+  [Label] Label132 <visible> Caption='إجمالى الإستحقاقات' | Left=8051 | Top=648 | Width=3061 | Height=420
+  [TextBox] x1 <visible> ControlSource='=[t1]+[t2]' | DefaultValue=0 | Format='Standard' | Enabled='NotDefault' | Locked='NotDefault' | Left=4872 | Top=1188 | Width=3058 | Height=420 | TabIndex=2
+  [Label] Label134 <visible> Caption='إجمالى الراتب' | Left=8051 | Top=1188 | Width=3061 | Height=420
+  [TextBox] z1 <visible> ControlSource='=Sum([cr])' | DefaultValue=0 | Format='Standard' | Enabled='NotDefault' | Locked='NotDefault' | Left=4872 | Top=1728 | Width=3058 | Height=420 | TabIndex=3
+  [Label] Label136 <visible> Caption='الإستقطاعات' | Left=8051 | Top=1728 | Width=3061 | Height=420
+  [TextBox] Text137 <visible> ControlSource='=[x1]-[z1]' | DefaultValue=0 | Format='Standard' | Enabled='NotDefault' | Locked='NotDefault' | Left=4872 | Top=2268 | Width=3058 | Height=420 | TabIndex=4
+  [Label] Label138 <visible> Caption='صافى الراتب' | Left=8051 | Top=2268 | Width=3061 | Height=420

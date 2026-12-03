@@ -1,0 +1,50 @@
+=== REPORT AccAgent ===
+PROPS: Caption='كشف حساب مقاول' | RecordSource='RepAgent' | DefaultView=0 | PopUp='NotDefault' | Left=3384 | Top=3240 | Width=15482
+[FormHeader] ReportHeader <visible> Height=4483 | CanGrow='NotDefault' | KeepTogether='NotDefault'
+  [Label] Auto_Header0 <visible> Caption='كشف حساب مقاول' | Left=6317 | Top=963 | Width=3876 | Height=600
+  [OptionGroup] إطار86 <visible> Left=6112 | Top=850 | Width=4201 | Height=919
+  [TextBox] Text69 <visible> ControlSource='=[Forms]![Reports]![d1]' | Left=8160 | Top=3120 | Width=5739 | Height=300 | TabIndex=1
+    [Label] Label70 <visible> Caption='من تاريخ :' | Left=13973 | Top=3120 | Width=1216 | Height=300
+  [TextBox] Text71 <visible> ControlSource='=[Forms]![Reports]![d2]' | Left=8160 | Top=3497 | Width=5739 | Height=300 | TabIndex=2
+    [Label] Label72 <visible> Caption='إلي تاريخ :' | Left=13973 | Top=3496 | Width=1216 | Height=300
+  [ComboBox] ad1 <visible> ControlSource='=[Forms]![Reports]![Shop]' | RowSource='SELECT TbAgent.id, TbAgent.AgentName FROM TbAgent; ' | RowSourceType='Table/Query' | ColumnCount=2 | ColumnWidths=0 | Left=8153 | Top=2274 | Width=5739 | Height=315 | TabIndex=3
+    [Label] Label85 <visible> Caption='اسم المقاول :' | Left=13966 | Top=2274 | Width=1216 | Height=317
+  [OptionGroup] Frame107 <visible> Left=7917 | Top=1990 | Width=7431 | Height=2039 | TabIndex=4
+    [Label] Label108 <visible> Caption='عوامل البحث' | Left=13656 | Top=1870 | Width=1464 | Height=300
+  [TextBox] r1 <visible> ControlSource='=Sum([depit])' | DefaultValue=0 | Format='Standard' | Enabled='NotDefault' | Locked='NotDefault' | Left=399 | Top=2338 | Width=3334 | Height=420 | TabIndex=5
+  [Label] Label128 <visible> Caption='إجمالى حساب المقاولين' | Left=3794 | Top=2338 | Width=2389 | Height=420
+  [TextBox] s1 <visible> ControlSource='=Sum([credit])' | DefaultValue=0 | Format='Standard' | Enabled='NotDefault' | Locked='NotDefault' | Left=399 | Top=2878 | Width=3334 | Height=420 | TabIndex=6
+  [Label] Label130 <visible> Caption='إجمالى التحصيلات' | Left=3794 | Top=2878 | Width=2389 | Height=420
+  [TextBox] Text131 <visible> ControlSource='=Sum([depit])-Sum([credit])' | DefaultValue=0 | Format='Standard' | Enabled='NotDefault' | Locked='NotDefault' | Left=386 | Top=3406 | Width=3334 | Height=420 | TabIndex=7
+  [Label] Label132 <visible> Caption='المتبقى' | Left=3781 | Top=3406 | Width=2389 | Height=420
+  [OptionGroup] Frame133 <visible> Left=170 | Top=1990 | Width=6116 | Height=1979 | TabIndex=8
+    [Label] Label134 <visible> Caption='ملخص الحساب' | Left=3634 | Top=1870 | Width=2532 | Height=300
+  [Label] Label147 <visible> Caption='اسم المقاول :' | Left=13966 | Top=2711 | Width=1216 | Height=317
+  [ComboBox] Combo148 <visible> ControlSource='=[Forms]![Reports]![TProject]' | RowSource='SELECT [tb-Shopes].id, [tb-Shopes].NameTProject FROM [tb-Shopes]; ' | RowSourceType='Table/Query' | ColumnCount=2 | ColumnWidths=0 | Left=8153 | Top=2711 | Width=5739 | Height=315 | TabIndex=9
+    [Label] Label149 <visible> Caption='اسم المشروع :' | Left=13966 | Top=2711 | Width=1216 | Height=317
+[PageHeader] PageHeaderSection <visible> Height=345
+  [Label] Label0 <visible> Caption='رقم الحركة' | Left=14465 | Width=969 | Height=345
+  [Label] Label1 <visible> Caption='الكمية' | Left=4320 | Width=1112 | Height=345
+  [Label] Label2 <visible> Caption='السعر' | Left=3024 | Width=1290 | Height=345
+  [Label] Label3 <visible> Caption='القيمة' | Left=1440 | Width=1588 | Height=345
+  [Label] Label86 <visible> Caption='التحصيلات' | Width=1437 | Height=345
+  [Label] Label113 <visible> Caption='التاريخ' | Left=12988 | Width=1460 | Height=345
+  [Label] Label115 <visible> Caption='نوع الحركة' | Left=11521 | Width=1456 | Height=345
+  [Label] Label119 <visible> Caption='البيان' | Left=6624 | Width=1688 | Height=345
+  [Label] Label145 <visible> Caption='اسم المشروع' | Left=9792 | Width=1724 | Height=345
+  [Label] Label150 <visible> Caption='اسم العميل' | Left=8316 | Width=1436 | Height=345
+  [Label] Label153 <visible> Caption='الوحدة' | Left=5472 | Width=1148 | Height=345
+[Section] Detail <visible> Height=669 | CanGrow='NotDefault' | KeepTogether='NotDefault'
+  [TextBox] cash <visible> ControlSource='credit' | Format='Standard' | Width=1437 | Height=669 | TabIndex=7
+  [TextBox] tot <visible> ControlSource='depit' | Format='Standard' | Left=1440 | Width=1588 | Height=669 | TabIndex=4
+  [TextBox] cr <visible> ControlSource='price' | Format='Standard' | Left=3024 | Width=1290 | Height=669 | TabIndex=2
+  [TextBox] dr <visible> ControlSource='quantity' | Format='Standard' | Left=4321 | Width=1112 | Height=669
+  [TextBox] Text118 <visible> ControlSource='type' | Format='General Number' | Left=11521 | Width=1456 | Height=668 | TabIndex=5
+  [TextBox] Text116 <visible> ControlSource='inv_date' | Format='Short Date' | Left=12988 | Width=1460 | Height=668 | TabIndex=3
+  [TextBox] sanad_date <visible> ControlSource='id' | Left=14465 | Width=969 | Height=669 | TabIndex=1
+  [ComboBox] Text120 <visible> ControlSource='item_id' | RowSource='SELECT pruduct.id, pruduct.matrialname FROM pruduct; ' | RowSourceType='Table/Query' | Format='Standard' | ColumnCount=2 | ColumnWidths=0 | Left=6625 | Width=1688 | Height=668 | TabIndex=6
+  [ComboBox] Combo146 <visible> ControlSource='ProjectName' | RowSource='SELECT [tb-Shopes].id, [tb-Shopes].NameTProject FROM [tb-Shopes]; ' | RowSourceType='Table/Query' | Format='Standard' | ColumnCount=2 | ColumnWidths=0 | Left=9793 | Width=1724 | Height=667 | TabIndex=8
+  [ComboBox] Combo151 <visible> ControlSource='cusName2' | RowSource='SELECT TCustomer.id, TCustomer.CustomerN FROM TCustomer; ' | RowSourceType='Table/Query' | Format='Standard' | ColumnCount=2 | ColumnWidths=0 | Left=8317 | Width=1436 | Height=667 | TabIndex=9
+  [ComboBox] Combo154 <visible> ControlSource='unitN' | RowSource='SELECT DataProg.id, DataProg.item_id FROM DataProg; ' | RowSourceType='Table/Query' | Format='Standard' | ColumnCount=2 | ColumnWidths=0 | Left=5472 | Width=1148 | Height=667 | TabIndex=10
+[PageFooter] PageFooterSection <visible> Height=0
+[FormFooter] ReportFooter <visible> Height=0 | CanGrow='NotDefault' | KeepTogether='NotDefault'

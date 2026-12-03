@@ -1,0 +1,10 @@
+=== FORM EnterUser ===
+PROPS: Caption='شاشة تسجيل الدخول' | Picture='صورة واتساب بتاريخ 1446-08-03 في 12_10_22_0267f3a7' | DefaultView=0 | Modal='NotDefault' | PopUp='NotDefault' | Left=3384 | Top=3240 | Width=10941 | OnLoad='[Event Procedure]'
+[Section] Detail <visible> Height=6689
+  [CommandButton] btnenter <visible> Caption='دخول' | Left=8176 | Top=1430 | Height=390 | TabIndex=2 | OnClick='[Event Procedure]'
+  [CommandButton] btnexit <visible> Caption='خروج' | Left=6391 | Top=1430 | Height=390 | TabIndex=3 | OnClick='[Event Procedure]'
+  [TextBox] txtname <visible> Left=5896 | Top=590 | Width=3210 | Height=315
+  [Label] Label373 <visible> Caption='إسم المستخدم' | Left=9241 | Top=605 | Width=1485 | Height=315
+  [TextBox] txtpass <visible> InputMask='Password' | Left=5896 | Top=995 | Width=3210 | Height=315 | TabIndex=1
+  [Label] Label3 <visible> Caption='كلمه السر' | Left=9226 | Top=995 | Width=1485 | Height=315
+  [TextBox] Text14 <visible> DefaultValue='"تسجيل الدخول"' | Left=8730 | Top=170 | Width=1989 | Height=300 | TabIndex=4

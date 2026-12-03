@@ -1,0 +1,41 @@
+Option Compare Database
+
+Function ap_DisableSift()
+On Error GoTo errdisableshift ' تعطيل مفتاح الشفت
+Dim db As DAO.Database
+Dim prop As DAO.Property
+Const ConPropNotFound = 3270
+Set db = CurrentDb()
+db.Properties("AllowByPasskey") = False
+Exit Function
+errdisableshift:
+If Err = ConPropNotFound Then
+Set prop = db.CreateProperty("AllowByPasskey", _
+dbBoolean, False)
+db.Properties.Append prop
+Resume Next
+Else
+MsgBox "عملية تعطيل مفتاح الدخول الى النظام لم تكتمل بنجاح"
+Exit Function
+End If
+End Function
+
+Function ap_EnableSift()
+On Error GoTo errdisableshift ' اتاحة مفتاح الشفت
+Dim db As DAO.Database
+Dim prop As DAO.Property
+Const ConPropNotFound = 3270
+Set db = CurrentDb()
+db.Properties("AllowByPasskey") = True
+Exit Function
+errdisableshift:
+If Err = ConPropNotFound Then
+Set prop = db.CreateProperty("AllowByPasskey", _
+dbBoolean, True)
+db.Properties.Append prop
+Resume Next
+Else
+MsgBox "عملية تعطيل مفتاح الدخول الى النظام لم تكتمل بنجاح"
+Exit Function
+End If
+End Function

@@ -1,0 +1,36 @@
+=== REPORT kash6 ===
+PROPS: Caption='بيانات الموظف' | DefaultView=0 | PopUp='NotDefault' | Left=3372 | Top=3240 | Width=10716
+[FormHeader] ReportHeader <visible> Height=11565 | CanGrow='NotDefault' | KeepTogether='NotDefault'
+  [Rectangle] Box341 <visible> Left=191 | Top=2100 | Width=9981 | Height=6867
+  [Image] Image270 <visible> Picture='لقطة شاشة 2024-05-12 194414' | Left=132 | Width=2891 | Height=1927 | TabIndex=11
+  [Image] صورة275 <visible> ControlSource='=[Forms]![FEMP1]![imagepath]' | Left=356 | Top=3789 | Width=3673 | Height=2850 | TabIndex=12
+  [Label] تسمية276 <visible> Caption='صورة الموظف' | Left=356 | Top=3288 | Width=3676 | Height=450
+  [Label] Label360 <visible> Caption='مؤسسة آل حبيل للمقاولات العامة\\012' | Left=6822 | Width=3480 | Height=336
+  [Label] Label291 <visible> Caption='القطيف - الشاطئ -\xa0طريق\xa0الرياض\\012' | Left=7184 | Top=336 | Width=2724 | Height=336
+  [Label] Label450 <visible> Caption='حالة السفر' | Left=8142 | Top=6906 | Width=1864 | Height=405
+  [TextBox] z8 <visible> ControlSource='=[Forms]![FEMP1]![z8]' | Enabled='NotDefault' | Locked='NotDefault' | Left=4272 | Top=6906 | Width=3705 | Height=405
+  [Label] Label442 <visible> Caption='الجنسية' | Left=8135 | Top=4829 | Width=1864 | Height=405
+  [Label] Label314 <visible> Caption='دولة الميلاد' | Left=8142 | Top=6398 | Width=1864 | Height=405
+  [Label] Label403 <visible> Caption='الراتب الشهرى' | Left=8142 | Top=7428 | Width=1864 | Height=405
+  [TextBox] z9 <visible> ControlSource='=[Forms]![FEMP1]![z9]' | Format='Standard' | Enabled='NotDefault' | Locked='NotDefault' | Left=4271 | Top=7422 | Width=3705 | Height=405 | TabIndex=1
+  [Label] Label283 <visible> Caption='المهنة' | Left=8135 | Top=4307 | Width=1864 | Height=405
+  [Label] Label9 <visible> Caption='إسم الموظف' | Left=8129 | Top=3800 | Width=1864 | Height=405
+  [TextBox] z2 <visible> ControlSource='=[Forms]![FEMP1]![z2]' | Enabled='NotDefault' | Locked='NotDefault' | Left=4258 | Top=3800 | Width=3704 | Height=405 | TabIndex=2
+  [Label] Label400 <visible> Caption='الرقم الوظيفى' | Left=8129 | Top=3297 | Width=1864 | Height=405
+  [TextBox] z1 <visible> ControlSource='=[Forms]![FEMP1]![z1]' | Enabled='NotDefault' | Locked='NotDefault' | Left=4258 | Top=3297 | Width=3704 | Height=405 | TabIndex=3
+  [Label] Label3 <visible> Caption='رقم' | Left=8129 | Top=2783 | Width=1864 | Height=405
+  [TextBox] t11 <visible> ControlSource='=[Forms]![FEMP1]![t11]' | DefaultValue='=IIf(IsNull(DMax("[number1]","tbInformation")+1),1,DMax("[number1]","tbInformation")+1)' | Enabled='NotDefault' | Locked='NotDefault' | Left=6250 | Top=2783 | Width=1700 | Height=405 | TabIndex=4
+  [Label] Label279 <visible> Caption='بيانات الموظف' | Left=6203 | Top=2268 | Width=3796 | Height=405
+  [TextBox] z4 <visible> ControlSource='=[Forms]![FEMP1]![z4]' | Enabled='NotDefault' | Locked='NotDefault' | Left=4264 | Top=4829 | Width=3704 | Height=405 | TabIndex=5
+  [TextBox] z3 <visible> ControlSource='=[Forms]![FEMP1]![z3]' | Enabled='NotDefault' | Locked='NotDefault' | Left=4264 | Top=4307 | Width=3704 | Height=405 | TabIndex=6
+  [Label] Label509 <visible> Caption='تاريخ الميلاد' | Left=8135 | Top=5354 | Width=1864 | Height=405
+  [TextBox] z5 <visible> ControlSource='=[Forms]![FEMP1]![z5]' | Enabled='NotDefault' | Locked='NotDefault' | Left=4264 | Top=5354 | Width=3704 | Height=405 | TabIndex=7
+  [Label] Label511 <visible> Caption='الحالة الإجتماعية' | Left=8142 | Top=5896 | Width=1864 | Height=405
+  [TextBox] z6 <visible> ControlSource='=[Forms]![FEMP1]![z6]' | Enabled='NotDefault' | Locked='NotDefault' | Left=4272 | Top=5896 | Width=3705 | Height=405 | TabIndex=8
+  [TextBox] z7 <visible> ControlSource='=[Forms]![FEMP1]![z7]' | Enabled='NotDefault' | Locked='NotDefault' | Left=4272 | Top=6398 | Width=3705 | Height=405 | TabIndex=9
+  [Label] Label516 <visible> Caption='الراتب اليومى' | Left=8142 | Top=7952 | Width=1864 | Height=405
+  [TextBox] s1 <visible> ControlSource='=[Forms]![FEMP1]![s1]' | Enabled='NotDefault' | Locked='NotDefault' | Left=4271 | Top=7952 | Width=3705 | Height=405 | TabIndex=10
+[PageHeader] PageHeaderSection <visible> Height=0
+[Section] Detail <visible> Height=0 | CanGrow='NotDefault' | KeepTogether='NotDefault'
+[PageFooter] PageFooterSection <visible> Height=0
+[FormFooter] ReportFooter <visible> Height=0 | CanGrow='NotDefault' | KeepTogether='NotDefault'

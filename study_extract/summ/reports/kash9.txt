@@ -1,0 +1,52 @@
+=== REPORT kash9 ===
+PROPS: Caption='إشعار مباشرة العمل' | DefaultView=0 | PopUp='NotDefault' | Left=4176 | Top=3240 | Width=10658
+[FormHeader] ReportHeader <visible> Height=15420 | CanGrow='NotDefault' | KeepTogether='NotDefault'
+  [Rectangle] Box397 <visible> Left=104 | Top=2160 | Width=10364 | Height=3964
+  [Rectangle] Box400 <visible> Left=214 | Top=2220 | Width=10147 | Height=3790
+  [Label] Label400 <visible> Caption='  رقم الهوية :  ' | Left=3700 | Top=2944 | Width=1576 | Height=633
+  [ComboBox] t2 <HIDDEN> ControlSource='=[Forms]![FResume]![t3]' | RowSource='SELECT tbInformation.id, tbInformation.ScanCode FROM tbInformation; ' | RowSourceType='Table/Query' | ColumnCount=2 | ColumnWidths=0 | Enabled='NotDefault' | Locked='NotDefault' | Left=4956 | Width=859 | Height=405 | TabIndex=1
+  [Label] Label290 <visible> Caption=' إدارة الموارد البشرية والشؤون الإدارية' | Left=6939 | Width=3700 | Height=957
+  [Label] Label291 <visible> Caption=' إشعار مباشرة العمل' | Left=3985 | Top=900 | Width=2968 | Height=513
+  [Label] Label292 <visible> Caption=' شركة بروج التخفيضات' | Left=536 | Width=3472 | Height=957
+  [Label] Label297 <visible> Caption='الإسم : ' | Left=8900 | Top=2944 | Width=1360 | Height=633
+  [ComboBox] Combo298 <visible> ControlSource='=[Forms]![FResume]![t2]' | RowSource='SELECT tbInformation.id, tbInformation.NAME123 FROM tbInformation; ' | RowSourceType='Table/Query' | ColumnCount=2 | ColumnWidths=0 | Enabled='NotDefault' | Locked='NotDefault' | Left=6472 | Top=2944 | Width=2431 | Height=630 | TabIndex=2
+  [Label] Label377 <visible> Caption=' Effective Date Notice' | Left=3624 | Top=1236 | Width=3700 | Height=621
+  [Label] Label378 <visible> Caption='Name : ' | Left=5286 | Top=2944 | Width=1180 | Height=633
+  [Label] Label379 <visible> Caption='ID No  : ' | Left=420 | Top=2940 | Width=1180 | Height=633
+  [Label] Label382 <visible> Caption='الإدارة: ' | Left=8900 | Top=3697 | Width=1360 | Height=633
+  [Label] Label384 <visible> Caption='Location: ' | Left=5286 | Top=3697 | Width=1180 | Height=633
+  [TextBox] Combo383 <visible> ControlSource='=DLookUp("[tbInformation]![Edara]","[tbInformation]","[tbInformation]![id] = [t2]")' | Enabled='NotDefault' | Locked='NotDefault' | Left=6472 | Top=3697 | Width=2431 | Height=630 | TabIndex=3
+  [Label] Label385 <visible> Caption='الوظيفة  :  ' | Left=3700 | Top=3697 | Width=1576 | Height=633
+  [Label] Label387 <visible> Caption='Job  : ' | Left=420 | Top=3693 | Width=1180 | Height=633
+  [TextBox] Combo386 <visible> ControlSource='=DLookUp("[tbInformation]![Mehna]","[tbInformation]","[tbInformation]![id] = [t2]")' | Enabled='NotDefault' | Locked='NotDefault' | Left=1661 | Top=3697 | Width=2023 | Height=630 | TabIndex=4
+  [Label] Label388 <visible> Caption='تاريخ المباشرة : ' | Left=8900 | Top=4451 | Width=1360 | Height=633
+  [Label] Label389 <visible> Caption='work at: ' | Left=5286 | Top=4451 | Width=1180 | Height=633
+  [TextBox] Text390 <visible> ControlSource='=[Forms]![FResume]![t5]' | Enabled='NotDefault' | Locked='NotDefault' | Left=6472 | Top=4451 | Width=2431 | Height=630 | TabIndex=5
+  [Label] Label391 <visible> Caption='الجنسية :  ' | Left=3700 | Top=4451 | Width=1576 | Height=633
+  [Label] Label392 <visible> Caption='National : ' | Left=420 | Top=4447 | Width=1180 | Height=633
+  [TextBox] Text393 <visible> ControlSource='=DLookUp("[tbInformation]![ginsia]","[tbInformation]","[tbInformation]![id] = [t2]")' | Enabled='NotDefault' | Locked='NotDefault' | Left=1661 | Top=4451 | Width=2023 | Height=630 | TabIndex=6
+  [Label] Label396 <visible> Caption='توقيع الموظف: _________________ Employee Signature:' | Left=586 | Top=5271 | Width=9328 | Height=633
+  [Rectangle] Box434 <visible> Left=120 | Top=6408 | Width=10364 | Height=4096
+  [Rectangle] Box435 <visible> Left=230 | Top=6468 | Width=10147 | Height=3922
+  [Label] Label436 <visible> Caption=' إلى : شؤون الموظفين .                                                                           To: Personnel Department.    نـأمل اعتـــماد مبـاشرة العمل للموظف :\\011                                          :Please be advised that, the EMLOYEE   التحق بالعــمل لأول مرة                                                                  .\\011Started the work for the first time\\015\\012 التحق بالعمل بعد الإجازة                                                                     . \\011Joined the work after vacation   المدير المباشر  Dept. Manager    الاســم : ________________________ Name :\\015\\012 التــوقيـــــع : ________________________ Signature :  التاريخ : __/__/_______ Date:    ' | Left=280 | Top=6518 | Width=9976 | Height=3814
+  [TextBox] z1 <visible> ControlSource='=DLookUp("[tbInformation]![numberHiw]","[tbInformation]","[tbInformation]![id] = [t2]")' | Enabled='NotDefault' | Locked='NotDefault' | Left=1661 | Top=2944 | Width=2023 | Height=630
+  [Rectangle] Box327 <visible> Left=9696 | Top=8160 | Width=272 | Height=176
+  [Rectangle] Box438 <visible> Left=9696 | Top=8376 | Width=272 | Height=176
+  [Rectangle] Box439 <visible> Left=120 | Top=10596 | Width=10364 | Height=3580
+  [Rectangle] Box440 <visible> Left=230 | Top=10656 | Width=10147 | Height=3406
+  [Label] Label441 <visible> Caption='       المذكور باشر في التاريخ المحدد ويدرج  اسمه بكشوفات الرواتب اعتبارا  من :                  المذكور باشر العمل متأخراً ___________ يوم ويدرج اسمه بكشوفات الرواتب اعتبارا من : __/__/_______  إدارة الموارد البشرية والشؤون الادارية\\011                        المدير العام  التوقيع : ___________\\011                               التوقيع : ______________ التاريخ : __/__/_______                            التاريخ : __/__/_______     ' | Left=280 | Top=10706 | Width=9976 | Height=3058
+  [Label] Label398 <visible> Caption='لاستخدام شؤون الموظفين فقط ' | Left=3686 | Top=10771 | Width=3004 | Height=345
+  [Label] Label399 <visible> Caption='Personnel use only ' | Left=3686 | Top=11114 | Width=3004 | Height=345
+  [Label] Label442 <visible> Caption='إدارة الموظف ' | Left=3741 | Top=6585 | Width=3004 | Height=345
+  [Label] Label443 <visible> Caption='Employ Dept ' | Left=3741 | Top=6928 | Width=3004 | Height=345
+  [Label] Label444 <visible> Caption='بيانات الموظف ' | Left=3741 | Top=2267 | Width=3004 | Height=345
+  [Label] Label445 <visible> Caption='Emp. Data ' | Left=3741 | Top=2610 | Width=3004 | Height=345
+  [Label] Label437 <visible> Caption='* الأصل لملف الموظف \\011              \\011                            * صورة لإداره\\011\\011                                      * صورة للحسابات               \\015\\012' | Left=623 | Top=14910 | Width=9328 | Height=298
+  [Label] Label446 <visible> Caption='الحسابات      الاسم : _________________  التوقيع : _________________  التاريخ : __/__/_______              ' | Left=623 | Top=14343 | Width=9328 | Height=394
+  [TextBox] Text447 <visible> ControlSource='=[Forms]![FResume]![t5]' | Enabled='NotDefault' | Locked='NotDefault' | Left=2097 | Top=11565 | Width=2431 | Height=282 | TabIndex=7
+  [Rectangle] Box448 <visible> Left=9972 | Top=11568 | Width=272 | Height=176
+  [Rectangle] Box449 <visible> Left=9988 | Top=11799 | Width=272 | Height=176
+[PageHeader] PageHeaderSection <visible> Height=0
+[Section] Detail <visible> Height=0 | CanGrow='NotDefault' | KeepTogether='NotDefault'
+[PageFooter] PageFooterSection <visible> Height=0
+[FormFooter] ReportFooter <visible> Height=0 | CanGrow='NotDefault' | KeepTogether='NotDefault'

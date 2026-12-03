@@ -1,0 +1,62 @@
+=== FORM FCUSADD ===
+PROPS: Caption='أعمال إضافية للمشاريع' | RecordSource='SELECT CustomerAdd.* FROM CustomerAdd WHERE (((CustomerAdd.cusName2)=Forms!FCUSADD!sr2) And ((CustomerAdd.Proj1)=Forms!FCUSADD!sr3)) Or (((CustomerAdd.Proj1)=Forms!FCUSADD!sr3) And ((Forms!FCUSADD!sr2) Is Null)) Or (((CustomerAdd.cusName2)=Forms!FCUSADD!sr2) And ((Forms!FCUSADD!sr3) Is Null)) Or (((Forms!FCUSADD!sr2) Is Null) And ((Forms!FCUSADD!sr3) Is Null)); ' | Picture='3_صورة واتساب بتاريخ 2023-09-08 في 15_29_24' | DefaultView=0 | PopUp='NotDefault' | Left=3384 | Top=3240 | Width=14796 | OnTimer='[Event Procedure]'
+[FormHeader] FormHeader <visible> Height=0
+[Section] Detail <visible> Height=9410
+  [TextBox] t11 <visible> ControlSource='id' | Enabled='NotDefault' | Locked='NotDefault' | Left=7223 | Top=1584 | Width=4687 | Height=405
+  [Label] Label9 <visible> Caption='قيمة العمل الإضافى' | Left=11949 | Top=3600 | Width=2440 | Height=405
+  [Label] Label3 <visible> Caption='رقم الدفعة' | Left=11972 | Top=1584 | Width=2440 | Height=405
+  [CommandButton] Command447 <visible> Caption=' الاخير' | Left=2340 | Top=5003 | Width=1050 | Height=390 | TabIndex=13
+  [CommandButton] Command448 <visible> Caption=' الاول              ' | Left=4665 | Top=4988 | Width=870 | Height=390 | TabIndex=14
+  [CommandButton] Command514 <visible> Caption=' السابق' | Left=3525 | Top=5003 | Width=1050 | Height=390 | TabIndex=15
+  [CommandButton] Command515 <visible> Caption=' التالي             ' | Left=5685 | Top=4988 | Width=915 | Height=390 | TabIndex=16
+  [Label] Label272 <visible> Caption='إسم العميل' | Left=2218 | Top=2267 | Width=4425 | Height=405
+  [CommandButton] Command273 <visible> Caption='نتيجة البحث' | Left=2216 | Top=4307 | Width=4437 | Height=510 | TabIndex=18 | OnClick='[Event Procedure]'
+  [Label] aa <visible> Caption='أعمال إضافية للمشاريع' | Left=1936 | Top=345 | Width=12429 | Height=840
+  [Label] Label283 <visible> Caption='البيان' | Left=11949 | Top=4171 | Width=2440 | Height=1281
+  [ComboBox] sr2 <visible> RowSource='SELECT TCustomer.id, TCustomer.CustomerN FROM TCustomer; ' | RowSourceType='Table/Query' | ColumnCount=2 | ColumnWidths=0 | Left=2218 | Top=2718 | Width=4425 | Height=389 | TabIndex=17 | AfterUpdate='[Event Procedure]' | OnDblClick='[Event Procedure]'
+  [TextBox] exeal <HIDDEN> InputMask='Password' | Left=2908 | Top=5442 | Width=105 | Height=348 | TabIndex=19
+  [CommandButton] Command53 <HIDDEN> Caption='الباسورد' | Left=3140 | Top=5442 | Width=102 | Height=444 | TabIndex=20
+  [Label] Label316 <visible> Caption='التاريخ' | Left=11972 | Top=2089 | Width=2440 | Height=405
+  [TextBox] z1 <visible> ControlSource='Date123' | DefaultValue='Date()' | Format='Short Date' | Enabled='NotDefault' | Locked='NotDefault' | Left=7223 | Top=2089 | Width=4687 | Height=405 | TabIndex=1
+  [Label] Label325 <visible> Caption='اسم المشروع' | Left=11949 | Top=2592 | Width=2440 | Height=405
+  [Rectangle] Box338 <visible> Left=7024 | Top=1465 | Width=7549 | Height=4303
+  [Rectangle] Box339 <visible> Left=2001 | Top=1416 | Width=4813 | Height=4471
+  [Label] Label340 <visible> Caption='البحث' | Left=2228 | Top=1703 | Width=4425 | Height=405
+  [Label] Label314 <visible> Caption='اسم المشروع' | Left=2224 | Top=3174 | Width=4425 | Height=405
+  [ComboBox] sr3 <visible> RowSource='SELECT [tb-Shopes].id, [tb-Shopes].NameTProject FROM [tb-Shopes]; ' | RowSourceType='Table/Query' | ColumnCount=2 | ColumnWidths=0 | Left=2224 | Top=3626 | Width=4425 | Height=389 | TabIndex=21
+  [TextBox] txt <HIDDEN> ControlSource='imagepath' | Format='Standard' | Enabled='NotDefault' | Locked='NotDefault' | Left=7823 | Top=6746 | Width=4825 | Height=1017 | TabIndex=22
+  [CommandButton] Command358 <HIDDEN> Caption='معاينة' | Left=980 | Top=1416 | Width=900 | Height=510 | TabIndex=23 | OnClick='[Event Procedure]'
+  [CommandButton] Command359 <HIDDEN> Caption='طباعة' | Left=980 | Top=2046 | Width=900 | Height=510 | TabIndex=24 | OnClick='[Event Procedure]'
+  [TextBox] z3 <visible> ControlSource='Amunt' | Format='Standard' | Enabled='NotDefault' | Locked='NotDefault' | Left=7200 | Top=3600 | Width=4687 | Height=405 | TabIndex=4 | AfterUpdate='[Event Procedure]'
+  [TextBox] z4 <visible> ControlSource='Bian' | Enabled='NotDefault' | Locked='NotDefault' | Left=7200 | Top=4171 | Width=4687 | Height=1281 | TabIndex=5 | AfterUpdate='[Event Procedure]'
+  [Label] Label343 <HIDDEN> Caption='المدة الزمنية للمشروع' | Left=6010 | Top=6406 | Width=4 | Height=405
+  [TextBox] z5 <HIDDEN> Format='Standard' | Enabled='NotDefault' | Locked='NotDefault' | Left=5102 | Top=6406 | Width=847 | Height=405 | TabIndex=6
+  [Label] Label345 <HIDDEN> Caption='عنوان المشروع' | Left=5620 | Top=6406 | Width=256 | Height=405
+  [TextBox] z6 <HIDDEN> Format='Standard' | Enabled='NotDefault' | Locked='NotDefault' | Left=4592 | Top=6406 | Width=619 | Height=405 | TabIndex=7 | AfterUpdate='[Event Procedure]'
+  [Label] Label347 <HIDDEN> Caption='القيمة الإجمالية للمشروع' | Left=5620 | Top=6862 | Width=256 | Height=405
+  [TextBox] z7 <HIDDEN> Format='Standard' | Enabled='NotDefault' | Locked='NotDefault' | Left=4592 | Top=6862 | Width=619 | Height=405 | TabIndex=8 | AfterUpdate='[Event Procedure]'
+  [Label] Label349 <HIDDEN> Caption='ضريبة القيمة المضافة' | Left=5960 | Top=6236 | Width=220 | Height=405
+  [Label] Label351 <HIDDEN> Caption='المبلغ بعد الضريبة' | Left=5960 | Top=6692 | Width=220 | Height=405
+  [TextBox] z10 <HIDDEN> Enabled='NotDefault' | Locked='NotDefault' | Width=1975 | Height=405 | TabIndex=25
+  [CommandButton] Command354 <HIDDEN> Caption='ATTACHE PDF' | Left=2211 | Width=1873 | Height=510 | TabIndex=26 | OnClick='[Event Procedure]'
+  [TextBox] z9 <HIDDEN> Format='Standard' | Enabled='NotDefault' | Locked='NotDefault' | Left=4932 | Top=6692 | Width=967 | Height=405 | TabIndex=10
+  [TextBox] z8 <HIDDEN> Enabled='NotDefault' | Locked='NotDefault' | Left=4932 | Top=6236 | Width=967 | Height=405 | TabIndex=9
+  [Label] Label357 <HIDDEN> Caption='قيمة المقاولة' | Left=4368 | Top=6179 | Width=2440 | Height=405
+  [TextBox] z12 <HIDDEN> Format='Standard' | Enabled='NotDefault' | Locked='NotDefault' | Left=5102 | Top=6292 | Width=679 | Height=405 | TabIndex=11
+  [Label] Label359 <HIDDEN> Caption='قيمة الإستشاري' | Left=4368 | Top=6635 | Width=2440 | Height=405
+  [TextBox] z13 <HIDDEN> Format='Standard' | Enabled='NotDefault' | Locked='NotDefault' | Left=5102 | Top=6748 | Width=679 | Height=405 | TabIndex=12
+  [CommandButton] btnNew <visible> Caption='جديد' | Left=11597 | Top=5896 | Width=1044 | Height=510 | TabIndex=27 | OnClick='[Event Procedure]'
+  [CommandButton] btnSave <visible> Caption='حفظ' | Enabled='NotDefault' | Left=10437 | Top=5900 | Width=1045 | Height=510 | TabIndex=28 | OnClick='[Event Procedure]'
+  [CommandButton] BtnUndo <visible> Caption='رجوع ' | Enabled='NotDefault' | Left=9297 | Top=5900 | Width=1045 | Height=510 | TabIndex=29 | OnClick='[Event Procedure]'
+  [CommandButton] btnEDIT <visible> Caption='تعديل' | Left=8169 | Top=5900 | Width=1045 | Height=510 | TabIndex=30 | OnClick='[Event Procedure]'
+  [CommandButton] Command176 <visible> Caption='حذف' | Left=7029 | Top=5900 | Width=1045 | Height=510 | TabIndex=31 | OnClick='[Event Procedure]'
+  [Label] Label361 <visible> Caption='اسم المالك' | Left=11949 | Top=3096 | Width=2440 | Height=405
+  [CommandButton] Command363 <HIDDEN> Caption='ATTACHE PDF' | Left=56 | Top=4592 | Width=1873 | Height=510 | TabIndex=32 | OnClick='[Event Procedure]'
+  [CommandButton] Command364 <HIDDEN> Caption='open Fille' | Left=1980 | Top=6696 | Width=2665 | Height=510 | TabIndex=33 | OnClick='[Event Procedure]'
+  [ComboBox] z11 <visible> ControlSource='cusName2' | RowSource='SELECT TCustomer.id, TCustomer.CustomerN FROM TCustomer; ' | RowSourceType='Table/Query' | ColumnCount=2 | ColumnWidths=0 | Enabled='NotDefault' | Locked='NotDefault' | Left=7200 | Top=3096 | Width=4687 | Height=405 | TabIndex=2 | AfterUpdate='[Event Procedure]'
+  [ComboBox] z2 <visible> ControlSource='Proj1' | RowSource='SELECT [tb-Shopes].id, [tb-Shopes].NameTProject FROM [tb-Shopes]; ' | RowSourceType='Table/Query' | ColumnCount=2 | ColumnWidths=0 | Enabled='NotDefault' | Locked='NotDefault' | Left=7200 | Top=2592 | Width=4687 | Height=405 | TabIndex=3 | AfterUpdate='[Event Procedure]'
+  [TextBox] x2 <HIDDEN> Enabled='NotDefault' | Locked='NotDefault' | Left=6859 | Width=4687 | Height=405 | TabIndex=34
+  [CommandButton] Command365 <HIDDEN> Caption='ATTACHE PDF OR PIC' | Left=1984 | Top=6066 | Width=2665 | Height=510 | TabIndex=35 | OnClick='[Event Procedure]'
+  [TextBox] x3 <HIDDEN> ControlSource='imagepath2' | Format='Standard' | Enabled='NotDefault' | Locked='NotDefault' | Left=7823 | Top=7883 | Width=4825 | Height=1017 | TabIndex=36
+  [CommandButton] Command367 <HIDDEN> Caption='open Pic Or Pdf' | Left=1980 | Top=7320 | Width=2665 | Height=510 | TabIndex=37 | OnClick='[Event Procedure]'
+[FormFooter] FormFooter <visible> Height=0

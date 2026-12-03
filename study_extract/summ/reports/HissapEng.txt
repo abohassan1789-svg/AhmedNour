@@ -1,0 +1,42 @@
+=== REPORT HissapEng ===
+PROPS: Caption='كشف حساب استشاري' | RecordSource='RepEng' | DefaultView=0 | PopUp='NotDefault' | Left=3384 | Top=3240 | Width=15482
+[FormHeader] ReportHeader <visible> Height=3741 | CanGrow='NotDefault' | KeepTogether='NotDefault'
+  [Label] Auto_Header0 <visible> Caption='كشف حساب استشاري' | Left=6339 | Top=341 | Width=3876 | Height=600
+  [OptionGroup] إطار86 <visible> Left=6134 | Top=228 | Width=4201 | Height=919
+  [TextBox] Text69 <visible> ControlSource='=[Forms]![Reports]![d1]' | Left=8160 | Top=2664 | Width=5199 | Height=300 | TabIndex=1
+    [Label] Label70 <visible> Caption='من تاريخ :' | Left=13589 | Top=2664 | Width=1600 | Height=300
+  [TextBox] Text71 <visible> ControlSource='=[Forms]![Reports]![d2]' | Left=8160 | Top=3041 | Width=5199 | Height=300 | TabIndex=2
+    [Label] Label72 <visible> Caption='إلي تاريخ :' | Left=13589 | Top=3040 | Width=1600 | Height=300
+  [ComboBox] ad1 <visible> ControlSource='=[Forms]![Reports]![a2]' | RowSource='SELECT Tbeng.id, Tbeng.engname FROM Tbeng; ' | RowSourceType='Table/Query' | ColumnCount=2 | ColumnWidths=0 | Left=8153 | Top=1821 | Width=5199 | Height=315 | TabIndex=3
+    [Label] Label85 <visible> Caption='اسم الإستشارى :' | Left=13582 | Top=1821 | Width=1600 | Height=317
+  [OptionGroup] Frame107 <visible> Left=7917 | Top=1537 | Width=7431 | Height=1919 | TabIndex=4
+    [Label] Label108 <visible> Caption='عوامل البحث' | Left=13656 | Top=1417 | Width=1464 | Height=300
+  [TextBox] r1 <visible> ControlSource='=Sum([depit])' | DefaultValue=0 | Format='Standard' | Enabled='NotDefault' | Locked='NotDefault' | Left=399 | Top=1885 | Width=3334 | Height=420 | TabIndex=5
+  [Label] Label128 <visible> Caption='إجمالى قيمة الإستشارات' | Left=3794 | Top=1885 | Width=2389 | Height=420
+  [TextBox] s1 <visible> ControlSource='=Sum([credit])' | DefaultValue=0 | Format='Standard' | Enabled='NotDefault' | Locked='NotDefault' | Left=399 | Top=2425 | Width=3334 | Height=420 | TabIndex=6
+  [Label] Label130 <visible> Caption='إجمالى التحصيلات' | Left=3794 | Top=2425 | Width=2389 | Height=420
+  [TextBox] Text131 <visible> ControlSource='=Sum([depit])-Sum([credit])' | DefaultValue=0 | Format='Standard' | Enabled='NotDefault' | Locked='NotDefault' | Left=386 | Top=2953 | Width=3334 | Height=420 | TabIndex=7
+  [Label] Label132 <visible> Caption='المتبقى' | Left=3781 | Top=2953 | Width=2389 | Height=420
+  [OptionGroup] Frame133 <visible> Left=170 | Top=1537 | Width=6116 | Height=1979 | TabIndex=8
+    [Label] Label134 <visible> Caption='ملخص الحساب' | Left=3634 | Top=1417 | Width=2532 | Height=300
+  [Label] Label143 <visible> Caption='اسم الإستشارى :' | Left=13582 | Top=2258 | Width=1600 | Height=317
+  [ComboBox] Combo144 <visible> ControlSource='=[Forms]![Reports]![TProject]' | RowSource='SELECT [tb-Shopes].id, [tb-Shopes].NameTProject FROM [tb-Shopes]; ' | RowSourceType='Table/Query' | ColumnCount=2 | ColumnWidths=0 | Left=8153 | Top=2258 | Width=5199 | Height=315 | TabIndex=9
+    [Label] Label145 <visible> Caption='اسم المشروع :' | Left=13582 | Top=2258 | Width=1600 | Height=317
+[PageHeader] PageHeaderSection <visible> Height=345
+  [Label] Label0 <visible> Caption='م' | Left=14465 | Width=969 | Height=345
+  [Label] Label1 <visible> Caption='قيمة الإستشارة' | Left=5162 | Width=1856 | Height=345
+  [Label] Label2 <visible> Caption='المدفوعات' | Left=3571 | Width=1590 | Height=345
+  [Label] Label3 <visible> Caption='البيان' | Width=3568 | Height=345
+  [Label] Label113 <visible> Caption='التاريخ' | Left=12988 | Width=1460 | Height=345
+  [Label] Label115 <visible> Caption='إسم الإستشاري' | Left=10369 | Width=2608 | Height=345
+  [Label] Label119 <visible> Caption='اسم المشروع' | Left=7030 | Width=3332 | Height=345
+[Section] Detail <visible> Height=561 | CanGrow='NotDefault' | KeepTogether='NotDefault'
+  [TextBox] tot <visible> ControlSource='Not' | Format='General Number' | Width=3568 | Height=561 | TabIndex=5
+  [TextBox] cr <visible> ControlSource='credit' | Format='Standard' | Left=3571 | Width=1590 | Height=561 | TabIndex=2
+  [TextBox] dr <visible> ControlSource='Depit' | Format='Standard' | Left=5163 | Width=1856 | Height=561
+  [TextBox] Text116 <visible> ControlSource='Date123' | Format='Short Date' | Left=12988 | Width=1460 | Height=560 | TabIndex=3
+  [TextBox] sanad_date <visible> ControlSource='=1' | Left=14465 | Width=969 | Height=561 | TabIndex=1 | RunningSum=2
+  [ComboBox] Text120 <visible> ControlSource='Proj1' | RowSource='SELECT [tb-Shopes].id, [tb-Shopes].NameTProject FROM [tb-Shopes]; ' | RowSourceType='Table/Query' | Format='Standard' | ColumnCount=2 | ColumnWidths=0 | Left=7031 | Width=3332 | Height=560 | TabIndex=6
+  [ComboBox] Text118 <visible> ControlSource='EngName2' | RowSource='SELECT Tbeng.id, Tbeng.engname FROM Tbeng; ' | RowSourceType='Table/Query' | Format='General Number' | ColumnCount=2 | ColumnWidths=0 | Left=10369 | Width=2608 | Height=560 | TabIndex=4
+[PageFooter] PageFooterSection <visible> Height=0
+[FormFooter] ReportFooter <visible> Height=0 | CanGrow='NotDefault' | KeepTogether='NotDefault'

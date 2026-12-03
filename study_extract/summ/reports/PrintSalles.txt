@@ -1,0 +1,27 @@
+=== REPORT PrintSalles ===
+PROPS: Caption='طباعه فواتير المبيعات' | RecordSource='Q_saalesHead' | Filter='[Q_saalesHead]![number1]=[Forms]![SallesInvoice]!txtMATNAME' | DefaultView=0 | Modal='NotDefault' | PopUp='NotDefault' | Left=3384 | Top=3240 | Width=10947 | OnLoad='[Event Procedure]'
+[FormHeader] ReportHeader <visible> Height=1814 | KeepTogether='NotDefault'
+  [Rectangle] Box352 <visible> Top=1360 | Width=10947 | Height=53
+  [TextBox] DNUM <HIDDEN> ControlSource='=[Forms]![SallesInvoice]![txtMATNAME]' | Enabled='NotDefault' | Locked='NotDefault' | Left=7937 | Top=1133 | Width=1725 | Height=285
+  [Label] Label362 <visible> Caption='فاتورة مقاول' | Left=3450 | Top=338 | Width=4020 | Height=624
+[PageHeader] PageHeaderSection <visible> Height=2551
+  [TextBox] Text261 <visible> ControlSource='=[Forms]![SallesInvoice]![txtMATNAME]' | Enabled='NotDefault' | Locked='NotDefault' | Left=2835 | Top=336 | Width=4804 | Height=396 | TabIndex=1
+  [Label] Label262 <visible> Caption='Invoice No :\\012' | Left=108 | Top=336 | Width=2724 | Height=396
+  [Label] Label263 <visible> Caption='رقم الفاتورة :' | Left=7656 | Top=336 | Width=3000 | Height=396
+  [TextBox] Text317 <visible> ControlSource='=[Forms]![SallesInvoice]![txtdate]' | Format='Short Date' | Enabled='NotDefault' | Locked='NotDefault' | Left=2835 | Top=852 | Width=4804 | Height=396 | TabIndex=2
+  [Label] Label318 <visible> Caption='Date :\\012' | Left=108 | Top=852 | Width=2724 | Height=396
+  [Label] Label319 <visible> Caption='التاريخ :' | Left=7656 | Top=852 | Width=3000 | Height=396
+  [Label] Label324 <visible> Caption='Contractor Name :\\012' | Left=108 | Top=1363 | Width=2724 | Height=396
+  [Label] Label325 <visible> Caption='إسم المقاول :' | Left=7656 | Top=1363 | Width=3000 | Height=396
+  [ComboBox] dcus <visible> ControlSource='=[Forms]![SallesInvoice]![txtcompanyname]' | RowSource='SELECT TbAgent.id, TbAgent.AgentName FROM TbAgent; ' | RowSourceType='Table/Query' | ColumnCount=2 | ColumnWidths=0 | Enabled='NotDefault' | Locked='NotDefault' | Left=2835 | Top=1363 | Width=4804 | Height=396
+  [Label] Label363 <visible> Caption='Project :\\012' | Left=108 | Top=1879 | Width=2724 | Height=396
+  [Label] Label364 <visible> Caption='المشروع :' | Left=7656 | Top=1879 | Width=3000 | Height=396
+  [ComboBox] Combo365 <visible> ControlSource='=[Forms]![SallesInvoice]![notes1]' | RowSource='SELECT [tb-Shopes].id, [tb-Shopes].NameTProject FROM [tb-Shopes]; ' | RowSourceType='Table/Query' | ColumnCount=2 | ColumnWidths=0 | Enabled='NotDefault' | Locked='NotDefault' | Left=2835 | Top=1879 | Width=4804 | Height=396 | TabIndex=3
+[Section] Detail <visible> Height=2012 | CanGrow='NotDefault' | KeepTogether='NotDefault'
+  [Subform] استعلام_فاتوره_مبيعات_تفاصيل subreport <visible> SourceObject='Report.HelpSaSubreport' | LinkChildFields='inv_id' | LinkMasterFields='id' | Left=62 | Width=10884 | Height=227
+  [TextBox] txtdollar <visible> ControlSource='=[Forms]![SallesInvoice]![txtdollar]' | DefaultValue=0 | Format='Standard' | Enabled='NotDefault' | Locked='NotDefault' | Left=3398 | Top=336 | Width=3798 | Height=495 | TabIndex=1
+  [Label] lbltotal1 <visible> Caption='Total\\012' | Left=120 | Top=337 | Width=3276 | Height=496
+  [TextBox] total12 <HIDDEN> ControlSource='=[استعلام_فاتوره_مبيعات_تفاصيل subreport].[Report]![totalall]' | Left=8787 | Top=1757 | Width=342 | Height=255 | TabIndex=2
+  [Label] Label345 <visible> Caption='الإجمالى\\012' | Left=7200 | Top=337 | Width=3456 | Height=496
+[PageFooter] PageFooterSection <visible> Height=0
+[FormFooter] ReportFooter <visible> Height=0 | KeepTogether='NotDefault'

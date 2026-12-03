@@ -1,0 +1,33 @@
+Option Compare Database
+
+Public Function BackUp()
+Dim MyPath As String, math1 As String, math2 As String
+    math1 = CurrentProject.Path
+    math2 = math1 & "\Mydatabase"
+    MyPath = math2 & "\BackUp"
+On Error GoTo MyErr
+    Dim OldFile, DBwithEXT, DBwithoutEXT, NewFile, CopyMyDB, TypeApp
+        OldFile = CurrentDb.Name
+        DBwithEXT = Dir(OldFile)
+    If Right(DBwithEXT, 5) = "accdb" Then
+            DBwithoutEXT = Left(DBwithEXT, Len(DBwithEXT) - 6)
+            TypeApp = ".Accdb"
+   ElseIf Right(DBwithEXT, 5) = "accde" Then
+            DBwithoutEXT = Left(DBwithEXT, Len(DBwithEXT) - 6)
+            TypeApp = ".Accde"
+         
+   ElseIf Right(DBwithEXT, 3) = "Mdb" Then
+            DBwithoutEXT = Left(DBwithEXT, Len(DBwithEXT) - 4)
+            TypeApp = ".Mdb"
+    End If
+    If Dir(math2, vbDirectory) = "" Then MkDir math2
+    If Dir(MyPath, vbDirectory) = "" Then MkDir MyPath
+        NewFile = MyPath & "\" & DBwithoutEXT & "-" & Format(Now, "yyyy-mm-dd-Hh-Nn-Ss") & TypeApp
+        CopyMyDB = "cmd.exe /C copy " & """" & OldFile & """" & " " & """" & NewFile & """"
+        Shell CopyMyDB, 0
+MyErr:
+    If Err.number <> 0 Then
+        MsgBox Err.number & " - " & Err.Description
+    End If
+
+End Function

@@ -1,0 +1,21 @@
+=== REPORT data ===
+PROPS: Caption='بيانات الموظفين' | RecordSource='Data' | DefaultView=0 | PopUp='NotDefault' | Left=3852 | Top=3240 | Width=15817
+[FormHeader] ReportHeader <visible> Height=1701 | CanGrow='NotDefault' | KeepTogether='NotDefault'
+  [Label] Auto_Header0 <visible> Caption='بيانات الموظفين الغير نشطين' | Left=5963 | Top=479 | Width=4012 | Height=660
+  [OptionGroup] إطار86 <visible> Left=5725 | Top=340 | Width=4489 | Height=907
+[PageHeader] PageHeaderSection <visible> Height=381
+  [Label] Label2 <visible> Caption='م' | Left=15093 | Width=663 | Height=381
+  [Label] Label159 <visible> Caption='إسم الموظف' | Left=10097 | Width=5010 | Height=381
+  [Label] Label167 <visible> Caption='الجنسيه' | Left=5326 | Width=2142 | Height=381
+  [Label] Label175 <visible> Caption='المهنة' | Left=7483 | Width=2586 | Height=381
+  [Label] Label178 <visible> Caption='القسم' | Left=2226 | Width=3103 | Height=381
+  [Label] Label179 <visible> Caption='الجوال' | Width=2238 | Height=381
+[Section] Detail <visible> Height=345 | CanGrow='NotDefault' | KeepTogether='NotDefault'
+  [TextBox] cr <visible> ControlSource='=1' | Format='General Number' | Left=15093 | Width=663 | Height=345 | RunningSum=2
+  [TextBox] Text160 <visible> ControlSource='NAME123' | Format='Standard' | Left=10097 | Width=5011 | Height=345 | TabIndex=3
+  [ComboBox] Text168 <visible> ControlSource='ginsia-id' | RowSource='SELECT TBginsia.id, TBginsia.GinsiaT FROM TBginsia; ' | RowSourceType='Table/Query' | Format='Standard' | ColumnCount=2 | ColumnWidths=0 | Left=5326 | Width=2143 | Height=345 | TabIndex=4
+  [ComboBox] Text176 <visible> ControlSource='mehna-id' | RowSource='SELECT TBJop.id, TBJop.JoNA FROM TBJop; ' | RowSourceType='Table/Query' | Format='Standard' | ColumnCount=2 | ColumnWidths=0 | Left=7483 | Width=2587 | Height=345 | TabIndex=5
+  [ComboBox] Text182 <visible> ControlSource='Dept-id' | RowSource='SELECT TBDepart.id, TBDepart.departMent FROM TBDepart; ' | RowSourceType='Table/Query' | Format='Standard' | ColumnCount=2 | ColumnWidths=0 | Left=2226 | Width=3103 | Height=345 | TabIndex=2
+  [TextBox] Text183 <visible> ControlSource='phone' | Format='hh:nn:ss' | Width=2239 | Height=345 | TabIndex=1
+[PageFooter] PageFooterSection <visible> Height=0
+[FormFooter] ReportFooter <visible> Height=0 | CanGrow='NotDefault' | KeepTogether='NotDefault'

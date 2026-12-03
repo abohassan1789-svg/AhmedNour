@@ -1,0 +1,17 @@
+=== FORM QTransf ===
+PROPS: RecordSource='QTransf' | DefaultView=2 | AllowAdditions='NotDefault' | AllowDeletions='NotDefault' | Left=-2280 | Top=2415 | Width=11966
+[FormHeader] FormHeader <visible> Height=544
+  [Image] Auto_Logo0 <visible> Left=300 | Top=60 | Width=684 | Height=460
+  [Label] Auto_Header0 <visible> Caption='QTransf' | Left=1044 | Top=60 | Width=9168 | Height=460
+[Section] Detail <visible> Height=3571
+  [TextBox] id <visible> ControlSource='id' | Left=1668 | Top=336 | Width=10260 | Height=348 | OnGotFocus='[Event Procedure]' | OnClick='[Event Procedure]'
+    [Label] Label0 <visible> Caption='id' | Left=336 | Top=336 | Width=1260 | Height=348
+  [TextBox] ScanCode <visible> ControlSource='ScanCode' | Left=1668 | Top=876 | Width=10260 | Height=348 | TabIndex=1
+    [Label] Label3 <visible> Caption='الرقم الوظيفي' | Left=336 | Top=876 | Width=1260 | Height=348
+  [TextBox] NAME123 <visible> ControlSource='NAME123' | Left=1668 | Top=1416 | Width=10260 | Height=576 | TabIndex=2
+    [Label] Label6 <visible> Caption='اسم الموظف' | Left=336 | Top=1416 | Width=1260 | Height=576
+  [ComboBox] Dept-id <visible> ControlSource='=[Forms]![FTransFer]![z1]' | RowSource='SELECT TBDepart.id, TBDepart.departMent FROM TBDepart; ' | RowSourceType='Table/Query' | ColumnCount=2 | ColumnWidths=0 | Left=1668 | Top=2184 | Width=10260 | Height=348 | TabIndex=3 | AfterUpdate='[Event Procedure]'
+    [Label] Label9 <visible> Caption='تجريب' | Left=336 | Top=2184 | Width=1260 | Height=348
+  [ComboBox] x1 <visible> ControlSource='Halt' | RowSourceType='Value List' | DefaultValue='=[Forms]![FTransFer]![z1]' | Left=1668 | Top=2640 | Width=10260 | Height=348 | TabIndex=4 | AfterUpdate='[Event Procedure]'
+    [Label] Label15 <visible> Caption='حالة الموظف' | Left=336 | Top=2640 | Width=1260 | Height=348
+[FormFooter] FormFooter <visible> Height=0

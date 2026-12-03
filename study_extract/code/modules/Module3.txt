@@ -1,0 +1,43 @@
+Option Compare Database
+
+Sub CaptureScreenAndSave()
+    Dim folderPath As String
+    Dim imgPath As String
+    Dim command As String
+    Dim fso As Object
+
+    ' تحديد مسار الحفظ
+    folderPath = CurrentProject.Path & "\bills"
+
+    ' إنشاء كائن FileSystemObject للتحقق من وجود الملف
+    Set fso = CreateObject("Scripting.FileSystemObject")
+
+    ' التحقق من وجود المجلد، وإن لم يكن موجودًا يتم إنشاؤه
+    If Dir(folderPath, vbDirectory) = "" Then
+        MkDir folderPath
+    End If
+
+    ' تحديد اسم الملف
+    imgPath = folderPath & "\screenshot_" & Format(Now, "yyyymmdd_hhnnss") & ".png"
+
+    ' تشغيل أمر PowerShell لأخذ لقطة شاشة وحفظها تلقائيًا
+    command = "powershell -command ""[void] [System.Reflection.Assembly]::LoadWithPartialName('System.Windows.Forms'); " & _
+              "$img = New-Object System.Drawing.Bitmap([System.Windows.Forms.Screen]::PrimaryScreen.Bounds.Width, [System.Windows.Forms.Screen]::PrimaryScreen.Bounds.Height); " & _
+              "$graphics = [System.Drawing.Graphics]::FromImage($img); " & _
+              "$graphics.CopyFromScreen([System.Drawing.Point]::Empty, [System.Drawing.Point]::Empty, $img.Size); " & _
+              "$img.Save('" & imgPath & "', [System.Drawing.Imaging.ImageFormat]::Png);"""
+
+    ' تشغيل الأمر في الخلفية
+    Shell command, vbHide
+
+    ' انتظار حفظ الملف قبل عرض الرسالة
+    Do While Not fso.FileExists(imgPath)
+        DoEvents ' السماح للنظام بإتمام العملية
+    Loop
+
+    ' إبلاغ المستخدم بنجاح العملية
+    MsgBox "تم التقاط الشاشة وحفظها بنجاح في: " & vbCrLf & imgPath, vbInformation, "لقطة شاشة"
+
+    ' تنظيف الذاكرة
+    Set fso = Nothing
+End Sub

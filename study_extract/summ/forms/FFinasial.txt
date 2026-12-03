@@ -1,0 +1,61 @@
+=== FORM FFinasial ===
+PROPS: Caption='البنك' | RecordSource='SELECT TbFinansial.* FROM TbFinansial WHERE (((TbFinansial.NProj)=Forms!FFinasial!sr2 Or Forms!FFinasial!sr2 Is Null) And ((TbFinansial.Data123)=Forms!FFinasial!sr3 Or Forms!FFinasial!sr3 Is Null)) ORDER BY TbFinansial.id; ' | DefaultView=0 | PopUp='NotDefault' | Left=3384 | Top=3240 | Width=14400 | OnTimer='[Event Procedure]'
+[FormHeader] FormHeader <visible> Height=0 | CanGrow='NotDefault'
+[Section] Detail <visible> Height=8503 | CanGrow='NotDefault'
+  [Label] Label325 <visible> Caption='البنك' | Left=5782 | Top=339 | Width=3885 | Height=513
+  [Rectangle] Box447 <visible> Left=681 | Top=56 | Width=13507 | Height=961
+  [Rectangle] Box448 <visible> Left=5555 | Top=226 | Width=4195 | Height=676
+  [CommandButton] Command273 <visible> Caption='نتيجة البحث' | Left=1128 | Top=3732 | Width=4989 | Height=510 | TabIndex=10 | OnClick='[Event Procedure]'
+  [CommandButton] Command515 <visible> Caption=' السابق' | Left=3288 | Top=4863 | Width=915 | Height=390 | TabIndex=11
+  [CommandButton] Command448 <visible> Caption=' الأخير' | Left=2267 | Top=4863 | Width=870 | Height=390 | TabIndex=12
+  [ComboBox] sr2 <visible> RowSource='SELECT [tb-Shopes].id, [tb-Shopes].NameTProject FROM [tb-Shopes]; ' | RowSourceType='Table/Query' | ColumnCount=2 | ColumnWidths=0 | Left=1128 | Top=1857 | Width=4989 | Height=389 | TabIndex=13
+  [CommandButton] Command514 <visible> Caption=' التالي' | Left=3287 | Top=4352 | Width=915 | Height=390 | TabIndex=14
+  [CommandButton] Command447 <visible> Caption=' الأول' | Left=2267 | Top=4352 | Width=870 | Height=390 | TabIndex=15
+  [Label] Label272 <visible> Caption='اسم المشروع' | Left=1128 | Top=1406 | Width=4989 | Height=405
+  [Label] Label442 <HIDDEN> Caption='رقم السجل' | Left=2347 | Top=5939 | Width=1864 | Height=393
+  [CommandButton] btnNew <visible> Caption='جديد' | Left=11240 | Top=7492 | Width=1057 | Height=498 | TabIndex=20 | OnClick='[Event Procedure]'
+  [CommandButton] btnSave <visible> Caption='حفظ' | Enabled='NotDefault' | Left=10080 | Top=7488 | Width=1045 | Height=510 | TabIndex=19 | OnClick='[Event Procedure]'
+  [CommandButton] BtnUndo <visible> Caption='رجوع ' | Enabled='NotDefault' | Left=8946 | Top=7488 | Width=1045 | Height=510 | TabIndex=18 | OnClick='[Event Procedure]'
+  [CommandButton] btnEDIT <visible> Caption='تعديل' | Left=7812 | Top=7488 | Width=1045 | Height=510 | TabIndex=17 | OnClick='[Event Procedure]'
+  [CommandButton] Command176 <visible> Caption='حذف' | Left=6624 | Top=7492 | Width=1045 | Height=510 | TabIndex=16 | OnClick='[Event Procedure]'
+  [Label] Label283 <HIDDEN> Caption='ملاحظات' | Left=1888 | Top=6619 | Width=1864 | Height=405
+  [Label] Label9 <visible> Caption='التاريخ' | Left=12155 | Top=2328 | Width=1852 | Height=405
+  [TextBox] z1 <visible> ControlSource='Data123' | DefaultValue='Date()' | Enabled='NotDefault' | Locked='NotDefault' | Left=6791 | Top=2328 | Width=5170 | Height=405
+  [Label] Label3 <visible> Caption='رقم' | Left=12155 | Top=1814 | Width=1852 | Height=405
+  [TextBox] t11 <visible> ControlSource='id' | Enabled='NotDefault' | Locked='NotDefault' | Left=10202 | Top=1814 | Width=1772 | Height=405 | TabIndex=21
+  [Label] Label322 <visible> Caption='البيانات' | Left=10203 | Top=1299 | Width=3796 | Height=405
+  [Rectangle] Box341 <visible> Left=681 | Top=1236 | Width=13507 | Height=6987
+  [TextBox] code <HIDDEN> ControlSource='id' | Enabled='NotDefault' | Locked='NotDefault' | Left=8072 | Top=1474 | Width=1700 | Height=405 | TabIndex=22
+  [Rectangle] Box518 <visible> Left=6248 | Top=1236 | Width=56 | Height=6986
+  [Label] Label530 <HIDDEN> Caption='CUstomer Name' | Left=3401 | Top=6449 | Width=944 | Height=405
+  [Label] Label532 <visible> Caption='المبلغ' | Left=8673 | Top=2833 | Width=916 | Height=393
+  [TextBox] z3 <visible> ControlSource='Amount' | Format='Standard' | Enabled='NotDefault' | Locked='NotDefault' | Left=6778 | Top=2831 | Width=1834 | Height=393 | TabIndex=2
+  [Label] Label538 <HIDDEN> Caption='الدولة' | Left=3134 | Top=6903 | Width=1852 | Height=405
+  [Label] Label540 <visible> Caption='اسم المقاول' | Left=12671 | Top=4320 | Width=1336 | Height=393
+  [CommandButton] Command542 <HIDDEN> Caption='ارسال رسال عن طريق الواتس' | Left=4932 | Top=4875 | Width=685 | Height=510 | TabIndex=23
+  [ComboBox] sr3 <visible> RowSource='SELECT TbFinansial.Data123 FROM TbFinansial GROUP BY TbFinansial.Data123; ' | RowSourceType='Table/Query' | Left=1128 | Top=2817 | Width=4989 | Height=389 | TabIndex=24
+  [Label] Label544 <visible> Caption='التاريخ' | Left=1128 | Top=2366 | Width=4989 | Height=405
+  [ComboBox] z5 <visible> ControlSource='NEng' | RowSource='SELECT TbAgent.id, TbAgent.AgentName FROM TbAgent; ' | RowSourceType='Table/Query' | ColumnCount=2 | ColumnWidths=0 | Enabled='NotDefault' | Locked='NotDefault' | Left=6768 | Top=4320 | Width=5758 | Height=393 | TabIndex=4
+  [CheckBox] h1 <HIDDEN> ControlSource='=[Forms]![Main]![h1]' | DefaultValue='False' | Left=5659 | Top=5714 | TabIndex=25
+    [Label] Label125 <HIDDEN> Caption='تعديل' | Left=4426 | Top=5669 | Width=1175 | Height=315
+  [CheckBox] h2 <HIDDEN> ControlSource='=[Forms]![Main]![h2]' | DefaultValue='False' | Left=4124 | Top=5714 | TabIndex=26
+    [Label] Label127 <HIDDEN> Caption='حذف' | Left=2891 | Top=5669 | Width=1175 | Height=315
+  [CommandButton] Command354 <HIDDEN> Caption='ATTACHE PDF' | Width=1873 | Height=510 | TabIndex=27
+  [TextBox] x2 <HIDDEN> Enabled='NotDefault' | Locked='NotDefault' | Left=9240 | Top=113 | Width=4687 | Height=405 | TabIndex=28
+  [Label] Label547 <visible> Caption='اسم المشروع' | Left=12671 | Top=3312 | Width=1336 | Height=393
+  [ComboBox] z4 <visible> ControlSource='NProj' | RowSource='SELECT [tb-Shopes].id, [tb-Shopes].NameTProject FROM [tb-Shopes]; ' | RowSourceType='Table/Query' | ColumnCount=2 | ColumnWidths=0 | Enabled='NotDefault' | Locked='NotDefault' | Left=6768 | Top=3312 | Width=5758 | Height=392 | TabIndex=3 | AfterUpdate='[Event Procedure]'
+  [Label] Label550 <visible> Caption='رقم الشيك' | Left=12671 | Top=2831 | Width=1336 | Height=405
+  [TextBox] z2 <visible> ControlSource='NumChique' | Enabled='NotDefault' | Locked='NotDefault' | Left=9648 | Top=2831 | Width=2878 | Height=405 | TabIndex=1
+  [Label] Label552 <visible> Caption='اسم المورد' | Left=12671 | Top=5328 | Width=1336 | Height=393
+  [ComboBox] z6 <visible> ControlSource='Nsupplier' | RowSource='SELECT supplier.id, supplier.companyname FROM supplier; ' | RowSourceType='Table/Query' | ColumnCount=2 | ColumnWidths=0 | Enabled='NotDefault' | Locked='NotDefault' | Left=6768 | Top=5328 | Width=5758 | Height=393 | TabIndex=6
+  [Label] Label554 <visible> Caption='بيان الحركة' | Left=12671 | Top=6327 | Width=1336 | Height=393
+  [Label] Label556 <visible> Caption='عامل الشركة' | Left=12671 | Top=5823 | Width=1336 | Height=393
+  [ComboBox] z8 <visible> ControlSource='N3amel' | RowSource='SELECT TBemp.id, TBemp.NameEmp FROM TBemp; ' | RowSourceType='Table/Query' | ColumnCount=2 | ColumnWidths=0 | Enabled='NotDefault' | Locked='NotDefault' | Left=6768 | Top=5823 | Width=5758 | Height=393 | TabIndex=7
+  [TextBox] z7 <visible> ControlSource='bian' | Format='Standard' | Enabled='NotDefault' | Locked='NotDefault' | Left=6768 | Top=6327 | Width=5758 | Height=393 | TabIndex=8
+  [CheckBox] z9 <visible> ControlSource='Masrofat' | DefaultValue='True' | Left=8145 | Top=1917 | TabIndex=9
+    [Label] Label559 <visible> Caption='مصروف' | Left=6791 | Top=1872 | Width=1175 | Height=315
+  [Label] Label560 <visible> Caption='اسم العميل' | Left=12671 | Top=3825 | Width=1336 | Height=393
+  [ComboBox] z11 <visible> ControlSource='cusName2' | RowSource='SELECT TCustomer.id, TCustomer.CustomerN FROM TCustomer; ' | RowSourceType='Table/Query' | ColumnCount=2 | ColumnWidths=0 | Enabled='NotDefault' | Locked='NotDefault' | Left=6768 | Top=3825 | Width=5758 | Height=392 | TabIndex=29
+  [Label] Label562 <visible> Caption='اسم العامل' | Left=12671 | Top=4833 | Width=1336 | Height=393
+  [ComboBox] x4 <visible> ControlSource='N3amelHis' | RowSource='SELECT TbWORKER.id, TbWORKER.CustomerN FROM TbWORKER; ' | RowSourceType='Table/Query' | ColumnCount=2 | ColumnWidths=0 | Left=6768 | Top=4833 | Width=5758 | Height=393 | TabIndex=5
+[FormFooter] FormFooter <visible> Height=0

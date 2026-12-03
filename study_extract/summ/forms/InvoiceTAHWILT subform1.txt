@@ -1,0 +1,25 @@
+=== FORM InvoiceTAHWILT subform1 ===
+PROPS: Caption='فاتوره مشتريات تفصيل subform' | RecordSource='TAHWILData' | Width=13680 | BeforeUpdate='[Event Procedure]' | OnError='[Event Procedure]'
+[FormHeader] FormHeader <visible> Height=566
+  [Label] total_Label <visible> Caption='إجمالي ' | Left=864 | Top=60 | Width=1725 | Height=360
+  [Label] price1_Label <visible> Caption='السعر' | Left=2730 | Top=60 | Width=1971 | Height=360
+  [Label] unitname_Label <HIDDEN> Caption='نوع الصنف' | Left=873 | Top=60 | Width=0 | Height=360
+  [Label] Label229 <HIDDEN> Caption='اسم الصنف' | Top=60 | Width=0 | Height=360
+  [Label] Label332 <visible> Caption='حذف ' | Top=60 | Width=720 | Height=360
+  [Label] quantity_Label <visible> Caption='الكميه' | Left=4822 | Top=61 | Width=1359 | Height=360
+  [Label] item_id_Label <visible> Caption='رقم الصنف' | Left=8323 | Top=62 | Width=5211 | Height=360
+  [Label] Label334 <visible> Caption='الوحدة' | Left=6295 | Top=62 | Width=1923 | Height=360
+[Section] Detail <visible> Height=564
+  [TextBox] id <HIDDEN> ControlSource='id' | Left=291 | Top=86 | Width=300 | Height=420 | TabIndex=6 | OnClick='[Event Procedure]'
+  [TextBox] unitname <HIDDEN> ControlSource='unit' | Enabled='NotDefault' | Locked='NotDefault' | Left=873 | Top=86 | Width=0 | Height=285 | TabIndex=8
+  [TextBox] price <visible> ControlSource='price' | Format='Standard' | Left=2730 | Top=86 | Width=1971 | Height=420 | TabIndex=3 | AfterUpdate='[Event Procedure]'
+  [TextBox] total <visible> ControlSource='total' | Format='Standard' | Left=864 | Top=86 | Width=1725 | Height=420 | TabIndex=4
+  [TextBox] notes <HIDDEN> ControlSource='notes' | Left=723 | Top=86 | Width=150 | Height=285 | TabIndex=9
+  [TextBox] mat1 <HIDDEN> ControlSource='matrialname' | Format='General Number' | Top=144 | Width=0 | Height=420 | TabIndex=7
+  [TextBox] Text333 <visible> DefaultValue='"حذف"' | Top=86 | Width=720 | Height=420 | TabIndex=5 | OnClick='[Event Procedure]'
+  [TextBox] quantity <visible> ControlSource='quantity' | Left=4822 | Top=87 | Width=1359 | Height=420 | TabIndex=2
+  [ComboBox] a <visible> ControlSource='item_id' | RowSource='SELECT [Q-store5].code_id, [Q-store5].matrialname FROM [Q-store5] WHERE ((([Q-store5].TypeShop)=[Forms]![FTAHWIL1]![txtcompanyname])); ' | RowSourceType='Table/Query' | ColumnCount=2 | ColumnWidths=0 | Left=8350 | Top=88 | Width=5166 | Height=420 | AfterUpdate='[Event Procedure]' | OnDblClick='[Event Procedure]' | OnGotFocus='[Event Procedure]'
+  [TextBox] Text335 <visible> ControlSource='unit' | Left=6295 | Top=88 | Width=1923 | Height=420 | TabIndex=1
+[FormFooter] FormFooter <visible> Height=0
+  [TextBox] itemcount <HIDDEN> ControlSource='=Count([inv_id])' | Left=13197 | Width=45 | Height=0
+  [TextBox] totalall <HIDDEN> ControlSource='=Sum([total])' | Format='General Number' | Left=13533 | Width=0 | Height=0 | TabIndex=1

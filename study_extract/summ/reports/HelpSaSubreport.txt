@@ -1,0 +1,21 @@
+=== REPORT HelpSaSubreport ===
+PROPS: Caption='استعلام_فاتوره_مبيعات_تفاصيل subreport' | RecordSource='Q_saalesData' | DefaultView=0 | Width=10606
+[FormHeader] ReportHeader <visible> Height=621 | KeepTogether='NotDefault'
+  [Label] Label107 <visible> Caption='الاجمالي  SubTotal' | Width=1325 | Height=621
+  [Label] Label106 <visible> Caption='السعر  Price' | Left=1320 | Width=1296 | Height=621
+  [Label] Label104 <visible> Caption='الكميه  Quantity' | Left=2617 | Width=1198 | Height=621
+  [Label] Label114 <visible> Caption='البيان  Description' | Left=3846 | Width=6187 | Height=621
+  [Label] Label118 <visible> Caption='م No' | Left=10032 | Width=574 | Height=621
+[PageHeader] PageHeaderSection <visible> Height=0
+[Section] Detail <visible> Height=456 | CanGrow='NotDefault' | KeepTogether='NotDefault'
+  [TextBox] price <visible> ControlSource='price' | Format='Standard' | Left=1320 | Width=1296 | Height=441
+  [TextBox] quantity <visible> ControlSource='quantity' | Format='Standard' | Left=2618 | Width=1197 | Height=441 | TabIndex=1
+  [TextBox] txttot <visible> ControlSource='total' | Format='Standard' | Width=1325 | Height=441 | TabIndex=2
+  [TextBox] Text98 <HIDDEN> ControlSource='inv_id' | Left=8392 | Width=1452 | Height=456 | TabIndex=4
+  [TextBox] Text99 <HIDDEN> ControlSource='id' | Left=3866 | Width=4116 | Height=456 | TabIndex=5 | RunningSum=2
+  [TextBox] Text115 <visible> ControlSource='item_id' | Format='General Number' | Left=3846 | Width=6187 | Height=442 | TabIndex=3
+  [TextBox] Text119 <visible> ControlSource='=1' | Format='General Number' | Left=10033 | Width=573 | Height=441 | TabIndex=6 | RunningSum=2
+[PageFooter] PageFooterSection <visible> Height=0
+[FormFooter] ReportFooter <visible> Height=0 | KeepTogether='NotDefault'
+  [TextBox] totalall <HIDDEN> ControlSource='=Sum([quantity]*[price])' | Format='General Number' | Left=739 | Width=0 | Height=0
+  [TextBox] t22 <HIDDEN> ControlSource='=Sum([quantity])' | Format='General Number' | Left=7655 | Width=75 | Height=0 | TabIndex=1

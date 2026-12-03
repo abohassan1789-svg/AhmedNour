@@ -1,0 +1,101 @@
+=== FORM UsersAdd ===
+PROPS: Caption='المستخدمين' | RecordSource='SELECT user.* FROM [user] WHERE (((user.User_Name)=Forms!UsersAdd!sr1)) Or (((Forms!UsersAdd!sr1) Is Null)); ' | DefaultView=0 | PopUp='NotDefault' | Left=3372 | Top=3240 | Width=16899
+[FormHeader] FormHeader <visible> Height=579
+  [Label] Label2 <visible> Caption='المستخدمين' | Left=5896 | Top=113 | Width=2775 | Height=435
+  [CommandButton] btnexit <visible> Caption='Command5' | ControlTipText='Close Form' | Width=576 | Height=576 | OnClick='[Event Procedure]'
+[Section] Detail <visible> Height=5817
+  [TextBox] txtuser <visible> ControlSource='User_Name' | Enabled='NotDefault' | Locked='NotDefault' | Left=12522 | Top=144 | Width=2655 | Height=315
+    [Label] Label1 <visible> Caption='إسم المستخدم' | Left=15372 | Top=144 | Width=1275 | Height=315
+  [TextBox] txtpass <visible> ControlSource='Password' | InputMask='Password' | Enabled='NotDefault' | Locked='NotDefault' | Left=12522 | Top=579 | Width=2655 | Height=315 | TabIndex=1
+    [Label] Label7 <visible> Caption='كلمه السر' | Left=15372 | Top=579 | Width=1275 | Height=315
+  [CheckBox] showpass <visible> DefaultValue='False' | Left=12027 | Top=699 | TabIndex=2 | OnClick='[Event Procedure]'
+    [Label] Label9 <visible> Caption='رؤيه كلمه المرور' | Left=10002 | Top=639 | Width=1965 | Height=315
+  [CheckBox] t1 <visible> ControlSource='t1' | DefaultValue='False' | Left=16203 | Top=1618 | TabIndex=3
+    [Label] Label13 <visible> Caption='المشاريع' | Left=13038 | Top=1573 | Width=3107 | Height=315
+  [CheckBox] t2 <visible> ControlSource='t2' | DefaultValue='False' | Left=16203 | Top=2068 | Width=261 | TabIndex=4
+    [Label] Label15 <visible> Caption='وحدات المشروع' | Left=13038 | Top=2038 | Width=3107 | Height=315
+  [TextBox] txt2 <HIDDEN> ControlSource='=[Forms]![Main]![Txt1]' | Enabled='NotDefault' | Locked='NotDefault' | Left=743 | Top=4741 | Width=2655 | Height=315 | TabIndex=5
+  [CheckBox] t3 <visible> ControlSource='t3' | DefaultValue='False' | Left=16203 | Top=2503 | Width=261 | TabIndex=6
+    [Label] Label54 <visible> Caption='أصناف المقاولات' | Left=13038 | Top=2473 | Width=3107 | Height=315
+  [CheckBox] t4 <visible> ControlSource='t4' | DefaultValue='False' | Left=16203 | Top=2953 | TabIndex=7
+    [Label] Label56 <visible> Caption='أصناف المشتريات' | Left=13038 | Top=2908 | Width=3107 | Height=315
+  [CheckBox] t5 <visible> ControlSource='t5' | DefaultValue='False' | Left=16203 | Top=3403 | Width=261 | TabIndex=8
+    [Label] Label58 <visible> Caption='العملاء' | Left=13038 | Top=3373 | Width=3107 | Height=315
+  [CheckBox] t6 <visible> ControlSource='t6' | DefaultValue='False' | Left=16203 | Top=3821 | Width=261 | TabIndex=9
+    [Label] Label60 <visible> Caption='الموردين' | Left=13038 | Top=3791 | Width=3107 | Height=315
+  [CheckBox] t8 <visible> ControlSource='t12' | DefaultValue='False' | Left=10139 | Top=1618 | TabIndex=10
+    [Label] Label62 <visible> Caption='أقساط العملاء' | Left=6974 | Top=1573 | Width=3107 | Height=315
+  [CheckBox] t9 <visible> ControlSource='t13' | DefaultValue='False' | Left=10139 | Top=2068 | Width=261 | TabIndex=11
+    [Label] Label64 <visible> Caption='دفعات المقاولين' | Left=6974 | Top=2038 | Width=3107 | Height=315
+  [CheckBox] t10 <visible> ControlSource='t14' | DefaultValue='False' | Left=10139 | Top=2503 | Width=261 | TabIndex=12
+    [Label] Label66 <visible> Caption='مدفوعات الموردين' | Left=6974 | Top=2473 | Width=3107 | Height=315
+  [CheckBox] t11 <visible> ControlSource='t12' | DefaultValue='False' | Left=2490 | Width=0 | Height=0 | TabIndex=13
+    [Label] Label70 <visible> Caption='شيكات المزودين' | Left=2490 | Width=0 | Height=0
+  [CheckBox] t12 <visible> ControlSource='t13' | DefaultValue='False' | Left=2490 | Width=0 | Height=0 | TabIndex=14
+    [Label] Label72 <visible> Caption='تقرير شيكات الزبائن' | Left=2490 | Width=0 | Height=0
+  [CheckBox] t7 <visible> ControlSource='t7' | DefaultValue='False' | Left=16203 | Top=4273 | Width=261 | TabIndex=15
+    [Label] Label74 <visible> Caption='أنواع المصروفات' | Left=13038 | Top=4243 | Width=3107 | Height=315
+  [CheckBox] t17 <visible> ControlSource='t18' | DefaultValue='False' | Left=2490 | Width=0 | Height=0 | TabIndex=16
+    [Label] Label94 <visible> Caption='شيكات الزبائن' | Left=2490 | Width=0 | Height=0
+  [CheckBox] Check97 <visible> ControlSource='t14' | DefaultValue='False' | Left=2490 | Width=0 | Height=0 | TabIndex=17
+    [Label] Label98 <visible> Caption='تقرير شيكات المزودين' | Left=2490 | Width=0 | Height=0
+  [CheckBox] تدقيق99 <HIDDEN> ControlSource='t12' | DefaultValue='False' | Left=3788 | Top=1575 | TabIndex=18
+    [Label] تسمية100 <HIDDEN> Caption='المستخدمين' | Left=623 | Top=1530 | Width=3107 | Height=315
+  [CheckBox] تدقيق101 <HIDDEN> ControlSource='t13' | DefaultValue='False' | Left=3788 | Top=2025 | Width=261 | TabIndex=19
+    [Label] تسمية102 <HIDDEN> Caption='التقارير' | Left=623 | Top=1995 | Width=3107 | Height=315
+  [CheckBox] t13 <HIDDEN> ControlSource='t8' | DefaultValue='False' | Left=2490 | Width=0 | Height=0 | TabIndex=21
+    [Label] Label104 <HIDDEN> Caption='الخدمات' | Left=2490 | Width=0 | Height=0
+  [ComboBox] type <HIDDEN> ControlSource='type' | RowSourceType='Value List' | Left=5608 | Top=170 | Width=2655 | Height=317 | TabIndex=20
+    [Label] Label106 <HIDDEN> Caption='نوع المستخدم' | Left=8458 | Top=170 | Width=1275 | Height=315
+  [CheckBox] Check107 <HIDDEN> ControlSource='t19' | DefaultValue='False' | Left=2490 | Width=0 | Height=0 | TabIndex=22
+    [Label] Label108 <HIDDEN> Caption='طلب عرض السعر' | Left=2490 | Width=0 | Height=0
+  [CheckBox] Check109 <visible> ControlSource='t15' | DefaultValue='False' | Left=10139 | Top=2953 | Width=261 | TabIndex=23
+    [Label] Label110 <visible> Caption='التقارير' | Left=6974 | Top=2953 | Width=3107 | Height=315
+  [CheckBox] Check111 <visible> ControlSource='t16' | DefaultValue='False' | Left=10139 | Top=3388 | Width=261 | TabIndex=24
+    [Label] Label112 <visible> Caption='ربح الشركة' | Left=6974 | Top=3388 | Width=3107 | Height=315
+  [CheckBox] Check113 <visible> ControlSource='t17' | DefaultValue='False' | Left=10139 | Top=3823 | Width=261 | TabIndex=25
+    [Label] Label114 <visible> Caption='أرباح المشاريع' | Left=6974 | Top=3823 | Width=3107 | Height=315
+  [CheckBox] Check115 <visible> ControlSource='t18' | DefaultValue='False' | Left=10139 | Top=4258 | Width=261 | TabIndex=26
+    [Label] Label116 <visible> Caption='تقرير الأقساط' | Left=6974 | Top=4258 | Width=3107 | Height=315
+  [CheckBox] Check117 <HIDDEN> ControlSource='t19' | DefaultValue='False' | Left=7246 | Top=907 | Width=261 | TabIndex=27
+    [Label] Label118 <HIDDEN> Caption='العهد' | Left=4081 | Top=907 | Width=3107 | Height=315
+  [CheckBox] Check119 <HIDDEN> ControlSource='t26' | DefaultValue='False' | Left=3788 | Top=2460 | Width=261 | TabIndex=28
+    [Label] Label120 <HIDDEN> Caption='الربح' | Left=623 | Top=2430 | Width=3107 | Height=315
+  [CheckBox] Check121 <visible> ControlSource='t8' | DefaultValue='False' | Left=16203 | Top=4708 | Width=261 | TabIndex=29
+    [Label] Label122 <visible> Caption='المقاولين' | Left=13038 | Top=4678 | Width=3107 | Height=315
+  [CheckBox] Check124 <visible> ControlSource='h1' | DefaultValue='False' | Left=16313 | Top=1065 | TabIndex=30
+    [Label] Label125 <visible> Caption='تعديل' | Left=15080 | Top=1020 | Width=1175 | Height=315
+  [CheckBox] Check126 <visible> ControlSource='h2' | DefaultValue='False' | Left=14778 | Top=1065 | TabIndex=31
+    [Label] Label127 <visible> Caption='حذف' | Left=13545 | Top=1020 | Width=1175 | Height=315
+  [CheckBox] Check128 <visible> ControlSource='t9' | DefaultValue='False' | Left=12689 | Top=1575 | TabIndex=32
+    [Label] Label129 <visible> Caption='فاتورة شراء' | Left=10532 | Top=1530 | Width=2099 | Height=315
+  [CheckBox] Check130 <visible> ControlSource='t10' | DefaultValue='False' | Left=12689 | Top=2025 | Width=261 | TabIndex=33
+    [Label] Label131 <visible> Caption='مصروفات' | Left=10532 | Top=1995 | Width=2099 | Height=315
+  [CheckBox] Check132 <visible> ControlSource='t11' | DefaultValue='False' | Left=12689 | Top=2475 | TabIndex=34
+    [Label] Label133 <visible> Caption='حساب المقاولين' | Left=10532 | Top=2430 | Width=2099 | Height=315
+  [CheckBox] Check148 <HIDDEN> ControlSource='t34' | DefaultValue='False' | Left=3716 | Top=2936 | Width=249 | TabIndex=35
+    [Label] Label149 <HIDDEN> Caption='كشف حساب موظف' | Left=623 | Top=2892 | Width=3107 | Height=315
+  [CheckBox] Check150 <visible> ControlSource='t19' | DefaultValue='False' | Left=6517 | Top=1575 | TabIndex=36
+    [Label] Label151 <visible> Caption='المستخدمين' | Left=4264 | Top=1530 | Width=2195 | Height=315
+  [CheckBox] Check152 <HIDDEN> ControlSource='t19' | DefaultValue='False' | Left=6517 | Top=2025 | Width=261 | TabIndex=37
+    [Label] Label153 <HIDDEN> Caption='المستخدمين' | Left=4264 | Top=1995 | Width=2195 | Height=315
+  [CheckBox] Check154 <HIDDEN> ControlSource='t53' | DefaultValue='False' | Left=6517 | Top=2460 | Width=261 | TabIndex=38
+    [Label] Label155 <HIDDEN> Caption='شيكات الموردين' | Left=4264 | Top=2430 | Width=2195 | Height=315
+  [CheckBox] Check156 <HIDDEN> ControlSource='t54' | DefaultValue='False' | Left=6517 | Top=2910 | Width=261 | TabIndex=39
+    [Label] Label157 <HIDDEN> Caption='تقرير شيكات العملاء' | Left=4264 | Top=2910 | Width=2195 | Height=315
+  [CheckBox] Check158 <HIDDEN> ControlSource='t55' | DefaultValue='False' | Left=6517 | Top=3345 | Width=261 | TabIndex=40
+    [Label] Label159 <HIDDEN> Caption='تقرير شيكات الموردين' | Left=4264 | Top=3345 | Width=2195 | Height=315
+[FormFooter] FormFooter <visible> Height=2085
+  [CommandButton] Command447 <visible> Caption=' الاخير' | Left=11674 | Top=1669 | Width=1050 | Height=390
+  [CommandButton] Command448 <visible> Caption=' الاول              ' | Left=13999 | Top=1654 | Width=870 | Height=390 | TabIndex=1
+  [CommandButton] Command514 <visible> Caption=' السابق' | Left=12859 | Top=1669 | Width=1050 | Height=390 | TabIndex=2
+  [CommandButton] Command515 <visible> Caption=' التالي             ' | Left=15019 | Top=1654 | Width=915 | Height=390 | TabIndex=3
+  [ComboBox] sr1 <visible> RowSource='SELECT user.User_Name FROM [user] GROUP BY user.User_Name; ' | RowSourceType='Table/Query' | Left=11728 | Top=1000 | Width=3045 | Height=315 | TabIndex=4 | AfterUpdate='[Event Procedure]'
+  [Label] Label240 <visible> Caption='إسم المستخدم' | Left=14974 | Top=980 | Width=1410 | Height=345
+  [Label] Label249 <visible> Caption='البحث' | Left=13402 | Top=340 | Width=2895 | Height=435
+  [OptionGroup] Frame250 <visible> Left=453 | Width=16446 | Height=53 | TabIndex=5
+  [CommandButton] btnsavecat <visible> Caption='حفظ' | ControlTipText='Save Record' | Enabled='NotDefault' | Left=3230 | Top=226 | Width=1161 | Height=546 | TabIndex=6 | OnClick='[Event Procedure]'
+  [CommandButton] btnundocat <visible> Caption='رجوع' | ControlTipText='Undo Record' | Enabled='NotDefault' | Left=680 | Top=226 | Width=1162 | Height=546 | TabIndex=7 | OnClick='[Event Procedure]'
+  [CommandButton] new <visible> Caption='جديد' | ControlTipText='Save Record' | Left=4475 | Top=226 | Width=1161 | Height=546 | TabIndex=8 | OnClick='[Event Procedure]'
+  [CommandButton] edit <visible> Caption='تعديل' | ControlTipText='Save Record' | Left=1985 | Top=226 | Width=1161 | Height=546 | TabIndex=9 | OnClick='[Event Procedure]'
+  [CommandButton] Command50 <visible> Caption='حذف' | ControlTipText='Save Record' | Left=4422 | Top=963 | Width=1161 | Height=546 | TabIndex=10 | OnClick='[Event Procedure]'

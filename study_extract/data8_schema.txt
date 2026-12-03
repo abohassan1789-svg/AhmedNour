@@ -1,0 +1,476 @@
+﻿### TABLE [3ameldata] records=1693 desc=
+  - id | Long(4) AUTOINC | req=False | default= | caption=المعرف | desc= | rule= | rowsrc=
+  - inv_id | Long(4)  | req=True | default= | caption=رقم الفاتوره | desc= | rule= | rowsrc=
+  - item_id | Text(180)  | req=True | default= | caption=الماده | desc= | rule= | rowsrc=
+  - quantity | Double(8)  | req=True | default= | caption=الكميه | desc= | rule= | rowsrc=
+  - price | Double(8)  | req=False | default=0 | caption=سعر البيع | desc= | rule= | rowsrc=
+  - total | Double(8)  | req=False | default= | caption=الاجمالي | desc= | rule= | rowsrc=
+  - ProjectName | Long(4)  | req=False | default=0 | caption= | desc= | rule= | rowsrc=
+  - cusName2 | Long(4)  | req=False | default=0 | caption= | desc= | rule= | rowsrc=
+  - unitN | Long(4)  | req=False | default=0 | caption= | desc= | rule= | rowsrc=
+  * INDEX 3amelHead3ameldata cols=(inv_id) primary=False unique=False foreign=True
+  * INDEX id cols=(id) primary=False unique=True foreign=False
+  * INDEX inv_id cols=(inv_id) primary=False unique=False foreign=False
+  * INDEX item_id cols=(item_id) primary=False unique=False foreign=False
+  * INDEX PrimaryKey cols=(id) primary=True unique=True foreign=False
+### TABLE [3amelHead] records=288 desc=
+  - id | Long(4) AUTOINC | req=False | default= | caption=رقم | desc= | rule= | rowsrc=
+  - inv_id | Text(50)  | req=True | default= | caption=رقم الفاتوره | desc= | rule= | rowsrc=
+  - inv_date | DateTime(8)  | req=True | default= | caption=تاريخ الفاتوره | desc= | rule= | rowsrc=
+  - Worker_Id | Long(4)  | req=False | default= | caption=العميل | desc= | rule= | rowsrc=SELECT TbAgent.id, TbAgent.AgentName FROM TbAgent; 
+  - op_type | Text(40)  | req=False | default="حساب عمال" | caption=نوع الفاتوره | desc= | rule= | rowsrc="حساب عمال"
+  - total | Double(8)  | req=False | default=0 | caption=الصافي | desc= | rule= | rowsrc=
+  - type_of_paument | Long(4)  | req=False | default=2 | caption=نوع السند | desc= | rule= | rowsrc=SELECT TB_tybe1.[id1], TB_tybe1.type_name FROM TB_tybe1; 
+  - t1 | Boolean(1)  | req=False | default=No | caption= | desc= | rule= | rowsrc=
+  - op_type1 | Text(10)  | req=False | default= | caption=نوع الفاتوره | desc= | rule= | rowsrc="أجل";"نقدى"
+  - Nchiq | Text(120)  | req=False | default= | caption= | desc= | rule= | rowsrc=
+  - AmountPaid | Double(8)  | req=False | default=0 | caption= | desc= | rule= | rowsrc=
+  * INDEX id cols=(id) primary=False unique=False foreign=False
+  * INDEX inv_date cols=(inv_date) primary=False unique=False foreign=False
+  * INDEX inv_id cols=(inv_id) primary=False unique=False foreign=False
+  * INDEX PrimaryKey cols=(id) primary=True unique=True foreign=False
+  * INDEX res_id cols=(Worker_Id) primary=False unique=False foreign=False
+### TABLE [CustomerAdd] records=0 desc=
+  - id | Long(4) AUTOINC | req=False | default= | caption= | desc= | rule= | rowsrc=
+  - Date123 | DateTime(8)  | req=False | default= | caption= | desc= | rule= | rowsrc=
+  - cusName2 | Long(4)  | req=False | default=0 | caption= | desc= | rule= | rowsrc=
+  - Proj1 | Long(4)  | req=False | default=0 | caption= | desc= | rule= | rowsrc=
+  - Amunt | Double(8)  | req=False | default=0 | caption= | desc= | rule= | rowsrc=
+  - Bian | Text(150)  | req=False | default= | caption= | desc= | rule= | rowsrc=
+  - imagepath | Text(255)  | req=False | default= | caption=مسار الصورة | desc= | rule= | rowsrc=
+  - imagepath2 | Text(255)  | req=False | default= | caption=مسار الصورة | desc= | rule= | rowsrc=
+  * INDEX PrimaryKey cols=(id) primary=True unique=True foreign=False
+### TABLE [expen] records=0 desc=
+  - id | Long(4) AUTOINC | req=False | default= | caption=رقم | desc= | rule= | rowsrc=
+  - date | DateTime(8)  | req=False | default= | caption=التاريخ | desc= | rule= | rowsrc=
+  - Amount | Double(8)  | req=True | default= | caption=المبلغ | desc= | rule= | rowsrc=
+  - data | Memo(0)  | req=False | default= | caption=البيان | desc= | rule= | rowsrc=
+  - type12 | Text(100)  | req=False | default= | caption=اسم المستلم | desc= | rule= | rowsrc=
+  - type_of_paument | Long(4)  | req=False | default=1 | caption=نوع السند | desc= | rule= | rowsrc=SELECT TB_tybe1.[id1], TB_tybe1.type_name FROM TB_tybe1; 
+  - sadad | Text(10)  | req=False | default="تم السداد" | caption= | desc= | rule= | rowsrc="تم السداد ";"لم يتم السداد";"مرتد"
+  - TypeEXP | Long(4)  | req=False | default= | caption= | desc= | rule= | rowsrc=SELECT typeExpens.id, typeExpens.[expenses typeH] FROM Str, typeExpens; 
+  - NumberEx | Single(4)  | req=False | default=0 | caption= | desc= | rule= | rowsrc=
+  - number1 | Long(4)  | req=False | default=0 | caption= | desc= | rule= | rowsrc=
+  - TypeShop | Long(4)  | req=False | default= | caption= | desc= | rule= | rowsrc=SELECT [tb-Shopes].id, [tb-Shopes].[NumberPices] FROM [tb-Shopes]; 
+  - imagepath | Text(255)  | req=False | default= | caption= | desc= | rule= | rowsrc=
+  - imagepath2 | Text(255)  | req=False | default= | caption= | desc= | rule= | rowsrc=
+  * INDEX id cols=(id) primary=False unique=False foreign=False
+  * INDEX number1 cols=(number1) primary=False unique=False foreign=False
+  * INDEX NumberCus cols=(NumberEx) primary=False unique=False foreign=False
+  * INDEX PrimaryKey cols=(id) primary=True unique=True foreign=False
+  * INDEX store cols=(TypeEXP) primary=False unique=False foreign=False
+  * INDEX TypeShop cols=(TypeShop) primary=False unique=False foreign=False
+### TABLE [HissapEng] records=0 desc=
+  - id | Long(4) AUTOINC | req=False | default= | caption= | desc= | rule= | rowsrc=
+  - Date123 | DateTime(8)  | req=False | default= | caption= | desc= | rule= | rowsrc=
+  - EngName2 | Long(4)  | req=False | default=0 | caption= | desc= | rule= | rowsrc=
+  - Proj1 | Long(4)  | req=False | default=0 | caption= | desc= | rule= | rowsrc=
+  - Amunt | Double(8)  | req=False | default=0 | caption= | desc= | rule= | rowsrc=
+  - Bian | Text(150)  | req=False | default= | caption= | desc= | rule= | rowsrc=
+  - imagepath | Text(255)  | req=False | default= | caption=مسار الصورة | desc= | rule= | rowsrc=
+  - imagepath2 | Text(255)  | req=False | default= | caption=مسار الصورة | desc= | rule= | rowsrc=
+  * INDEX PrimaryKey cols=(id) primary=True unique=True foreign=False
+### TABLE [PaidCustomer] records=0 desc=
+  - id | Long(4) AUTOINC | req=False | default= | caption= | desc= | rule= | rowsrc=
+  - Date123 | DateTime(8)  | req=False | default= | caption= | desc= | rule= | rowsrc=
+  - cusName2 | Long(4)  | req=False | default=0 | caption= | desc= | rule= | rowsrc=
+  - Proj1 | Long(4)  | req=False | default=0 | caption= | desc= | rule= | rowsrc=
+  - Amunt | Double(8)  | req=False | default=0 | caption= | desc= | rule= | rowsrc=
+  - Bian | Text(150)  | req=False | default= | caption= | desc= | rule= | rowsrc=
+  - imagepath | Text(255)  | req=False | default= | caption=مسار الصورة | desc= | rule= | rowsrc=
+  - imagepath2 | Text(255)  | req=False | default= | caption=مسار الصورة | desc= | rule= | rowsrc=
+  * INDEX PrimaryKey cols=(id) primary=True unique=True foreign=False
+### TABLE [PaidEng] records=0 desc=
+  - id | Long(4) AUTOINC | req=False | default= | caption= | desc= | rule= | rowsrc=
+  - Date123 | DateTime(8)  | req=False | default= | caption= | desc= | rule= | rowsrc=
+  - ENGName2 | Long(4)  | req=False | default=0 | caption= | desc= | rule= | rowsrc=
+  - Proj1 | Long(4)  | req=False | default=0 | caption= | desc= | rule= | rowsrc=
+  - Amunt | Double(8)  | req=False | default=0 | caption= | desc= | rule= | rowsrc=
+  - Bian | Text(150)  | req=False | default= | caption= | desc= | rule= | rowsrc=
+  - imagepath | Text(255)  | req=False | default= | caption=مسار الصورة | desc= | rule= | rowsrc=
+  - imagepath2 | Text(255)  | req=False | default= | caption=مسار الصورة | desc= | rule= | rowsrc=
+  * INDEX PrimaryKey cols=(id) primary=True unique=True foreign=False
+### TABLE [ProgData] records=21 desc=
+  - id | Long(4) AUTOINC | req=False | default= | caption=المعرف | desc= | rule= | rowsrc=
+  - inv_id | Long(4)  | req=True | default= | caption=رقم الفاتوره | desc= | rule= | rowsrc=
+  - item_id | Text(180)  | req=True | default= | caption=الماده | desc= | rule= | rowsrc=
+  - Notes | Text(150)  | req=False | default= | caption= | desc= | rule= | rowsrc=
+  * INDEX id cols=(id) primary=False unique=True foreign=False
+  * INDEX inv_id cols=(inv_id) primary=False unique=False foreign=False
+  * INDEX item_id cols=(item_id) primary=False unique=False foreign=False
+  * INDEX PrimaryKey cols=(id) primary=True unique=True foreign=False
+  * INDEX tb-ShopesProgData cols=(inv_id) primary=False unique=False foreign=True
+### TABLE [pruduct] records=0 desc=
+  - id | Long(4) AUTOINC | req=False | default= | caption=رمز الماده | desc= | rule= | rowsrc=
+  - code | Text(120)  | req=False | default= | caption=كود الصنف | desc= | rule= | rowsrc=
+  - matrialname | Text(200)  | req=False | default= | caption=اليضاعة | desc= | rule= | rowsrc=
+  - price1 | Double(8)  | req=False | default=0 | caption=سعر البيع جملة | desc= | rule= | rowsrc=
+  - number1 | Long(4)  | req=False | default=0 | caption= | desc= | rule= | rowsrc=
+  * INDEX code cols=(code) primary=False unique=True foreign=False
+  * INDEX id cols=(id) primary=False unique=False foreign=False
+  * INDEX matrialname cols=(matrialname) primary=False unique=False foreign=False
+  * INDEX PrimaryKey cols=(id) primary=True unique=True foreign=False
+### TABLE [PruductMosh] records=22 desc=
+  - id | Long(4) AUTOINC | req=False | default= | caption=رمز الماده | desc= | rule= | rowsrc=
+  - code | Text(120)  | req=False | default= | caption=كود الصنف | desc= | rule= | rowsrc=
+  - matrialname | Text(200)  | req=False | default= | caption=اليضاعة | desc= | rule= | rowsrc=
+  - price1 | Double(8)  | req=False | default=0 | caption=سعر البيع جملة | desc= | rule= | rowsrc=
+  - number1 | Long(4)  | req=False | default=0 | caption= | desc= | rule= | rowsrc=
+  * INDEX code cols=(code) primary=False unique=True foreign=False
+  * INDEX id cols=(id) primary=False unique=False foreign=False
+  * INDEX matrialname cols=(matrialname) primary=False unique=False foreign=False
+  * INDEX PrimaryKey cols=(id) primary=True unique=True foreign=False
+### TABLE [purchaseData] records=983 desc=
+  - id | Long(4) AUTOINC | req=False | default= | caption=المعرف | desc= | rule= | rowsrc=
+  - inv_id | Long(4)  | req=True | default= | caption=الفاتوره | desc= | rule= | rowsrc=
+  - code_id | Long(4)  | req=True | default= | caption=كود الصنف | desc= | rule= | rowsrc=SELECT PruductMosh.id, PruductMosh.matrialname FROM PruductMosh; 
+  - item_id | Long(4)  | req=False | default= | caption=الماده | desc= | rule= | rowsrc=SELECT pruduct.id, pruduct.matrialname FROM pruduct; 
+  - quantity | Long(4)  | req=False | default=0 | caption=الكميه | desc= | rule= | rowsrc=
+  - price | Double(8)  | req=False | default=0 | caption=السعر | desc= | rule= | rowsrc=
+  - total | Double(8)  | req=False | default= | caption=الاجمالي | desc= | rule= | rowsrc=
+  - notes | Text(150)  | req=False | default= | caption=ملاحظات | desc= | rule= | rowsrc=
+  - ProjectName | Long(4)  | req=False | default=0 | caption= | desc= | rule= | rowsrc=
+  - cusName2 | Long(4)  | req=False | default=0 | caption= | desc= | rule= | rowsrc=
+  - unitN | Long(4)  | req=False | default=0 | caption= | desc= | rule= | rowsrc=
+  * INDEX {827EC6F6-E883-43F6-A278-5B127D4410F0} cols=(inv_id) primary=False unique=False foreign=True
+  * INDEX code_id cols=(code_id) primary=False unique=False foreign=False
+  * INDEX id cols=(id) primary=False unique=False foreign=False
+  * INDEX inv_id cols=(inv_id) primary=False unique=False foreign=False
+  * INDEX item_id cols=(item_id) primary=False unique=False foreign=False
+  * INDEX PrimaryKey cols=(id) primary=True unique=True foreign=False
+  * INDEX PruductMoshpurchaseData cols=(code_id) primary=False unique=False foreign=True
+### TABLE [purchaseHead] records=73 desc=
+  - id | Long(4) AUTOINC | req=False | default= | caption=رقم | desc= | rule= | rowsrc=
+  - inv_id | Text(50)  | req=False | default= | caption=رقم الفاتوره | desc= | rule= | rowsrc=
+  - inv_date | DateTime(8)  | req=False | default= | caption=تاريخ الفاتوره | desc= | rule= | rowsrc=
+  - res_id | Long(4)  | req=False | default= | caption=المورد | desc= | rule= | rowsrc=SELECT supplier.id, supplier.companyname FROM supplier; 
+  - notes | Text(150)  | req=False | default= | caption=ملاحظات | desc= | rule= | rowsrc=
+  - op_type | Text(20)  | req=False | default= | caption=نوع الفاتوره | desc= | rule= | rowsrc="مشتريات";"مرتجع مشتريات"
+  - total | Double(8)  | req=False | default=0 | caption=الصافي | desc= | rule= | rowsrc=
+  - balance | Double(8)  | req=False | default=0 | caption= | desc= | rule= | rowsrc=
+  - total1 | Double(8)  | req=False | default=0 | caption= | desc= | rule= | rowsrc=
+  - discount | Double(8)  | req=False | default=0 | caption= | desc= | rule= | rowsrc=
+  - DiscountQ | Double(8)  | req=False | default=0 | caption= | desc= | rule= | rowsrc=
+  - op_type1 | Text(10)  | req=False | default= | caption=نوع الفاتوره | desc= | rule= | rowsrc="أجل";"نقدى"
+  - t1 | Boolean(1)  | req=False | default=No | caption= | desc= | rule= | rowsrc=
+  - number1 | Long(4)  | req=False | default=0 | caption= | desc= | rule= | rowsrc=
+  - dar | Double(8)  | req=False | default=0 | caption= | desc= | rule= | rowsrc=
+  - TypeShop | Long(4)  | req=False | default= | caption= | desc= | rule= | rowsrc=SELECT [tb-Shopes].id, [tb-Shopes].[NumberPices] FROM [tb-Shopes]; 
+  - NumberChiq | Text(130)  | req=False | default= | caption= | desc= | rule= | rowsrc=
+  - cusName2 | Long(4)  | req=False | default=0 | caption= | desc= | rule= | rowsrc=
+  - Nchiq | Text(120)  | req=False | default= | caption= | desc= | rule= | rowsrc=
+  - AmountPaid | Double(8)  | req=False | default=0 | caption= | desc= | rule= | rowsrc=
+  * INDEX {D25210F5-BD23-459F-9559-D7FDF51B12B5} cols=(res_id) primary=False unique=False foreign=True
+  * INDEX id cols=(id) primary=False unique=False foreign=False
+  * INDEX inv_date cols=(inv_date) primary=False unique=False foreign=False
+  * INDEX inv_id cols=(inv_id) primary=False unique=False foreign=False
+  * INDEX number1 cols=(number1) primary=False unique=False foreign=False
+  * INDEX PrimaryKey cols=(id) primary=True unique=True foreign=False
+  * INDEX res_id cols=(res_id) primary=False unique=False foreign=False
+  * INDEX TypeShop cols=(TypeShop) primary=False unique=False foreign=False
+### TABLE [Sallesdata] records=2162 desc=
+  - id | Long(4) AUTOINC | req=False | default= | caption=المعرف | desc= | rule= | rowsrc=
+  - inv_id | Long(4)  | req=True | default= | caption=رقم الفاتوره | desc= | rule= | rowsrc=
+  - item_id | Text(180)  | req=True | default= | caption=الماده | desc= | rule= | rowsrc=
+  - quantity | Double(8)  | req=True | default= | caption=الكميه | desc= | rule= | rowsrc=
+  - price | Double(8)  | req=False | default=0 | caption=سعر البيع | desc= | rule= | rowsrc=
+  - total | Double(8)  | req=False | default= | caption=الاجمالي | desc= | rule= | rowsrc=
+  - ProjectName | Long(4)  | req=False | default=0 | caption= | desc= | rule= | rowsrc=
+  - cusName2 | Long(4)  | req=False | default=0 | caption= | desc= | rule= | rowsrc=
+  - unitN | Long(4)  | req=False | default=0 | caption= | desc= | rule= | rowsrc=
+  * INDEX {86BC7565-B0AE-4623-86A0-024F3E870A4F} cols=(inv_id) primary=False unique=False foreign=True
+  * INDEX id cols=(id) primary=False unique=True foreign=False
+  * INDEX inv_id cols=(inv_id) primary=False unique=False foreign=False
+  * INDEX item_id cols=(item_id) primary=False unique=False foreign=False
+  * INDEX PrimaryKey cols=(id) primary=True unique=True foreign=False
+### TABLE [sallesHead] records=823 desc=
+  - id | Long(4) AUTOINC | req=False | default= | caption=رقم | desc= | rule= | rowsrc=
+  - inv_id | Text(50)  | req=True | default= | caption=رقم الفاتوره | desc= | rule= | rowsrc=
+  - inv_date | DateTime(8)  | req=True | default= | caption=تاريخ الفاتوره | desc= | rule= | rowsrc=
+  - AGE_id | Long(4)  | req=False | default= | caption=العميل | desc= | rule= | rowsrc=SELECT TbAgent.id, TbAgent.AgentName FROM TbAgent; 
+  - op_type | Text(40)  | req=False | default= | caption=نوع الفاتوره | desc= | rule= | rowsrc="مبيعات";"مرتجع مبيعات";"مشتريات"
+  - total | Double(8)  | req=False | default=0 | caption=الصافي | desc= | rule= | rowsrc=
+  - type_of_paument | Long(4)  | req=False | default=2 | caption=نوع السند | desc= | rule= | rowsrc=SELECT TB_tybe1.[id1], TB_tybe1.type_name FROM TB_tybe1; 
+  - t1 | Boolean(1)  | req=False | default=No | caption= | desc= | rule= | rowsrc=
+  - op_type1 | Text(10)  | req=False | default= | caption=نوع الفاتوره | desc= | rule= | rowsrc="أجل";"نقدى"
+  - ProjectName | Long(4)  | req=False | default=0 | caption= | desc= | rule= | rowsrc=
+  - cusName2 | Long(4)  | req=False | default=0 | caption= | desc= | rule= | rowsrc=
+  - Nchiq | Text(120)  | req=False | default= | caption= | desc= | rule= | rowsrc=
+  - AmountPaid | Double(8)  | req=False | default=0 | caption= | desc= | rule= | rowsrc=
+  * INDEX {67D9C079-E11E-47BD-9593-26EDBD201E3C} cols=(type_of_paument) primary=False unique=False foreign=True
+  * INDEX id cols=(id) primary=False unique=False foreign=False
+  * INDEX inv_date cols=(inv_date) primary=False unique=False foreign=False
+  * INDEX inv_id cols=(inv_id) primary=False unique=False foreign=False
+  * INDEX PrimaryKey cols=(id) primary=True unique=True foreign=False
+  * INDEX res_id cols=(AGE_id) primary=False unique=False foreign=False
+  * INDEX TbAgentsallesHead cols=(AGE_id) primary=False unique=False foreign=True
+### TABLE [sanadpaid] records=0 desc=
+  - id | Long(4) AUTOINC | req=False | default= | caption=رقم | desc= | rule= | rowsrc=
+  - san_id | Text(50)  | req=False | default= | caption=رقم السند | desc= | rule= | rowsrc=
+  - sanad_date | DateTime(8)  | req=False | default= | caption=تاريخ السند | desc= | rule= | rowsrc=
+  - res_id | Long(4)  | req=False | default= | caption=المورد | desc= | rule= | rowsrc=SELECT supplier.id, supplier.companyname, supplier.adress FROM supplier; 
+  - amount | Double(8)  | req=False | default= | caption=المبلغ | desc= | rule= | rowsrc=
+  - data | Text(150)  | req=False | default= | caption=البيان | desc= | rule= | rowsrc=
+  - notes | Text(150)  | req=False | default= | caption=ملاحظات | desc= | rule= | rowsrc=
+  - type | Text(150)  | req=False | default="نقدي " | caption=نوع الدفع | desc= | rule= | rowsrc="نقدي ";"شيك"
+  - type_of_paument | Long(4)  | req=False | default=1 | caption=نوع السند | desc= | rule= | rowsrc=SELECT TB_tybe1.[id1], TB_tybe1.type_name FROM TB_tybe1; 
+  - number1 | Long(4)  | req=False | default=0 | caption= | desc= | rule= | rowsrc=
+  - TypeShop | Long(4)  | req=False | default= | caption= | desc= | rule= | rowsrc=SELECT [tb-Shopes].id, [tb-Shopes].[NumberPices] FROM [tb-Shopes]; 
+  - imagepath | Text(255)  | req=False | default= | caption=مسار الصورة | desc= | rule= | rowsrc=
+  - imagepath2 | Text(255)  | req=False | default= | caption=مسار الصورة | desc= | rule= | rowsrc=
+  * INDEX amount cols=(amount) primary=False unique=False foreign=False
+  * INDEX id cols=(id) primary=False unique=False foreign=False
+  * INDEX inv_date cols=(sanad_date) primary=False unique=False foreign=False
+  * INDEX inv_id cols=(san_id) primary=False unique=False foreign=False
+  * INDEX number1 cols=(number1) primary=False unique=False foreign=False
+  * INDEX PrimaryKey cols=(id) primary=True unique=True foreign=False
+  * INDEX res_id cols=(res_id) primary=False unique=False foreign=False
+  * INDEX TypeShop cols=(TypeShop) primary=False unique=False foreign=False
+### TABLE [sanadQapd] records=0 desc=
+  - id | Long(4) AUTOINC | req=False | default= | caption=رقم | desc= | rule= | rowsrc=
+  - san_id | Text(50)  | req=False | default= | caption=رقم السند | desc= | rule= | rowsrc=
+  - sanad_date | DateTime(8)  | req=False | default= | caption=تاريخ السند | desc= | rule= | rowsrc=
+  - cus_id | Long(4)  | req=False | default= | caption=العميل | desc= | rule= | rowsrc=SELECT customer.id, customer.customer, customer.adress FROM customer; 
+  - amount | Double(8)  | req=False | default= | caption=المبلغ | desc= | rule= | rowsrc=
+  - data | Text(150)  | req=False | default= | caption=البيان | desc= | rule= | rowsrc=
+  - notes | Text(150)  | req=False | default= | caption=ملاحظات | desc= | rule= | rowsrc=
+  - type | Text(40)  | req=False | default="نقدي " | caption=نوع الدفع | desc= | rule= | rowsrc="نقدي";"شيك"
+  - type_of_paument | Long(4)  | req=False | default=1 | caption=نوع السند | desc= | rule= | rowsrc=SELECT TB_tybe1.[id1], TB_tybe1.type_name FROM TB_tybe1; 
+  - number1 | Long(4)  | req=False | default=0 | caption= | desc= | rule= | rowsrc=
+  - TypeShop | Long(4)  | req=False | default= | caption= | desc= | rule= | rowsrc=SELECT [tb-Shopes].id, [tb-Shopes].Shope1 FROM [tb-Shopes]; 
+  * INDEX amount cols=(amount) primary=False unique=False foreign=False
+  * INDEX id cols=(id) primary=False unique=False foreign=False
+  * INDEX inv_date cols=(sanad_date) primary=False unique=False foreign=False
+  * INDEX inv_id cols=(san_id) primary=False unique=False foreign=False
+  * INDEX number1 cols=(number1) primary=False unique=False foreign=False
+  * INDEX PrimaryKey cols=(id) primary=True unique=True foreign=False
+  * INDEX res_id cols=(cus_id) primary=False unique=False foreign=False
+  * INDEX TypeShop cols=(TypeShop) primary=False unique=False foreign=False
+### TABLE [sd] records=1 desc=
+  - nameAR | Text(100)  | req=False | default= | caption= | desc= | rule= | rowsrc=
+  - NameENG | Text(100)  | req=False | default= | caption= | desc= | rule= | rowsrc=
+  - number1 | Text(50)  | req=False | default= | caption=رقم1 | desc= | rule= | rowsrc=
+  - number2 | Text(255)  | req=False | default= | caption=سعر البنزين | desc= | rule= | rowsrc=
+  - adress | Text(120)  | req=False | default= | caption= | desc= | rule= | rowsrc=
+  - imagepath | Text(180)  | req=False | default= | caption= | desc= | rule= | rowsrc=
+  - togarey | Text(50)  | req=False | default= | caption= | desc= | rule= | rowsrc=
+  - dariba | Text(50)  | req=False | default= | caption= | desc= | rule= | rowsrc=
+  - r | Text(100)  | req=False | default= | caption=العمله1 | desc= | rule= | rowsrc=
+  - h | Text(100)  | req=False | default= | caption=العمله2 | desc= | rule= | rowsrc=
+### TABLE [supplier] records=4 desc=
+  - id | Long(4) AUTOINC | req=False | default= | caption=رقم المورد | desc= | rule= | rowsrc=
+  - companyname | Text(150)  | req=True | default= | caption=إسم الشركه | desc= | rule= | rowsrc=
+  - NumberHiwia | Text(100)  | req=False | default= | caption= | desc= | rule= | rowsrc=
+  - Rokhsa | Text(100)  | req=False | default= | caption= | desc= | rule= | rowsrc=
+  - Phone1 | Double(8)  | req=False | default=0 | caption= | desc= | rule= | rowsrc=
+  - Email | Text(200)  | req=False | default= | caption= | desc= | rule= | rowsrc=
+  - Adress | Text(200)  | req=False | default= | caption= | desc= | rule= | rowsrc=
+  - imagepath | Text(255)  | req=False | default= | caption=مسار الصورة | desc= | rule= | rowsrc=
+  * INDEX companyname cols=(companyname) primary=False unique=True foreign=False
+  * INDEX id cols=(id) primary=False unique=False foreign=False
+  * INDEX PrimaryKey cols=(id) primary=True unique=True foreign=False
+### TABLE [TB_tybe1] records=2 desc=
+  - id1 | Long(4) AUTOINC | req=False | default= | caption= | desc= | rule= | rowsrc=
+  - type_name | Text(10)  | req=False | default= | caption=نوع السند | desc= | rule= | rowsrc=
+  * INDEX id cols=(id1) primary=False unique=False foreign=False
+  * INDEX PrimaryKey cols=(id1) primary=True unique=True foreign=False
+### TABLE [TbAgent] records=51 desc=
+  - id | Long(4) AUTOINC | req=False | default= | caption= | desc= | rule= | rowsrc=
+  - AgentName | Text(120)  | req=False | default= | caption= | desc= | rule= | rowsrc=
+  - NumberHiwia | Text(100)  | req=False | default= | caption= | desc= | rule= | rowsrc=
+  - Rokhsa | Text(100)  | req=False | default= | caption= | desc= | rule= | rowsrc=
+  - Phone1 | Double(8)  | req=False | default=0 | caption= | desc= | rule= | rowsrc=
+  - Email | Text(200)  | req=False | default= | caption= | desc= | rule= | rowsrc=
+  - Adress | Text(200)  | req=False | default= | caption= | desc= | rule= | rowsrc=
+  - imagepath | Text(255)  | req=False | default= | caption=مسار الصورة | desc= | rule= | rowsrc=
+  - imagepath2 | Text(255)  | req=False | default= | caption=مسار الصورة | desc= | rule= | rowsrc=
+  * INDEX PrimaryKey cols=(id) primary=True unique=True foreign=False
+### TABLE [TBemp] records=1 desc=
+  - id | Long(4) AUTOINC | req=False | default= | caption= | desc= | rule= | rowsrc=
+  - NameEmp | Text(150)  | req=False | default= | caption= | desc= | rule= | rowsrc=
+  - phone | Text(80)  | req=False | default= | caption= | desc= | rule= | rowsrc=
+  - Adress | Text(150)  | req=False | default= | caption= | desc= | rule= | rowsrc=
+  - NumId | Text(120)  | req=False | default= | caption= | desc= | rule= | rowsrc=
+  * INDEX PrimaryKey cols=(id) primary=True unique=True foreign=False
+### TABLE [Tbeng] records=0 desc=
+  - id | Long(4) AUTOINC | req=False | default= | caption= | desc= | rule= | rowsrc=
+  - engname | Text(120)  | req=False | default= | caption= | desc= | rule= | rowsrc=
+  - NumberHiwia | Text(100)  | req=False | default= | caption= | desc= | rule= | rowsrc=
+  - Rokhsa | Text(100)  | req=False | default= | caption= | desc= | rule= | rowsrc=
+  - Phone1 | Double(8)  | req=False | default=0 | caption= | desc= | rule= | rowsrc=
+  - Email | Text(200)  | req=False | default= | caption= | desc= | rule= | rowsrc=
+  - Adress | Text(200)  | req=False | default= | caption= | desc= | rule= | rowsrc=
+  - imagepath | Text(255)  | req=False | default= | caption=مسار الصورة | desc= | rule= | rowsrc=
+  * INDEX PrimaryKey cols=(id) primary=True unique=True foreign=False
+### TABLE [TbFinansial] records=960 desc=
+  - id | Long(4) AUTOINC | req=False | default= | caption= | desc= | rule= | rowsrc=
+  - Data123 | DateTime(8)  | req=False | default= | caption= | desc= | rule= | rowsrc=
+  - NumChique | Text(100)  | req=False | default= | caption= | desc= | rule= | rowsrc=
+  - Amount | Double(8)  | req=False | default=0 | caption= | desc= | rule= | rowsrc=
+  - NProj | Long(4)  | req=False | default=0 | caption= | desc= | rule= | rowsrc=
+  - Nsupplier | Long(4)  | req=False | default=0 | caption= | desc= | rule= | rowsrc=
+  - NEng | Long(4)  | req=False | default=0 | caption= | desc= | rule= | rowsrc=
+  - N3amel | Long(4)  | req=False | default=0 | caption= | desc= | rule= | rowsrc=
+  - bian | Text(150)  | req=False | default= | caption= | desc= | rule= | rowsrc=
+  - Masrofat | Boolean(1)  | req=False | default=No | caption= | desc= | rule= | rowsrc=
+  - cusName2 | Long(4)  | req=False | default=0 | caption= | desc= | rule= | rowsrc=
+  - N3amelHis | Long(4)  | req=False | default=0 | caption= | desc= | rule= | rowsrc=
+  * INDEX PrimaryKey cols=(id) primary=True unique=True foreign=False
+### TABLE [TbPaidAgent] records=0 desc=
+  - id | Long(4) AUTOINC | req=False | default= | caption= | desc= | rule= | rowsrc=
+  - Date123 | DateTime(8)  | req=False | default= | caption= | desc= | rule= | rowsrc=
+  - Amount | Double(8)  | req=False | default=0 | caption= | desc= | rule= | rowsrc=
+  - Bian | Text(190)  | req=False | default= | caption= | desc= | rule= | rowsrc=
+  - AgentNa | Long(4)  | req=False | default=0 | caption= | desc= | rule= | rowsrc=
+  - imagepath | Text(255)  | req=False | default= | caption=مسار الصورة | desc= | rule= | rowsrc=
+  - imagepath2 | Text(255)  | req=False | default= | caption=مسار الصورة | desc= | rule= | rowsrc=
+  - ProjNum | Long(4)  | req=False | default=0 | caption= | desc= | rule= | rowsrc=
+  * INDEX PrimaryKey cols=(id) primary=True unique=True foreign=False
+### TABLE [tbSanad] records=739 desc=
+  - id | Long(4) AUTOINC | req=False | default= | caption= | desc= | rule= | rowsrc=
+  - number1 | Long(4)  | req=False | default=0 | caption= | desc= | rule= | rowsrc=
+  - Date123 | DateTime(8)  | req=False | default=Date() | caption= | desc= | rule= | rowsrc=
+  - Amount | Double(8)  | req=False | default=0 | caption= | desc= | rule= | rowsrc=
+  - Customer1 | Text(120)  | req=False | default= | caption= | desc= | rule= | rowsrc=
+  - Type | Text(20)  | req=False | default= | caption= | desc= | rule= | rowsrc="شيك";"نقدا"
+  - MashobAli | Text(120)  | req=False | default= | caption= | desc= | rule= | rowsrc=
+  - Bian | Text(150)  | req=False | default= | caption= | desc= | rule= | rowsrc=
+  * INDEX PrimaryKey cols=(id) primary=True unique=True foreign=False
+### TABLE [tb-Shopes] records=40 desc=
+  - id | Long(4) AUTOINC | req=False | default= | caption= | desc= | rule= | rowsrc=
+  - NumberPices | Long(4)  | req=False | default=0 | caption=|سم المحل | desc= | rule= | rowsrc=
+  - NameProj | Text(100)  | req=False | default= | caption= | desc= | rule= | rowsrc=
+  - NameTProject | Text(150)  | req=False | default= | caption= | desc= | rule= | rowsrc=
+  - DateFrist | DateTime(8)  | req=False | default= | caption= | desc= | rule= | rowsrc=
+  - DateFinish | DateTime(8)  | req=False | default= | caption= | desc= | rule= | rowsrc=
+  - Moda | Double(8)  | req=False | default=0 | caption= | desc= | rule= | rowsrc=
+  - Adress | Text(180)  | req=False | default= | caption= | desc= | rule= | rowsrc=
+  - AmountTotal | Double(8)  | req=False | default=0 | caption= | desc= | rule= | rowsrc=
+  - Tax | Double(8)  | req=False | default=0.05 | caption= | desc= | rule= | rowsrc=
+  - TaxAmount | Double(8)  | req=False | default= | caption= | desc= | rule= | rowsrc=
+  - AmountAgent | Double(8)  | req=False | default=0 | caption= | desc= | rule= | rowsrc=
+  - imagepath | Text(255)  | req=False | default= | caption=مسار الصورة | desc= | rule= | rowsrc=
+  - AmountTotalTax | Double(8)  | req=False | default= | caption= | desc= | rule= | rowsrc=
+  - AmountEstshari | Double(8)  | req=False | default=0 | caption= | desc= | rule= | rowsrc=
+  - CusName | Long(4)  | req=False | default=0 | caption= | desc= | rule= | rowsrc=
+  - Date123 | DateTime(8)  | req=False | default=Date() | caption= | desc= | rule= | rowsrc=
+  - inv_id | Text(50)  | req=False | default= | caption=رقم الفاتوره | desc= | rule= | rowsrc=
+  - DiSADD | Double(8)  | req=False | default=0 | caption= | desc= | rule= | rowsrc=
+  * INDEX id cols=(id) primary=False unique=False foreign=False
+  * INDEX inv_id cols=(inv_id) primary=False unique=False foreign=False
+  * INDEX PrimaryKey cols=(id) primary=True unique=True foreign=False
+  * INDEX typeExpensexpenses typeH cols=(NumberPices) primary=False unique=True foreign=False
+### TABLE [TbWORKER] records=37 desc=
+  - id | Long(4) AUTOINC | req=False | default= | caption= | desc= | rule= | rowsrc=
+  - CustomerN | Text(120)  | req=False | default= | caption= | desc= | rule= | rowsrc=
+  - NumberHiwia | Text(100)  | req=False | default= | caption= | desc= | rule= | rowsrc=
+  - Rokhsa | Text(100)  | req=False | default= | caption= | desc= | rule= | rowsrc=
+  - Phone1 | Double(8)  | req=False | default=0 | caption= | desc= | rule= | rowsrc=
+  - Email | Text(200)  | req=False | default= | caption= | desc= | rule= | rowsrc=
+  - Adress | Text(200)  | req=False | default= | caption= | desc= | rule= | rowsrc=
+  - imagepath | Text(255)  | req=False | default= | caption=مسار الصورة | desc= | rule= | rowsrc=
+  * INDEX PrimaryKey cols=(id) primary=True unique=True foreign=False
+### TABLE [TCACHAW] records=1 desc=
+  - id | Long(4) AUTOINC | req=False | default= | caption= | desc= | rule= | rowsrc=
+  - maalkAwel | Double(8)  | req=False | default=0 | caption= | desc= | rule= | rowsrc=
+  - date123 | DateTime(8)  | req=False | default= | caption= | desc= | rule= | rowsrc=
+  - number1 | Long(4)  | req=False | default=0 | caption= | desc= | rule= | rowsrc=
+  * INDEX number1 cols=(number1) primary=False unique=False foreign=False
+  * INDEX PrimaryKey cols=(id) primary=True unique=True foreign=False
+### TABLE [TCACHAW1] records=1 desc=
+  - id | Long(4) AUTOINC | req=False | default= | caption= | desc= | rule= | rowsrc=
+  - CASHAwel | Double(8)  | req=False | default=0 | caption= | desc= | rule= | rowsrc=
+  - date123 | DateTime(8)  | req=False | default= | caption= | desc= | rule= | rowsrc=
+  - number1 | Long(4)  | req=False | default=0 | caption= | desc= | rule= | rowsrc=
+  * INDEX number1 cols=(number1) primary=False unique=False foreign=False
+  * INDEX PrimaryKey cols=(id) primary=True unique=True foreign=False
+### TABLE [TCustomer] records=17 desc=
+  - id | Long(4) AUTOINC | req=False | default= | caption= | desc= | rule= | rowsrc=
+  - CustomerN | Text(120)  | req=False | default= | caption= | desc= | rule= | rowsrc=
+  - NumberHiwia | Text(100)  | req=False | default= | caption= | desc= | rule= | rowsrc=
+  - Rokhsa | Text(100)  | req=False | default= | caption= | desc= | rule= | rowsrc=
+  - Phone1 | Double(8)  | req=False | default=0 | caption= | desc= | rule= | rowsrc=
+  - Email | Text(200)  | req=False | default= | caption= | desc= | rule= | rowsrc=
+  - Adress | Text(200)  | req=False | default= | caption= | desc= | rule= | rowsrc=
+  - imagepath | Text(255)  | req=False | default= | caption=مسار الصورة | desc= | rule= | rowsrc=
+  * INDEX PrimaryKey cols=(id) primary=True unique=True foreign=False
+### TABLE [typeExpens] records=0 desc=
+  - id | Long(4) AUTOINC | req=False | default= | caption= | desc= | rule= | rowsrc=
+  - date | DateTime(8)  | req=False | default= | caption=التاريخ | desc= | rule= | rowsrc=
+  - expenses typeH | Text(100)  | req=False | default= | caption=نوع المصروف الرئيسي | desc= | rule= | rowsrc=
+  - number1 | Long(4)  | req=False | default=0 | caption= | desc= | rule= | rowsrc=
+  * INDEX id cols=(id) primary=False unique=False foreign=False
+  * INDEX number1 cols=(number1) primary=False unique=False foreign=False
+  * INDEX PrimaryKey cols=(id) primary=True unique=True foreign=False
+  * INDEX typeExpensexpenses typeH cols=(expenses typeH) primary=False unique=False foreign=False
+### TABLE [TYPEPENSES] records=0 desc=
+  - id | Long(4) AUTOINC | req=False | default= | caption= | desc= | rule= | rowsrc=
+  - type | Text(50)  | req=False | default= | caption= | desc= | rule= | rowsrc=
+  - TYOE123 | Text(12)  | req=False | default= | caption= | desc= | rule= | rowsrc="شخصية";"متاجرة"
+  - mekawen | Long(4)  | req=False | default= | caption=الماده | desc= | rule= | rowsrc=SELECT pruduct.id, pruduct.matrialname FROM pruduct; 
+  - count | Double(8)  | req=False | default=0 | caption= | desc= | rule= | rowsrc=
+  - price | Double(8)  | req=False | default=0 | caption= | desc= | rule= | rowsrc=
+  - number1 | Long(4)  | req=False | default=0 | caption= | desc= | rule= | rowsrc=
+  * INDEX id cols=(id) primary=False unique=False foreign=False
+  * INDEX item_id cols=(mekawen) primary=False unique=False foreign=False
+  * INDEX number1 cols=(number1) primary=False unique=False foreign=False
+  * INDEX PrimaryKey cols=(id) primary=True unique=True foreign=False
+  * INDEX type cols=(type) primary=False unique=True foreign=False
+### TABLE [user] records=3 desc=
+  - User_Name | Text(100)  | req=True | default= | caption=اسم المستخدم | desc= | rule= | rowsrc=
+  - Password | Text(20)  | req=True | default= | caption=كلمه السر | desc= | rule= | rowsrc=
+  - t1 | Boolean(1)  | req=False | default=No | caption= | desc= | rule= | rowsrc=
+  - t2 | Boolean(1)  | req=False | default=No | caption= | desc= | rule= | rowsrc=
+  - t3 | Boolean(1)  | req=False | default=No | caption= | desc= | rule= | rowsrc=
+  - t4 | Boolean(1)  | req=False | default=No | caption= | desc= | rule= | rowsrc=
+  - t5 | Boolean(1)  | req=False | default=No | caption= | desc= | rule= | rowsrc=
+  - t6 | Boolean(1)  | req=False | default=No | caption= | desc= | rule= | rowsrc=
+  - t7 | Boolean(1)  | req=False | default=No | caption= | desc= | rule= | rowsrc=
+  - t8 | Boolean(1)  | req=False | default=No | caption= | desc= | rule= | rowsrc=
+  - t9 | Boolean(1)  | req=False | default=No | caption= | desc= | rule= | rowsrc=
+  - t10 | Boolean(1)  | req=False | default=No | caption= | desc= | rule= | rowsrc=
+  - t11 | Boolean(1)  | req=False | default=No | caption= | desc= | rule= | rowsrc=
+  - t12 | Boolean(1)  | req=False | default=No | caption= | desc= | rule= | rowsrc=
+  - t13 | Boolean(1)  | req=False | default=No | caption= | desc= | rule= | rowsrc=
+  - t14 | Boolean(1)  | req=False | default=No | caption= | desc= | rule= | rowsrc=
+  - t15 | Boolean(1)  | req=False | default=No | caption= | desc= | rule= | rowsrc=
+  - t16 | Boolean(1)  | req=False | default=No | caption= | desc= | rule= | rowsrc=
+  - t17 | Boolean(1)  | req=False | default=No | caption= | desc= | rule= | rowsrc=
+  - t18 | Boolean(1)  | req=False | default=No | caption= | desc= | rule= | rowsrc=
+  - t19 | Boolean(1)  | req=False | default=No | caption= | desc= | rule= | rowsrc=
+  - t20 | Boolean(1)  | req=False | default=No | caption= | desc= | rule= | rowsrc=
+  - t21 | Boolean(1)  | req=False | default=No | caption= | desc= | rule= | rowsrc=
+  - type | Text(12)  | req=False | default= | caption= | desc= | rule= | rowsrc="رئيسى";"محاسب"
+  - t25 | Boolean(1)  | req=False | default=No | caption= | desc= | rule= | rowsrc=
+  - t26 | Boolean(1)  | req=False | default=No | caption= | desc= | rule= | rowsrc=
+  - h1 | Boolean(1)  | req=False | default=No | caption= | desc= | rule= | rowsrc=
+  - h2 | Boolean(1)  | req=False | default=No | caption= | desc= | rule= | rowsrc=
+  - t27 | Boolean(1)  | req=False | default=No | caption= | desc= | rule= | rowsrc=
+  - t28 | Boolean(1)  | req=False | default=No | caption= | desc= | rule= | rowsrc=
+  - t29 | Boolean(1)  | req=False | default=No | caption= | desc= | rule= | rowsrc=
+  - t30 | Boolean(1)  | req=False | default=No | caption= | desc= | rule= | rowsrc=
+  - t31 | Boolean(1)  | req=False | default=No | caption= | desc= | rule= | rowsrc=
+  - t32 | Boolean(1)  | req=False | default=No | caption= | desc= | rule= | rowsrc=
+  - t33 | Boolean(1)  | req=False | default=No | caption= | desc= | rule= | rowsrc=
+  - t34 | Boolean(1)  | req=False | default=No | caption= | desc= | rule= | rowsrc=
+  - t35 | Boolean(1)  | req=False | default=No | caption= | desc= | rule= | rowsrc=
+  - t36 | Boolean(1)  | req=False | default=No | caption= | desc= | rule= | rowsrc=
+  - t37 | Boolean(1)  | req=False | default=No | caption= | desc= | rule= | rowsrc=
+  - t50 | Boolean(1)  | req=False | default=No | caption= | desc= | rule= | rowsrc=
+  - t52 | Boolean(1)  | req=False | default=No | caption= | desc= | rule= | rowsrc=
+  - t53 | Boolean(1)  | req=False | default=No | caption= | desc= | rule= | rowsrc=
+  - t54 | Boolean(1)  | req=False | default=No | caption= | desc= | rule= | rowsrc=
+  - t55 | Boolean(1)  | req=False | default=No | caption= | desc= | rule= | rowsrc=
+  * INDEX PrimaryKey cols=(User_Name) primary=True unique=True foreign=False
+
+### RELATIONS
+  {67D9C079-E11E-47BD-9593-26EDBD201E3C}: [TB_tybe1] -> [sallesHead] (id1->type_of_paument) attrs=0
+  {827EC6F6-E883-43F6-A278-5B127D4410F0}: [purchaseHead] -> [purchaseData] (id->inv_id) attrs=4352
+  {86BC7565-B0AE-4623-86A0-024F3E870A4F}: [sallesHead] -> [Sallesdata] (id->inv_id) attrs=4352
+  {D25210F5-BD23-459F-9559-D7FDF51B12B5}: [supplier] -> [purchaseHead] (id->res_id) attrs=0
+  3amelHead3ameldata: [3amelHead] -> [3ameldata] (id->inv_id) attrs=4352
+  MSysNavPaneGroupCategoriesMSysNavPaneGroups: [MSysNavPaneGroupCategories] -> [MSysNavPaneGroups] (Id->GroupCategoryID) attrs=4352
+  MSysNavPaneGroupsMSysNavPaneGroupToObjects: [MSysNavPaneGroups] -> [MSysNavPaneGroupToObjects] (Id->GroupID) attrs=4352
+  PruductMoshpurchaseData: [PruductMosh] -> [purchaseData] (id->code_id) attrs=0
+  TbAgentsallesHead: [TbAgent] -> [sallesHead] (id->AGE_id) attrs=0
+  tb-ShopesProgData: [tb-Shopes] -> [ProgData] (id->inv_id) attrs=4352
