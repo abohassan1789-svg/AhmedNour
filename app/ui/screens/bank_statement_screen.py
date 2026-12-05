@@ -7,11 +7,13 @@
 │ [🔎 عرض] [👁 معاينة] [🖨 طباعة] [PDF] [Excel] [⚙ الأعمدة] [✖ تفريغ] [خروج]                     │
 ├ ثلاث كروت: الإيداعات · المسحوبات · المتبقي ───────────────────────────────────────────────────┤
 │ جدول بحدود ونصّ ملتفّ: التاريخ · رقم الشيك · اسم المشروع · اسم المقاول · اسم المورد · اسم العامل ·  │
-│ البيان · إيداعات · مسحوبات  (وصفّ الإجماليات في آخره)                                            │
+│ البيان · إيداعات · مسحوبات · الرصيد التراكمي  (وصفّ الإجماليات في آخره)                          │
 ```
 
 * **الحسابات كما في الأكسس** (``UUHissapBank``، انظر ``bank_statement_repository``): الإيداعات = ``Sum(depit)``
-  والمسحوبات = ``Sum(credit)`` والمتبقّي = الفرق (قد يكون سالبًا)؛ **بلا رصيد متراكم** كالتقرير في الأكسس.
+  والمسحوبات = ``Sum(credit)`` والمتبقّي = الفرق (قد يكون سالبًا).
+* **«الرصيد التراكمي»** (طلب المستخدم 2026-12-05، كعمود ``AccBank`` في الأكسس): الرصيد بعد كلّ حركة بترتيب السطور
+  المعروض (يحسبه ``add_running_balance`` في الخدمة)، والسالب بالأحمر؛ وفي صفّ الإجماليات آخر رصيد (= «المتبقي»).
 * الفلاتر الستّة كـ``HissapPank``: المشروع والمقاول والمورد والعامل والعميل بنوافذ بحث منبثقة 🔍 (``PickField``) تُحمَّل
   عند فتحها فقط، ومن/إلى تاريخ. قراءة فقط.
 * الطباعة (التصميم 1) وPDF وExcel واختيار الأعمدة من القالب المشترك. الصلاحيات
@@ -41,6 +43,8 @@ from PySide6.QtWidgets import (
 from app.security.session import SESSION
 from app.services.bank_statement_service import ReportFilters, BankStatementService
 from app.services.errors import BusinessError
+from app.services.running_balance import KEY as BALANCE_KEY
+from app.services.running_balance import TITLE as BALANCE_TITLE
 from app.ui.common import messages
 from app.ui.common import report_print as rp
 from app.ui.common.report_columns import ColumnPrefs, ColumnsDialog, ReportColumn
@@ -66,10 +70,11 @@ COLUMNS_SPEC = (
     ReportColumn("description", "البيان", "text"),
     ReportColumn("debit", "إيداعات", "money"),
     ReportColumn("credit", "مسحوبات", "money"),
+    ReportColumn(BALANCE_KEY, BALANCE_TITLE, "money"),
 )
 COLUMNS = {c.key: c.title for c in COLUMNS_SPEC}
 MONEY_COLUMNS = {"debit", "credit"}
-CENTER_COLUMNS = {"entry_date", "cheque_no", "debit", "credit"}
+CENTER_COLUMNS = {"entry_date", "cheque_no", "debit", "credit", BALANCE_KEY}
 _ALIGN_RIGHT = Qt.AlignRight | Qt.AlignAbsolute | Qt.AlignVCenter       # تُحسب مرّة واحدة (أداء)
 _ALIGN_CENTER = Qt.AlignCenter | Qt.AlignVCenter
 DASH_WHEN_EMPTY = {"cheque_no", "project_name", "contractor_name", "supplier_name", "worker_name", "customer_name"}
@@ -79,6 +84,8 @@ TOTAL_KEYS = ("debit", "credit")
 def cell_text(key: str, value: Any) -> str:
     if key == "entry_date":
         return fmt_date(value)
+    if key == BALANCE_KEY:
+        return fmt_money(value)                              # الرصيد يظهر دائمًا، ولو صفرًا
     if key in MONEY_COLUMNS:
         return fmt_money(value) if value else ""             # الإيداع لا مسحوب له والعكس
     return "—" if value in (None, "") and key in DASH_WHEN_EMPTY else ("" if value is None else str(value))
@@ -364,6 +371,8 @@ class BankStatementScreen(QWidget):
         for index, row in enumerate(rows):
             for col, key in enumerate(columns):
                 fg = RED if key == "credit" and row.get("credit") else None
+                if key == BALANCE_KEY:
+                    fg = RED if (row.get(key) or 0) < 0 else BLUE
                 self.table.setItem(index, col, self._item(cell_text(key, row.get(key)), key, fg=fg))
         self._place_totals(len(rows), columns, cards)
         self.table.setUpdatesEnabled(True)
@@ -373,7 +382,7 @@ class BankStatementScreen(QWidget):
         """صفّ الإجماليات: النصّ يمتدّ على ما قبل أوّل عمود مجموع، والمبالغ تحت عموديها."""
         bg = "#E3F4E8"
         sums = {"debit": cards.get("debit", 0), "credit": cards.get("credit", 0)}
-        first = min((columns.index(k) for k in TOTAL_KEYS if k in columns), default=None)
+        first = min((columns.index(k) for k in (*TOTAL_KEYS, BALANCE_KEY) if k in columns), default=None)
         for col in range(len(columns)):
             self.table.setItem(index, col, self._item("", bg=bg))
         if first is None:
@@ -387,6 +396,10 @@ class BankStatementScreen(QWidget):
             if key in columns:
                 self.table.setItem(index, columns.index(key), self._item(
                     fmt_money(sums[key]), key, fg=RED if key == "credit" else GREEN_DARK, bg=bg))
+        if BALANCE_KEY in columns:                    # آخر رصيد تراكمي = «المتبقي»
+            balance = cards.get("balance", 0)
+            self.table.setItem(index, columns.index(BALANCE_KEY), self._item(
+                fmt_money(balance), BALANCE_KEY, fg=RED if balance < 0 else BLUE, bg=bg))
 
     # ---- الطباعة والتصدير -------------------------------------------------------------------
     def filter_text(self) -> str:
@@ -407,6 +420,8 @@ class BankStatementScreen(QWidget):
         text_kinds = {c.key for c in columns if c.kind == "text"}
         rows = [[plain(cell_text(c.key, r.get(c.key))) for c in columns] for r in self.data["rows"]]
         totals = {k: plain(fmt_money(cards[k])) for k in TOTAL_KEYS if k in keys}
+        if BALANCE_KEY in keys:                       # آخر رصيد تراكمي = «المتبقي»
+            totals[BALANCE_KEY] = plain(fmt_money(cards["balance"]))
         positions = {keys.index(k): text for k, text in totals.items()}
         first = min(positions) if positions else None
         return rp.ReportDocument(
@@ -460,7 +475,7 @@ class BankStatementScreen(QWidget):
                 [("الإيداعات", cards["debit"]), ("المسحوبات", cards["credit"]),
                  ("المتبقي", cards["balance"]), ("عدد الحركات", cards["rows"])],
                 self.prefs.print_columns(), rows, SESSION.username or "", total_key="debit",
-                extra_total_keys=("credit",))
+                extra_total_keys=("credit",), total_values={BALANCE_KEY: cards["balance"]})
         except Exception as exc:  # noqa: BLE001
             messages.show_error(self, "تعذّر التصدير", exc)
             return False

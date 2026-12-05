@@ -2,7 +2,9 @@
 
 * :meth:`BankStatementService.run` = **استعلام واحد** بالفلاتر، ومنه السطور والكروت الثلاثة:
   الإيداعات (= ``Sum(depit)``) · المسحوبات (= ``Sum(credit)``) · المتبقّي (إيداعات − مسحوبات).
-* **الحسابات كما في الأكسس** (``UUHissapBank``) — انظر ``bank_statement_repository``؛ لا رصيد متراكم.
+* **الحسابات كما في الأكسس** (``UUHissapBank``) — انظر ``bank_statement_repository``.
+* **«الرصيد التراكمي»** (``running_balance``، طلب المستخدم 2026-12-05، كعمود تقرير الأكسس ``AccBank``): رصيد كلّ سطر =
+  السابق + الإيداعات − المسحوبات بترتيب السطور المعروض، وآخر قيمة = «المتبقي».
 * الصلاحيات: ``rep.bank_statement.view/preview/print/export``.
 """
 
@@ -17,6 +19,7 @@ from app.repositories.bank_statement_repository import BankStatementRepository
 from app.services.dashboard_service import PERIOD_ORDER_ERROR
 from app.services.errors import BusinessError
 from app.services.permission_service import PermissionService
+from app.services.running_balance import add_running_balance
 from app.services.supplier_service import money
 
 MODULE = "rep"
@@ -67,6 +70,7 @@ class BankStatementService:
             row["entry_date"] = _day(row["entry_date"])
             row["debit"] = money(row.pop("depit"))
             row["credit"] = money(row["credit"])
+        add_running_balance(rows, ("debit",), ("credit",))
         return {"filters": filters, "rows": rows, "cards": self.cards(rows)}
 
     @staticmethod
