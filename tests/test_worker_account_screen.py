@@ -107,7 +107,9 @@ def db_lines(env, entry_id):
 
 
 def column(screen, c):
-    return [screen.lines_table.item(r, c).text() for r in range(screen.lines_table.rowCount())]
+    """نصوص عمود في البنود (دون السطر الأخير ✚ للإدخال المباشر)."""
+    return [screen.lines_table.item(r, c).text() for r in range(screen.lines_table.rowCount())
+            if not screen.lines_table.rows[r].get("_new")]
 
 
 def go_to(screen, entry_id):
@@ -436,3 +438,18 @@ def test_view_only_user(env):
                                   [{"item_name": "ب", "quantity": 1, "price": 1}])
     with pytest.raises(PermissionDenied):
         env["service"].delete_entry(246)
+
+
+def test_inline_entry_inherited(env):
+    """الإدخال المباشر في جدول البنود موروث من عقود المقاولين (طلب المستخدم 2026-12-05)."""
+    from PySide6.QtCore import Qt
+
+    from app.ui.screens.purchase_invoice_screen import ITEM_COL, PROJECT_COL
+    from tests.test_invoice_lines_inline import commit, pick
+
+    screen = make_screen(env)
+    screen.new_record()
+    table = screen.lines_table
+    assert table.rows[-1]["_new"] and table.item(table.rowCount() - 1, 0).text() == "✚"
+    commit(screen, 0, ITEM_COL, pick("عمالة يومية"))
+    assert len(screen.lines) == 1 and table.item(0, PROJECT_COL).flags() & Qt.ItemIsEditable

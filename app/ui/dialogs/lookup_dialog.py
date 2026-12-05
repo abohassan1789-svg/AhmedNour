@@ -24,7 +24,7 @@ def _matches(row: dict, columns: Sequence[Column], text: str, formatter) -> bool
 class LookupDialog(QDialog):
     def __init__(self, title: str, columns: Sequence[Column], rows: Sequence[dict],
                  formatter: Formatter | None = None, parent: QWidget | None = None, multi: bool = False,
-                 choose_text: str = "اختيار") -> None:
+                 choose_text: str = "اختيار", table_class: type[DataTable] = DataTable) -> None:
         """``choose_text`` نصّ زرّ الاختيار؛ وفي ``multi`` يُستبدل فيه ``{n}`` بعدد الصفوف المحدَّدة."""
         super().__init__(parent)
         self.multi = multi
@@ -38,7 +38,7 @@ class LookupDialog(QDialog):
         self.search = QLineEdit()
         self.search.setPlaceholderText("🔍 اكتب للبحث…")
         layout.addWidget(self.search)
-        self.table = DataTable(columns, formatter=formatter)
+        self.table = table_class(columns, formatter=formatter)
         layout.addWidget(self.table, 1)
         if multi:
             self.table.setSelectionMode(QAbstractItemView.ExtendedSelection)

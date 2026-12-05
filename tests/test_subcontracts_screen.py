@@ -110,7 +110,9 @@ def db_lines(env, invoice_id):
 
 
 def column(screen, c):
-    return [screen.lines_table.item(r, c).text() for r in range(screen.lines_table.rowCount())]
+    """نصوص عمود في البنود (دون السطر الأخير ✚ للإدخال المباشر)."""
+    return [screen.lines_table.item(r, c).text() for r in range(screen.lines_table.rowCount())
+            if not screen.lines_table.rows[r].get("_new")]
 
 
 # ---- الحسابات ------------------------------------------------------------------
@@ -496,3 +498,30 @@ def test_view_only_user(env):
                                      "payment_type": "أجل"}, [{"item_name": "ب", "quantity": 1, "price": 1}])
     with pytest.raises(PermissionDenied):
         env["service"].delete_invoice(650)
+
+
+def test_inline_entry_in_lines_table(env):
+    """الإدخال المباشر في جدول البنود (طلب المستخدم 2026-12-05): البند نصّ باقتراح وآخر سعر، والمشروع والوحدة قوائم."""
+    from app.ui.screens.purchase_invoice_screen import ITEM_COL, PRICE_COL, PROJECT_COL, QTY_COL, UNIT_COL
+    from tests.test_invoice_lines_inline import commit, pick
+
+    screen = make_screen(env)
+    screen.new_record()
+    screen._select(screen.supplier, 56)                                         # «قمر هندى»: بنوده السابقة
+    screen._select(screen.project, 77)
+    assert screen.lines_table.rows[-1]["_new"]
+    commit(screen, 0, ITEM_COL, pick("صبغ السور"))                              # بند سابق ← آخر سعر 5
+    assert (screen.lines[0]["item_name"], screen.lines[0]["quantity"], screen.lines[0]["price"]) ==         ("صبغ السور", 1.0, 5.0)
+    commit(screen, 1, ITEM_COL, pick("بند جديد تماما"))                         # بند جديد ← السعر يُكتب
+    assert screen.lines[1]["price"] == 0 and len(screen.lines) == 2
+    commit(screen, 1, QTY_COL, pick("2.5"))
+    commit(screen, 1, PRICE_COL, pick("40"))
+    commit(screen, 1, PROJECT_COL, pick("41 - مصاريف الشركة"))
+    commit(screen, 1, UNIT_COL, pick("المشاريع القديمة"))
+    line = screen.lines[1]
+    assert (line["quantity"], line["price"], line["project_id"], line["customer_id"], line["unit_id"]) ==         (2.5, 40, 76, 17, 13)
+    assert screen.footer_total.text() == "105.00"
+    screen.save()
+    assert screen.mode == "view" and "saved" in env["shown"]
+    assert [(l["item_name"], l["project_id"], l["customer_id"], l["unit_id"])
+            for l in db_lines(env, screen.current_id)] == [("صبغ السور", 77, 15, 0), ("بند جديد تماما", 76, 17, 13)]

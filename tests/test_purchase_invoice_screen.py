@@ -98,7 +98,9 @@ def db_lines(env, invoice_id):
 
 
 def column(screen, c):
-    return [screen.lines_table.item(r, c).text() for r in range(screen.lines_table.rowCount())]
+    """نصوص عمود في البنود (دون السطر الأخير ✚ للإدخال المباشر)."""
+    return [screen.lines_table.item(r, c).text() for r in range(screen.lines_table.rowCount())
+            if not screen.lines_table.rows[r].get("_new")]
 
 
 # ---- الحسابات ------------------------------------------------------------------
@@ -197,7 +199,8 @@ def test_create_invoice_with_header_project_and_multi_add(env, monkeypatch):
     screen.new_record()
     assert screen.mode == "new" and screen.invoice_no.text() == "32"       # أكبر رقم + 1 (ومعه غير المحفوظة)
     assert screen.invoice_date.value() == dt.date.today() and screen.payment_type.currentText() == "أجل"
-    assert screen.lines_table.rowCount() == 0 and not screen.amount_paid.isEnabled()
+    assert not screen.lines and screen.lines_table.rowCount() == 1        # السطر ✚ فقط
+    assert not screen.amount_paid.isEnabled()
     screen.save()
     assert screen.mode == "new" and SUPPLIER_REQUIRED in env["shown"]
     screen._select(screen.supplier, 31)

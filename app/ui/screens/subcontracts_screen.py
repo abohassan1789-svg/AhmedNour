@@ -24,8 +24,9 @@
   - **الرأس:** رقم الفاتورة هو ``id`` (تلقائي، للعرض كما في الأكسس) · اسم المقاول · نوع الحركة («حساب مقاول»)
     · **الحالة** مكان خانة «حفظ الفاتورة» (``t1``)؛ والمشروع والوحدة في الرأس كالمشتريات.
   - **البند نصّ حرّ** (``item_id`` نصّ في الأكسس) مع **اقتراح أثناء الكتابة** من بنود المقاول السابقة و**آخر سعر**
-    للبند نفسه عند المقاول؛ والكمية عشرية؛ وفي «جديد/تعديل» يُعدَّل البند والكمية والسعر بالنقر المزدوج.
-    و**F2** (أو زرّ البحث) يفتح بنود المقاول السابقة بتحديد متعدّد (Ctrl / Shift).
+    للبند نفسه عند المقاول؛ والكمية عشرية. **والإدخال المباشر في جدول البنود** كالمشتريات (2026-12-05): البند نصّ
+    باقتراح، والمشروع والوحدة قوائم فيها بحث، والسطر الأخير ✚ لبند جديد.
+    و**F2** (أو زرّ البحث) يفتح بنود المقاول السابقة بتحديد متعدّد (Ctrl / Shift)، ولكلّ بند مشروعه ووحدته.
   - **الكروت:** حساب المقاول (``HissapAgent``) وكشفه (بتصفية المشروع والتاريخ كشاشة المقاولين)، وعقود اليوم
     وإجمالي العقود (من قائمة التنقّل نفسها، فلا استعلام إضافيًّا لكلّ فاتورة).
   - **الطباعة:** «فاتورة مقاول» (بدل ``PrintSalles``) مع «حفظ PDF» من نافذة المعاينة (بدل «معاينه + Pdf»).
@@ -50,7 +51,6 @@ from PySide6.QtWidgets import (
     QLineEdit,
     QPushButton,
     QSizePolicy,
-    QTableWidgetItem,
     QWidget,
 )
 
@@ -71,7 +71,14 @@ from app.ui.common.invoice_print import PrintCol
 from app.ui.common.print_choices import ChoiceItem
 from app.ui.common.base_screen import RIGHT, export_rows_to_excel
 from app.ui.screens.projects_screen import SI_BLUE, SI_GREEN, SI_MUTED, SI_RED, SI_TEXT, InfoCard, si_button_qss
-from app.ui.screens.purchase_invoice_screen import PurchaseInvoiceScreen, cell as purchase_cell, print_sections
+from app.ui.common.search_combo import MISSING
+from app.ui.screens.purchase_invoice_screen import (
+    PROJECT_COL,
+    UNIT_COL,
+    PurchaseInvoiceScreen,
+    cell as purchase_cell,
+    print_sections,
+)
 from app.ui.screens.suppliers_screen import fmt_date, fmt_money, wide_column
 
 LOOKUP_COLUMNS = [("invoice_no", "رقم الفاتورة"), ("invoice_date", "التاريخ"), ("contractor_name", "المقاول"),
@@ -131,7 +138,8 @@ class SubcontractsScreen(PurchaseInvoiceScreen):
     SUBTITLE = "حساب مقاول — بيانات الفاتورة وبنودها على المشاريع"
     LINE_COLUMNS = LINE_COLUMNS
     LINE_WIDTHS = {0: 42, 2: 82, 3: 96, 4: 112}
-    EDITABLE_COLS = (ITEM_COL, QTY_COL, PRICE_COL)
+    EDITABLE_COLS = (ITEM_COL, QTY_COL, PRICE_COL, PROJECT_COL, UNIT_COL)   # الإدخال المباشر في الجدول
+    PICK_PRICE_TEXT = "آخر سعر"
     LOOKUP_HINT = "🔍 ابحث برقم الفاتورة أو التاريخ أو المقاول أو الإجمالي…"
     PRINT_TITLE = "فاتورة مقاول"
     PRINT_TOTAL_LABEL = "إجمالى الفاتورة"
@@ -404,48 +412,69 @@ class SubcontractsScreen(PurchaseInvoiceScreen):
             self._select(self.supplier, dialog.selected_id)
 
     def open_items_lookup(self) -> None:
-        """بنود المقاول السابقة: تحديد عدّة بنود بـ Ctrl / Shift ثم «إضافة المحدَّد (N)»."""
+        """بنود المقاول السابقة: تحديد عدّة بنود بـ Ctrl / Shift، ولكلّ بند مشروعه ووحدته، ثم «إضافة المحدَّد (N)»."""
         if self.mode not in ("new", "edit"):
             return
         if not self.supplier.currentData():
             messages.warn(self, self.TEXTS["items_title"], self.TEXTS["items_owner_first"])
             return
-        dialog = self._wide_lookup(self.TEXTS["items_dialog"].format(name=self.supplier.currentText()),
-                                   self.ITEM_COLUMNS, list(self.item_rows), "🔍 ابحث باسم البند…",
-                                   multi=True, choose_text="➕ إضافة المحدَّد ({n})")
-        wide_column(dialog.table, 0)
-        project = self.projects_by_id.get(self.project.currentData())
-        context = QLabel(
-            f"تُضاف بمشروع الرأس «{self._project_text(project) if project else 'بلا مشروع'}» ووحدته "
-            f"«{self.unit.currentText() if self.unit.currentData() else 'بلا وحدة'}» (والعميل تلقائي)"
-            "  ·  الكمية 1 والسعر آخر سعر — يُعدَّلان في الجدول")
-        context.setStyleSheet("background:#EAF6EF; border:1px solid #D7EBDF; border-radius:8px; padding:6px 12px; "
-                              "color:#0B3B23; font-weight:800;")
-        dialog.layout().insertWidget(1, context)
-        dialog.table.clearSelection()
-        dialog._update_choose_text()
-        self.items_dialog = dialog
-        if dialog.exec() and dialog.selected_ids:
-            by_id = {r["id"]: r for r in self.item_rows}
-            for row_id in dialog.selected_ids:
-                row = by_id.get(row_id) or {}
-                if row:
-                    self._append_line(row["item_name"], 1.0, float(row.get("last_price") or 0))
+        picked = self._pick_items(self.TEXTS["items_dialog"].format(name=self.supplier.currentText()),
+                                  self.ITEM_COLUMNS, list(self.item_rows), "🔍 ابحث باسم البند…")
+        by_id = {r["id"]: r for r in self.item_rows}
+        for row_id, choice in picked:
+            row = by_id.get(row_id) or {}
+            if row:
+                self._append_line(row["item_name"], 1.0, float(row.get("last_price") or 0), choice["project_id"],
+                                  choice["unit_id"])
+        if picked:
             self._after_lines_change(select_last=True)
 
     # ---- البنود -------------------------------------------------------------------
-    def _append_line(self, item_name: str, quantity: float, price: float) -> None:  # type: ignore[override]
-        """بند جديد بمشروع الرأس ووحدته، والعميل = عميل المشروع (``Cuspr``)."""
-        project = self.projects_by_id.get(self.project.currentData())
-        unit_id = self.unit.currentData()
-        self.lines.append({
-            "id": None, "item_name": item_name, "quantity": quantity, "price": price,
-            "project_id": project["id"] if project else 0,
-            "project_name": self._project_text(project) if project else "",
-            "customer_id": (project or {}).get("customer_id") or 0,
-            "customer_name": (project or {}).get("customer_name") or "",
-            "unit_id": unit_id or 0, "unit_name": self.unit.currentText() if unit_id else "",
-            "unit_project_id": project["id"] if (project and unit_id) else None})
+    def _append_line(self, item_name: str, quantity: float, price: float,  # type: ignore[override]
+                     project_id: Any = MISSING, unit_id: Any = MISSING) -> None:
+        """بند جديد بمشروعه ووحدته (الافتراضي مشروع الرأس ووحدته)، والعميل = عميل المشروع (``Cuspr``)."""
+        self.lines.append({"id": None, "item_name": item_name, "quantity": quantity, "price": price,
+                           **self._line_place(project_id, unit_id)})
+
+    # الإدخال المباشر في الجدول: البند نصّ حرّ باقتراح من بنود صاحب الفاتورة السابقة
+    def _new_line(self) -> dict[str, Any]:
+        return {"id": None, "item_name": "", "quantity": 1.0, "price": 0.0, **self._line_place()}
+
+    def _parse_quantity(self, value: Any) -> Any:
+        return line_quantity(value)
+
+    def _parse_price(self, value: Any) -> Any:
+        return line_price(value)
+
+    def _set_line_item(self, line: dict, value: Any) -> None:
+        """البند نصّ؛ وإن كان بندًا سابقًا لصاحب الفاتورة يُوضع آخر سعر له."""
+        name = line_item(value if value is not MISSING else "")
+        if name != line.get("item_name"):
+            line["item_name"] = name
+            if name in self.item_prices:
+                line["price"] = self.item_prices[name]
+
+    def _item_value_from_text(self, text: str) -> Any:
+        return text
+
+    def _item_editor(self, parent: QWidget) -> QWidget:
+        editor = QLineEdit(parent)
+        editor.setMaxLength(180)
+        editor.setAlignment(RIGHT)
+        editor.setPlaceholderText(self.TEXTS["item_placeholder"])
+        completer = QCompleter(self.item_model, editor)
+        completer.setCaseSensitivity(Qt.CaseInsensitive)
+        completer.setFilterMode(Qt.MatchContains)
+        completer.setMaxVisibleItems(12)
+        editor.setCompleter(completer)
+        return editor
+
+    def _item_editor_load(self, editor: QWidget, line: dict | None) -> None:
+        editor.setText((line or {}).get("item_name") or "")
+        editor.selectAll()
+
+    def _item_editor_value(self, editor: QWidget) -> Any:
+        return editor.text()
 
     def add_line(self) -> None:
         """«إضافة إلى الفاتورة»: البند (نصّ) والكمية والسعر، بمشروع الرأس ووحدته."""
@@ -486,25 +515,6 @@ class SubcontractsScreen(PurchaseInvoiceScreen):
         if self.lines:
             self.lines_table.select_index(min(row, len(self.lines) - 1))
 
-    def _on_line_edited(self, item: QTableWidgetItem) -> None:
-        """تعديل البند أو الكمية أو السعر في الجدول (النقر المزدوج) ← يُعاد حساب الإجمالي."""
-        if self.mode not in ("new", "edit") or item.column() not in self.EDITABLE_COLS:
-            return
-        row = item.row()
-        if not 0 <= row < len(self.lines):
-            return
-        try:
-            if item.column() == ITEM_COL:
-                self.lines[row]["item_name"] = line_item(item.text())
-            elif item.column() == QTY_COL:
-                self.lines[row]["quantity"] = line_quantity(item.text())
-            else:
-                self.lines[row]["price"] = line_price(item.text())
-        except BusinessError as exc:
-            messages.warn(self, "تعديل البند", str(exc))
-        self._after_lines_change()
-        self.lines_table.select_index(row)
-
     def _size_line_columns(self) -> None:
         """أسماء البنود طويلة (حتى 180 حرفًا): البند يأخذ النصيب الأكبر من العرض الباقي، وبعده المشروع."""
         from PySide6.QtWidgets import QHeaderView
@@ -529,22 +539,18 @@ class SubcontractsScreen(PurchaseInvoiceScreen):
 
         QTimer.singleShot(0, self._size_line_columns)
 
-    def _render_lines(self) -> None:
-        super()._render_lines()
-        table = self.lines_table
-        table.blockSignals(True)                            # التلميح لا يُعدّ تعديلًا للبند
-        for r in range(table.rowCount()):                   # الاسم الكامل للبند الطويل في التلميح
-            item = table.item(r, ITEM_COL)
-            if item is not None:
-                item.setToolTip(item.text())
-        table.blockSignals(False)
+    def _style_line_row(self, r: int, row: dict[str, Any]) -> None:
+        super()._style_line_row(r, row)
+        item = self.lines_table.item(r, ITEM_COL)
+        if item is not None and not row.get("_new"):                 # الاسم الكامل للبند الطويل في التلميح
+            item.setToolTip(item.text())
 
     def _show_summary(self) -> None:
         s = invoice_summary(self.lines)
         self.footer_total.setText(fmt_money(s["total"]))
         self.footer_counts.setText(f"{s['lines']} بندًا · {s['projects']} مشاريع · {s['customers']} عملاء")
         self.lines_hint.setText(f"{s['lines']} بندًا · كلّ بند بمشروعه وعميله ووحدته"
-                                + (f" · نقر مزدوج لتعديل {self.TEXTS['edit_item']} والكمية والسعر"
+                                + (" · اكتب مباشرةً في الجدول (Enter للخانة التالية) · ✚ لبند جديد"
                                    if self.mode in ("new", "edit") else ""))
         self.total_card.set(fmt_money(s["total"]), f"{s['lines']} بندًا · {s['projects']} مشاريع")
         self.projects_card.set(str(s["projects"]), f"لـ {s['customers']} عملاء")
