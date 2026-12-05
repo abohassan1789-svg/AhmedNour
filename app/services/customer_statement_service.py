@@ -3,7 +3,9 @@
 * :meth:`CustomerStatementService.run` = **استعلام واحد** بالفلاتر، ومنه السطور والكروت الأربعة:
   إجمالى تكلفة المشاريع (= ``Sum(Depit1)``) · إجمالى الأعمال الإضافية (= ``Sum(DepitAdd)``) ·
   إجمالى التحصيلات (= ``Sum(Credit)``) · المتبقى (= تكلفة + إضافي − مدفوعات).
-* **الحسابات كما في الأكسس** (``UnionCus``): انظر ``customer_statement_repository``؛ لا رصيد متراكم.
+* **الحسابات كما في الأكسس** (``UnionCus``): انظر ``customer_statement_repository``.
+* **«الرصيد التراكمي»** (``running_balance``، طلب المستخدم 2026-12-05، كعمود تقرير الأكسس ``ACCCUS``): رصيد كلّ سطر =
+  السابق + التكلفة + الإضافي − المدفوعات بترتيب السطور المعروض، وآخر قيمة = «المتبقى».
 * **«رقم الحركة»** كالأكسس **تسلسل** (1، 2، 3 …) على الصفوف المعروضة (``=1`` بـ``RunningSum``).
 * الصلاحيات: ``rep.customer_statement.view/preview/print/export``.
 """
@@ -19,6 +21,7 @@ from app.repositories.customer_statement_repository import CustomerStatementRepo
 from app.services.dashboard_service import PERIOD_ORDER_ERROR
 from app.services.errors import BusinessError
 from app.services.permission_service import PermissionService
+from app.services.running_balance import add_running_balance
 from app.services.supplier_service import money
 
 MODULE = "rep"
@@ -67,6 +70,7 @@ class CustomerStatementService:
                 row[key] = money(row[key])
             if row["project_name"] is None and row["project_id"]:
                 row["project_name"] = f"مشروع رقم {row['project_id']} (غير موجود)"
+        add_running_balance(rows, ("cost", "extra"), ("paid",))
         return {"filters": filters, "rows": rows, "cards": self.cards(rows)}
 
     @staticmethod

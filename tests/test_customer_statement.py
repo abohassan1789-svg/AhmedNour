@@ -1,7 +1,7 @@
 """كشف حساب عميل (المرحلة 9 — التقرير 8، بقالب التقارير بلا رسم بياني) على قاعدة اختبار مؤقّتة:
 
 * الحسابات كالأكسس (UnionCus / ACCCUSTomer): تكلفة المشروع + الأعمال الإضافية − المدفوعات (حركات البنك غير المصروفة)؛
-  بلا رصيد متراكم، و«رقم الحركة» تسلسل.
+  و«رقم الحركة» تسلسل، و«الرصيد التراكمي» = السابق + التكلفة + الإضافي − المدفوعات بترتيب السطور (آخره = المتبقى).
 * الفلاتر: العميل · المشروع (كلٌّ فارغ = الكلّ) · من/إلى التاريخ (يكفي أحدهما).
 * الشاشة: الكروت الأربعة، وجدول بحدود والتفاف، وصفّ الإجماليات، والأعمدة، والصلاحيات، وExcel وPDF، والتسجيل.
 """
@@ -39,7 +39,9 @@ VALUES ('2026-01-10', '1', 400, 40, 16, false, 'دفعة أولى'),
 
 CODE = "rep.customer_statement"
 HEADERS = ["رقم الحركة", "التاريخ", "اسم المشروع", "اسم العميل", "البيان", "تكلفة المشروع", "الأعمال الإضافية",
-           "المدفوعات"]
+           "المدفوعات", "الرصيد التراكمي"]
+# الرصيد بعد كلّ حركة من الحركات التسع بترتيبها: 1000 − 400 + 500 + 0 + 100 + 50 − 200 − 70 − 5
+BALANCES = [1000, 600, 1100, 1100, 1200, 1250, 1050, 980, 975]
 
 
 @pytest.fixture()
@@ -131,6 +133,45 @@ def test_filters(env, kwargs, rows, cost, extra, paid):
     assert data["cards"]["balance"] == pytest.approx(cost + extra - paid)
 
 
+def test_running_balance_follows_shown_order(env):
+    data = env["service"].run()
+    assert [r["running_balance"] for r in data["rows"]] == BALANCES
+    assert data["rows"][-1]["running_balance"] == data["cards"]["balance"]
+
+
+@pytest.mark.parametrize("kwargs, balances", [
+    ({"customer_id": 16}, [1000, 600, 600, 700, 695]),                         # التكلفة الصفرية لا تغيّر الرصيد
+    ({"customer_id": 17}, [500, 550, 350]),
+    ({"date_from": dt.date(2026, 3, 1)}, [50, -150, -220, -225]),            # يبدأ من صفر أوّل الفترة (كالأكسس)
+    ({"customer_id": 18}, []),
+])
+def test_running_balance_with_filters(env, kwargs, balances):
+    data = env["service"].run(ReportFilters(**kwargs))
+    assert [r["running_balance"] for r in data["rows"]] == balances
+    assert (balances or [0])[-1] == pytest.approx(data["cards"]["balance"])
+
+
+def test_running_balance_helper_rounds_each_step():
+    from app.services.running_balance import add_running_balance
+
+    rows = [{"d": 0.1, "c": None}, {"d": 0.2, "c": 0}, {"d": None, "c": 0.3}]
+    assert add_running_balance(rows, ("d",), ("c",)) == 0
+    assert [r["running_balance"] for r in rows] == [0.1, 0.3, 0.0]
+    assert add_running_balance([], ("d",), ("c",)) == 0
+
+
+def test_negative_running_balance_is_red(env, qapp):
+    from app.ui.screens.purchase_report_screen import RED
+
+    s = _screen(env)
+    s.date_from.set_value(dt.date(2026, 3, 1))
+    s.show_report()
+    col = HEADERS.index("الرصيد التراكمي")
+    assert s.table.item(0, col).text() == "50.00"
+    assert "150.00" in s.table.item(1, col).text() and s.table.item(1, col).text() != "150.00"   # بإشارة سالبة
+    assert s.table.item(1, col).foreground().color().name().upper() == RED.upper()
+
+
 def test_bad_period_is_a_business_error(env):
     with pytest.raises(BusinessError):
         env["service"].run(ReportFilters(date_from=dt.date(2026, 3, 1), date_to=dt.date(2026, 1, 1)))
@@ -172,7 +213,10 @@ def test_screen_cards_table_and_totals_row(env, qapp):
     assert s.table.showGrid() and s.table.wordWrap()                         # جدول بحدود والتفاف نصّ
     last = s.table.rowCount() - 1
     assert s.table.item(last, 0).text() == "الإجماليات"
-    assert [s.table.item(last, HEADERS.index(h)).text() for h in HEADERS[-3:]] == ["1,500.00", "150.00", "675.00"]
+    assert [s.table.item(last, HEADERS.index(h)).text() for h in HEADERS[-4:]] == ["1,500.00", "150.00", "675.00",
+                                                                               "975.00"]
+    assert [s.table.item(r, HEADERS.index("الرصيد التراكمي")).text() for r in range(9)] == [
+        f"{b:,.2f}" for b in BALANCES]
     assert not hasattr(s, "donut")                                           # بلا رسم بياني
     col = {h: HEADERS.index(h) for h in HEADERS}
     first = [s.table.item(0, c).text() for c in range(len(HEADERS))]
@@ -236,6 +280,8 @@ def test_excel_layout(env, qapp):
     assert sum(ws.cell(r, 8).value or 0 for r in range(7, 16)) == pytest.approx(675)
     assert [ws.cell(16, c).value for c in (6, 7, 8)] == ["=SUBTOTAL(109,F7:F15)", "=SUBTOTAL(109,G7:G15)",
                                                          "=SUBTOTAL(109,H7:H15)"]
+    assert [ws.cell(r, 9).value for r in range(7, 16)] == BALANCES               # الرصيد التراكمي رقمًا
+    assert ws.cell(16, 9).value == 975                                          # آخر رصيد لا مجموع
     kpi = {ws.cell(3, c).value: ws.cell(3, c + 1).value for c in (1, 3, 5, 7)}
     assert kpi == {"إجمالى تكلفة المشاريع": 1500, "إجمالى الأعمال الإضافية": 150, "إجمالى التحصيلات": 675,
                    "المتبقى": 975}
@@ -248,7 +294,8 @@ def test_print_document_html_and_pdf(env, qapp):
     doc = s.print_document()
     assert [c.title for c in doc.columns] == HEADERS
     assert len(doc.rows) == 9 and doc.total_index == 5 and doc.total_text == "1,500.00"
-    assert doc.extra_totals == {6: "150.00", 7: "675.00"}
+    assert doc.extra_totals == {6: "150.00", 7: "675.00", 8: "975.00"}
+    assert [r[8] for r in doc.rows] == [f"{b:,.2f}" for b in BALANCES]
     assert [c.value for c in doc.cards] == ["1,500.00", "150.00", "675.00", "975.00"]
     layout = rp.layout_table(doc)
     assert layout.total_page == 0 and len(layout.pages) == 1 and len(layout.row_heights) == 9   # صفّ الإجماليات في الصفحة

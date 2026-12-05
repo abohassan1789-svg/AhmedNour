@@ -12,7 +12,7 @@ from __future__ import annotations
 import datetime as dt
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Sequence
+from typing import Any, Mapping, Sequence
 
 from app.ui.common.report_columns import ReportColumn
 
@@ -40,7 +40,8 @@ def write_report_workbook(path: Path, title: str, filter_text: str, cards: Seque
                           printed_at: dt.datetime | None = None, total_key: str | None = "total",
                           total_label: str = "الإجمالي", summaries: Sequence[SummarySheet] = (),
                           extra_total_keys: Sequence[str] = (),
-                          sheet_title: str = "التقرير") -> None:
+                          sheet_title: str = "التقرير",
+                          total_values: Mapping[str, Any] | None = None) -> None:
     from openpyxl import Workbook
     from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
     from openpyxl.utils import get_column_letter
@@ -112,7 +113,8 @@ def write_report_workbook(path: Path, title: str, filter_text: str, cards: Seque
     ws.freeze_panes = ws.cell(header_row + 1, 1)
     # 4) صفّ الإجمالي بصيغة SUBTOTAL (109 = مجموع يتجاهل الصفوف المصفّاة)
     keys = [c.key for c in columns]
-    if (total_key and total_key in keys) or any(k in keys for k in extra_total_keys):
+    total_values = {k: v for k, v in (total_values or {}).items() if k in keys}   # قيم ثابتة (كآخر رصيد تراكمي)
+    if (total_key and total_key in keys) or any(k in keys for k in extra_total_keys) or total_values:
         total_row = last + 1
         t_col = keys.index(total_key) + 1 if total_key in keys else None
         for i in range(1, len(columns) + 1):
@@ -127,6 +129,10 @@ def write_report_workbook(path: Path, title: str, filter_text: str, cards: Seque
                                  f"=SUBTOTAL(109,{letter}{header_row + 1}:{letter}{max(last, header_row + 1)})")
             total_cell.number_format = NUMBER_FORMATS["money"]
             total_cell.alignment = Alignment(horizontal="center")
+        for key, value in total_values.items():
+            fixed = ws.cell(total_row, keys.index(key) + 1, round(float(value or 0), 2))
+            fixed.number_format = NUMBER_FORMATS["money"]
+            fixed.alignment = Alignment(horizontal="center")
     for i, w in enumerate(widths, start=1):
         ws.column_dimensions[get_column_letter(i)].width = min(max(11, w + 3), 46)
 

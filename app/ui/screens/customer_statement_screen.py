@@ -6,11 +6,13 @@
 │ [🔎 عرض] [👁 معاينة] [🖨 طباعة] [PDF] [Excel] [⚙ الأعمدة] [✖ تفريغ] [خروج]                     │
 ├ أربع كروت: إجمالى تكلفة المشاريع · الأعمال الإضافية · التحصيلات · المتبقى ───────────────────────┤
 │ جدول بحدود ونصّ ملتفّ: رقم الحركة · التاريخ · اسم المشروع · اسم العميل · البيان ·                │
-│ تكلفة المشروع · الأعمال الإضافية · المدفوعات  (وصفّ الإجماليات في آخره)                          │
+│ تكلفة المشروع · الأعمال الإضافية · المدفوعات · الرصيد التراكمي  (وصفّ الإجماليات في آخره)          │
 ```
 
 * **الحسابات كما في الأكسس** (``UnionCus``، انظر ``customer_statement_repository``): المتبقّي = تكلفة + إضافي − مدفوعات
-  (قد يكون سالبًا)؛ **بلا رصيد متراكم**. و«رقم الحركة» تسلسل 1، 2، 3 … كالأكسس.
+  (قد يكون سالبًا). و«رقم الحركة» تسلسل 1، 2، 3 … كالأكسس.
+* **«الرصيد التراكمي»** (طلب المستخدم 2026-12-05، كعمود ``ACCCUS`` في الأكسس): الرصيد بعد كلّ حركة بترتيب السطور
+  المعروض (يحسبه ``add_running_balance`` في الخدمة)، والسالب بالأحمر؛ وفي صفّ الإجماليات آخر رصيد (= «المتبقى»).
 * كلّ سطر يُظهر مبلغ نوعه فقط: التكلفة (حتى لو صفرًا) للمشروع، والإضافي للعمل الإضافي، والمدفوعات للدفعة.
 * الفلاتر: العميل والمشروع بنوافذ بحث منبثقة 🔍 (``PickField``) تُحمَّل عند فتحها فقط، ومن/إلى تاريخ. قراءة فقط.
 * الطباعة (التصميم 1) وPDF وExcel واختيار الأعمدة من القالب المشترك. الصلاحيات
@@ -40,6 +42,8 @@ from PySide6.QtWidgets import (
 from app.security.session import SESSION
 from app.services.customer_statement_service import CustomerStatementService, ReportFilters
 from app.services.errors import BusinessError
+from app.services.running_balance import KEY as BALANCE_KEY
+from app.services.running_balance import TITLE as BALANCE_TITLE
 from app.ui.common import messages
 from app.ui.common import report_print as rp
 from app.ui.common.report_columns import ColumnPrefs, ColumnsDialog, ReportColumn
@@ -65,12 +69,13 @@ COLUMNS_SPEC = (
     ReportColumn("cost", "تكلفة المشروع", "money"),
     ReportColumn("extra", "الأعمال الإضافية", "money"),
     ReportColumn("paid", "المدفوعات", "money"),
+    ReportColumn(BALANCE_KEY, BALANCE_TITLE, "money"),
 )
 COLUMNS = {c.key: c.title for c in COLUMNS_SPEC}
 MONEY_COLUMNS = {"cost", "extra", "paid"}
 # المبلغ الذي يُظهره كلّ نوع حركة (الباقي يبقى فارغًا): تكلفة المشروع / عمل إضافي / دفعة.
 KIND_OF = {"cost": "cost", "extra": "extra", "paid": "payment"}
-CENTER_COLUMNS = {"serial", "entry_date", "cheque_no", "cost", "extra", "paid"}
+CENTER_COLUMNS = {"serial", "entry_date", "cheque_no", "cost", "extra", "paid", BALANCE_KEY}
 _ALIGN_RIGHT = Qt.AlignRight | Qt.AlignAbsolute | Qt.AlignVCenter       # تُحسب مرّة واحدة (أداء)
 _ALIGN_CENTER = Qt.AlignCenter | Qt.AlignVCenter
 DASH_WHEN_EMPTY = {"project_name", "customer_name", "cheque_no"}
@@ -81,6 +86,8 @@ TOTAL_COLORS = {"cost": GREEN_DARK, "extra": AMBER, "paid": RED}
 def cell_text(key: str, value: Any, kind: str | None = None) -> str:
     if key == "entry_date":
         return fmt_date(value)
+    if key == BALANCE_KEY:
+        return fmt_money(value)
     if key in MONEY_COLUMNS:
         # كلّ سطر يُظهر مبلغ نوعه فقط (والتكلفة تظهر ولو صفرًا)
         return fmt_money(value) if kind in (None, KIND_OF[key]) else ""
@@ -360,6 +367,8 @@ class CustomerStatementScreen(QWidget):
             kind = row.get("kind")
             for col, key in enumerate(columns):
                 fg = RED if key == "paid" and kind == "payment" else None
+                if key == BALANCE_KEY:
+                    fg = RED if (row.get(key) or 0) < 0 else BLUE
                 self.table.setItem(index, col, self._item(cell_text(key, row.get(key), kind), key, fg=fg))
         self._place_totals(len(rows), columns, cards)
         self.table.setUpdatesEnabled(True)
@@ -368,7 +377,7 @@ class CustomerStatementScreen(QWidget):
     def _place_totals(self, index: int, columns: list[str], cards: dict[str, Any]) -> None:
         """صفّ الإجماليات: النصّ يمتدّ على ما قبل أوّل عمود مجموع، والمبالغ تحت أعمدتها."""
         bg = "#E3F4E8"
-        first = min((columns.index(k) for k in TOTAL_KEYS if k in columns), default=None)
+        first = min((columns.index(k) for k in (*TOTAL_KEYS, BALANCE_KEY) if k in columns), default=None)
         for col in range(len(columns)):
             self.table.setItem(index, col, self._item("", bg=bg))
         if first is None:
@@ -382,6 +391,10 @@ class CustomerStatementScreen(QWidget):
             if key in columns:
                 self.table.setItem(index, columns.index(key), self._item(
                     fmt_money(cards.get(key, 0)), key, fg=TOTAL_COLORS[key], bg=bg))
+        if BALANCE_KEY in columns:                    # آخر رصيد تراكمي = «المتبقى»
+            balance = cards.get("balance", 0)
+            self.table.setItem(index, columns.index(BALANCE_KEY), self._item(
+                fmt_money(balance), BALANCE_KEY, fg=RED if balance < 0 else BLUE, bg=bg))
 
     # ---- الطباعة والتصدير -------------------------------------------------------------------
     def filter_text(self) -> str:
@@ -402,6 +415,8 @@ class CustomerStatementScreen(QWidget):
         text_kinds = {c.key for c in columns if c.kind == "text"}
         rows = [[plain(cell_text(c.key, r.get(c.key), r.get("kind"))) for c in columns] for r in self.data["rows"]]
         totals = {k: plain(fmt_money(cards[k])) for k in TOTAL_KEYS if k in keys}
+        if BALANCE_KEY in keys:                       # آخر رصيد تراكمي = «المتبقى»
+            totals[BALANCE_KEY] = plain(fmt_money(cards["balance"]))
         positions = {keys.index(k): text for k, text in totals.items()}
         first = min(positions) if positions else None
         return rp.ReportDocument(
@@ -458,7 +473,7 @@ class CustomerStatementScreen(QWidget):
                 [("إجمالى تكلفة المشاريع", cards["cost"]), ("إجمالى الأعمال الإضافية", cards["extra"]),
                  ("إجمالى التحصيلات", cards["paid"]), ("المتبقى", cards["balance"])],
                 self.prefs.print_columns(), rows, SESSION.username or "", total_key="cost",
-                extra_total_keys=("extra", "paid"))
+                extra_total_keys=("extra", "paid"), total_values={BALANCE_KEY: cards["balance"]})
         except Exception as exc:  # noqa: BLE001
             messages.show_error(self, "تعذّر التصدير", exc)
             return False
