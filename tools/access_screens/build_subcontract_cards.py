@@ -132,7 +132,10 @@ def read_source(app) -> tuple[dict, dict, int, int]:
     return shapes, buttons, right, footer
 
 
-def build(app) -> None:
+def build(app, form: str = FORM, cards: list = CARDS, print_buttons: tuple = PRINT_BUTTONS) -> None:
+    """يبني الكروت في تذييل ``form`` بشكل كروت المشتريات — ويستعمله أيضًا «حساب العمالة اليومية»
+    (``build_worker_account_cards.py``) بكروته، فالنموذجان بالتخطيط نفسه."""
+    FORM = form  # noqa: N806 — الاسم نفسه في بقيّة الدالّة
     shapes, buttons, source_right, footer_height = read_source(app)
     app.DoCmd.OpenForm(FORM, AC_DESIGN)
     frm = app.Forms(FORM)
@@ -154,12 +157,12 @@ def build(app) -> None:
     row_top = buttons[ACTION_BUTTONS[0]][1]
     row_height = frm.Controls(ACTION_BUTTONS[0]).Height
     x = frm.Controls(DIVIDER).Left - BUTTON_GAP
-    for name in PRINT_BUTTONS:
+    for name in print_buttons:
         b = frm.Controls(name)
         x -= BUTTON_GAP + b.Width
         b.Left, b.Top = x, row_top + (row_height - b.Height) // 2
 
-    for i, (title, value, sub) in enumerate(CARDS, start=1):
+    for i, (title, value, sub) in enumerate(cards, start=1):
         for kind, ctype, source in (("Box", RECT, None), ("Title", LABEL, title), ("Value", TEXTBOX, value),
                                     ("Sub", TEXTBOX, sub)):
             shape = shapes[f"kpi{kind}{i}"]
