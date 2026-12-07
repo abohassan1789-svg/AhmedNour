@@ -12,7 +12,7 @@
 from __future__ import annotations
 
 import datetime as dt
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any
 
 from app.database.db import Database, get_db
@@ -20,7 +20,7 @@ from app.repositories.contractor_statement_repository import ContractorStatement
 from app.services.dashboard_service import PERIOD_ORDER_ERROR
 from app.services.errors import BusinessError
 from app.services.permission_service import PermissionService
-from app.services.running_balance import add_running_balance
+from app.services.running_balance import add_running_balance, net_amount, previous_row, with_previous
 from app.services.supplier_service import money
 
 MODULE = "rep"
@@ -65,8 +65,7 @@ class ContractorStatementService:
         PermissionService.require(self.code("view"))
         filters = filters or ReportFilters()
         filters.validate()
-        rows = self.repository.lines(contractor_id=filters.contractor_id, project_id=filters.project_id,
-                                     date_from=filters.date_from, date_to=filters.date_to)
+        rows = self._lines(filters)
         for row in rows:
             row["entry_date"] = _day(row["entry_date"])
             row["type_text"] = KIND_TEXT[row["kind"]]
@@ -75,8 +74,23 @@ class ContractorStatementService:
             row["price"] = money(row["price"] or 0)
             row["project_title"] = row["project_name"] or (NO_PROJECT if not row["project_id"] else
                                                            f"مشروع رقم {row['project_id']} (غير موجود)")
-        add_running_balance(rows, ("debit",), ("credit",))
-        return {"filters": filters, "rows": rows, "cards": self.cards(rows)}
+        previous = self.previous_balance(filters)
+        add_running_balance(rows, ("debit",), ("credit",), start=previous)
+        return {"filters": filters, "rows": rows,
+                "cards": with_previous(self.cards(rows), previous, filters.date_from),
+                "previous_row": previous_row(filters.date_from, previous, "item_text")}
+
+    def _lines(self, filters: ReportFilters) -> list[dict[str, Any]]:
+        return self.repository.lines(contractor_id=filters.contractor_id, project_id=filters.project_id,
+                                     date_from=filters.date_from, date_to=filters.date_to)
+
+    def previous_balance(self, filters: ReportFilters) -> float:
+        """«رصيد سابق» (طلب المستخدم 2026-12-07): صافي الحركات بالفلاتر نفسها قبل «من تاريخ» (المدين − الدائن
+        بحسابات الكشف نفسها)، وصفر بلا «من تاريخ»."""
+        if filters.date_from is None:
+            return 0.0
+        before = replace(filters, date_from=None, date_to=filters.date_from - dt.timedelta(days=1))
+        return net_amount(self._lines(before), ('debit',), ('credit',))
 
     @staticmethod
     def cards(rows: list[dict[str, Any]]) -> dict[str, Any]:

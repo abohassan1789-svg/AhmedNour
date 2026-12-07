@@ -626,7 +626,7 @@ class ReceiptScreen(CustomersScreen):
         if editing and mode == "edit":
             self.amount.setFocus()
 
-    # ---- الطباعة (HTML ← PDF) بالتصميم 2 «كحلي ومرجاني» (قرار المستخدم 2026-12-03) ---------------------
+    # ---- الطباعة (HTML ← PDF) بتصميم تقرير الأكسس sanadSup بالضبط (قرار المستخدم 2026-12-07) ----------------
     PRINT_ID = "payment_voucher"
     PRINT_TITLE = "سند صرف"
 
@@ -639,12 +639,13 @@ class ReceiptScreen(CustomersScreen):
         record = self.current_record or {}
         show = choices.shown
         number = str(record.get("voucher_no") or "")
-        return VoucherPrint(
+        day = record.get("voucher_date")
+        return VoucherPrint(                               # الترويسة نصّ تقرير الأكسس الثابت (قرار المستخدم 2026-12-07)
             number=number, amount=fmt_money(record.get("amount") or 0), footer_title=f"{self.PRINT_TITLE} رقم {number}",
-            title=self.PRINT_TITLE, company=self.service.company_name(), show_number=show("voucher_no"),
-            date=fmt_date(record.get("voucher_date")) if show("voucher_date") else None,
+            title=self.PRINT_TITLE, show_number=show("voucher_no"),
+            date=(f"{day:%d-%m-%Y}" if day else "") if show("voucher_date") else None,   # «Short Date» كالأكسس
             paid_to=str(record.get("paid_to") or "") if show("paid_to") else None,
-            method=str(record.get("method_text") or "") if show("method") else None,
+            method=str(record.get("payment_method") or "") if show("method") else None,   # «نقدا»/«شيك» كالأكسس
             drawn_on=str(record.get("drawn_on") or "").strip() or None if show("drawn_on") else None,
             words=self.service.words(record.get("amount")) if show("words") else None,
             description=str(record.get("description") or "").strip() or None if show("description") else None,

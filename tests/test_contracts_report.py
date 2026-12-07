@@ -26,7 +26,6 @@ from app.services.contracts_report_service import (
 from app.services.errors import BusinessError, PermissionDenied
 from app.services.permissions_sync_service import PermissionsSyncService
 from app.ui.common import messages
-from tests.date_helpers import clear_dates, dates_are_today
 
 SEED = """
 INSERT INTO biz.voucher_types (id, type_name) VALUES (1, 'صرف'), (2, 'قبض');
@@ -187,7 +186,7 @@ def test_pie_slices_sum_to_total_with_others(env):
 
 
 # ---- الشاشة -------------------------------------------------------------------------------------
-def _open(env):
+def _screen(env):
     from app.ui.screens.contracts_report_screen import ContractsReportScreen
 
     return ContractsReportScreen(env["service"])
@@ -246,15 +245,11 @@ def test_screen_filters_refresh(env, qapp):
     assert s.card_total.value.text() == "1,100.00" and s.card_paid.value.text() == "600.00"
     assert s.card_invoices.value.text() == "1"
     s.reset_filters()
-    assert dates_are_today(s)                       # «تفريغ» يُعيد اليوم
-    clear_dates(s)
     assert s.card_total.value.text() == "3,430.00"
     s.type_buttons["أجل"].click()
     assert s.card_total.value.text() == "2,330.00" and s.card_paid.value.text() == "0.00"
     assert s.payment_type == "أجل"
     s.reset_filters()
-    assert dates_are_today(s)                       # «تفريغ» يُعيد اليوم
-    clear_dates(s)
     assert s.payment_type is None and s.type_buttons[None].isChecked()
     s.item.setText("جبس")
     s.date_from.set_value(dt.date(2026, 2, 1))
@@ -262,8 +257,6 @@ def test_screen_filters_refresh(env, qapp):
     assert s.card_total.value.text() == "1,000.00"
     assert "وصف البند: جبس" in s.filter_text()
     s.reset_filters()
-    assert dates_are_today(s)                       # «تفريغ» يُعيد اليوم
-    clear_dates(s)
     assert s.item.text() == "" and s.card_total.value.text() == "3,430.00"
     s.date_from.set_value(dt.date(2026, 5, 1))
     s.date_to.set_value(dt.date(2026, 1, 1))
@@ -416,16 +409,3 @@ def test_buttons_follow_permissions(env, qapp):
                   {f"{CODE}.view", f"{CODE}.print", f"{CODE}.export", f"{CODE}.preview"})
     s = _screen(env)
     assert s.preview_button.isEnabled() and s.print_button.isEnabled() and s.excel_button.isEnabled()
-
-
-
-def _screen(env):
-    """الشاشة بكلّ الحركات: «من/إلى تاريخ» فارغان (الافتراضي اليوم)."""
-    return clear_dates(_open(env))
-
-
-def test_dates_default_to_today(env, qapp):
-    """«من/إلى تاريخ» افتراضيًّا اليوم (طلب المستخدم 2026-12-07)، وبيانات الاختبار قبل اليوم فلا حركات."""
-    s = _open(env)
-    assert dates_are_today(s)
-    assert s.data["rows"] == []

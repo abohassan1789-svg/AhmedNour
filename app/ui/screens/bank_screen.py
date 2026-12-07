@@ -991,8 +991,8 @@ class BankStatementDialog(QDialog):
         grid = QGridLayout(filters)
         grid.setContentsMargins(10, 8, 10, 8)
         grid.setHorizontalSpacing(10)
-        self.date_from = NullableDateEdit(today=True)          # افتراضيًّا اليوم
-        self.date_to = NullableDateEdit(today=True)
+        self.date_from = NullableDateEdit()
+        self.date_to = NullableDateEdit()
         loader = self.service.lookup
         self.project = PickField("المشروع", "prj", loader)
         self.customer = PickField("العميل", "cus", loader)
@@ -1041,7 +1041,7 @@ class BankStatementDialog(QDialog):
 
     def clear_filters(self) -> None:
         for edit in (self.date_from, self.date_to):
-            edit.set_today()                      # «تفريغ» يُعيد اليوم
+            edit.set_value(None)
         for field in (self.project, self.customer, self.contractor, self.supplier, self.worker):
             field.set_value(None)
         self.reload()

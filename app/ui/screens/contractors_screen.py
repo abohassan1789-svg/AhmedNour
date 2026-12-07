@@ -126,8 +126,8 @@ class StatementDialog(TableDialog):
                                  else f"{p['project_no']} - {p['project_name']}", int(p["project_id"]))
         if project_id is not None:
             self.project.setCurrentIndex(max(0, self.project.findData(int(project_id))))
-        self.date_from = NullableDateEdit(today=True)          # افتراضيًّا اليوم
-        self.date_to = NullableDateEdit(today=True)
+        self.date_from = NullableDateEdit()
+        self.date_to = NullableDateEdit()
         show = QPushButton("عرض")
         show.setStyleSheet(toolbar_button_style("new"))
         show.clicked.connect(self.reload)
@@ -143,8 +143,8 @@ class StatementDialog(TableDialog):
 
     def clear_filters(self) -> None:
         self.project.setCurrentIndex(0)
-        self.date_from.set_today()                   # «تفريغ» يُعيد التاريخ الافتراضي: اليوم
-        self.date_to.set_today()
+        self.date_from.set_value(None)
+        self.date_to.set_value(None)
         self.reload()
 
     def reload(self) -> None:

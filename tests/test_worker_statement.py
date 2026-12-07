@@ -22,7 +22,6 @@ from app.services.worker_statement_service import WorkerStatementService, Report
 from app.services.errors import BusinessError, PermissionDenied
 from app.services.permissions_sync_service import PermissionsSyncService
 from app.ui.common import messages
-from tests.date_helpers import clear_dates, dates_are_today
 
 SEED = """
 INSERT INTO biz.customers (id, customer_name) VALUES (16, 'مشاريع بوناصر'), (17, 'الشيخه نائله');
@@ -139,7 +138,9 @@ def test_filters(env, kwargs, rows, debit, credit):
     data = env["service"].run(ReportFilters(**kwargs))
     assert len(data["rows"]) == rows
     assert (data["cards"]["debit"], data["cards"]["credit"]) == (debit, credit)
-    assert data["cards"]["balance"] == pytest.approx(debit - credit)
+    cards = data["cards"]
+    assert cards["period"] == pytest.approx(debit - credit)                         # صافي الفترة
+    assert cards["balance"] == pytest.approx(cards["previous"] + debit - credit)     # المتبقي = السابق + الفترة
 
 
 def test_running_balance_follows_shown_order(env):
@@ -151,13 +152,13 @@ def test_running_balance_follows_shown_order(env):
 @pytest.mark.parametrize("kwargs, balances", [
     ({"worker_id": 20}, [150, 2150, 1150, 1180, 780]),
     ({"worker_id": 56}, [100, -500, -550]),                                   # دُفع للعامل أكثر من مستحقاته
-    ({"date_from": dt.date(2026, 3, 1)}, [30, -370, -420]),                   # يبدأ من صفر أوّل الفترة
+    ({"date_from": dt.date(2026, 3, 1)}, [680, 280, 230]),                    # يبدأ من «رصيد سابق» 650
     ({"worker_id": 57}, []),
 ])
 def test_running_balance_with_filters(env, kwargs, balances):
     data = env["service"].run(ReportFilters(**kwargs))
     assert [r["running_balance"] for r in data["rows"]] == balances
-    assert (balances or [0])[-1] == pytest.approx(data["cards"]["balance"])
+    assert (balances or [0])[-1] == pytest.approx(data["cards"]["closing"])          # الختامي
 
 
 def test_negative_running_balance_is_red(env, qapp):
@@ -253,8 +254,7 @@ def test_screen_filters_refresh(env, qapp):
     assert s.card_debit.value.text() == "0.00"
     assert "العامل: نارين البنقالى" in s.filter_text() and "المشروع: فلتين ام العمد" in s.filter_text()
     s.reset_filters()
-    assert dates_are_today(s)                       # «تفريغ» يُعيد اليوم
-    clear_dates(s)
+    assert s.date_from.value() is None and s.date_to.value() is None   # «تفريغ» يفرّغ التاريخ
     assert s.card_debit.value.text() == "2,280.00"
     s.date_from.set_value(dt.date(2026, 5, 1))
     s.date_to.set_value(dt.date(2026, 1, 1))
@@ -289,7 +289,7 @@ def test_print_document_html_and_pdf(env, qapp):
     assert len(doc.rows) == 8 and doc.total_index == 8 and doc.total_text == "2,280.00"
     assert doc.extra_totals == {9: "2,050.00", 10: "230.00"}
     assert [r[10] for r in doc.rows] == [f"{b:,.2f}" for b in BALANCES]
-    assert [c.value for c in doc.cards] == ["2,280.00", "2,050.00", "230.00"]
+    assert [c.value for c in doc.cards] == ["0.00", "2,280.00", "2,050.00", "230.00"]          # «رصيد سابق» أوّلًا
     layout = rp.layout_table(doc)
     assert layout.total_page == 0 and len(layout.pages) == 1 and len(layout.row_heights) == 8   # صفّ الإجماليات في الصفحة
     pdf = env["tmp"] / "report.pdf"
@@ -366,12 +366,61 @@ def s_pdf(env, doc) -> int:
 
 
 def _screen(env):
-    """الشاشة بكلّ الحركات: «من/إلى تاريخ» فارغان (الافتراضي اليوم)."""
-    return clear_dates(_open(env))
+    return _open(env)
 
 
-def test_dates_default_to_today(env, qapp):
-    """«من/إلى تاريخ» افتراضيًّا اليوم (طلب المستخدم 2026-12-07)، وبيانات الاختبار قبل اليوم فلا حركات."""
+def test_report_dates_default_to_empty(env, qapp):
+    """تاريخ التقرير افتراضيًّا فارغ (قرار المستخدم 2026-12-07)، فيُعرض الكشف كلّه؛ ويُكتب يدويًّا أو يُختار."""
     s = _open(env)
-    assert dates_are_today(s)
-    assert s.data["rows"] == []
+    assert s.date_from.value() is None and s.date_to.value() is None
+    assert s.data["rows"] and s.data["previous_row"] is None
+
+PREV, TOTAL = 650, 230                       # «رصيد سابق» قبل 01/03/2026 والرصيد الكلّي
+
+def test_previous_balance_card_and_row(env, qapp):
+    """«رصيد سابق» (طلب المستخدم 2026-12-07): صافي ما قبل «من تاريخ» بالفلاتر نفسها — كارت، وسطر أوّل الجدول والطباعة
+    وExcel ومنه يبدأ الرصيد التراكمي؛ و«المتبقي» = رصيد سابق + المدين − الدائن = آخر رصيد تراكمي."""
+    from openpyxl import load_workbook
+
+    day = dt.date(2026, 3, 1)
+    data = env["service"].run(ReportFilters(date_from=day))
+    cards = data["cards"]
+    assert cards["previous"] == PREV and cards["closing"] == pytest.approx(TOTAL)
+    assert cards["period"] == pytest.approx(TOTAL - PREV)                           # صافي الفترة وحدها
+    assert cards["balance"] == pytest.approx(TOTAL)               # المتبقي = رصيد سابق + المدين − الدائن
+    assert data["previous_row"]["running_balance"] == PREV and data["previous_row"]["entry_date"] == day
+    assert all(r.get("kind") != "previous" for r in data["rows"])                    # لا يدخل في الحركات ولا عددها
+    s = _screen(env)
+    s.date_from.set_value(day)
+    s.show_report()
+    money = lambda v: f"{v:,.2f}"                                                   # noqa: E731
+    assert s.card_previous.value.text() == money(PREV) and s.card_previous.sub.text() == "قبل 01/03/2026"
+    assert s.card_balance.value.text() == money(TOTAL) and s.card_balance.sub.text().startswith("رصيد سابق + ")
+    assert s.total_label.text() == money(TOTAL)                                     # التذييل = المتبقي
+    col = HEADERS.index("الرصيد التراكمي")
+    first = [s.table.item(0, c).text() for c in range(len(HEADERS))]
+    assert "رصيد سابق" in first and first[HEADERS.index("التاريخ")] == "01/03/2026" and first[col] == money(PREV)
+    assert s.table.rowCount() == len(data["rows"]) + 2                              # + «رصيد سابق» + الإجماليات
+    assert s.table.item(s.table.rowCount() - 1, col).text() == money(TOTAL)        # آخر رصيد = الختامي
+    doc = s.print_document()
+    assert doc.cards[0].title == "رصيد سابق" and doc.cards[0].value == money(PREV)
+    assert "رصيد سابق" in doc.rows[0] and doc.rows[0][col] == money(PREV) and len(doc.rows) == len(data["rows"]) + 1
+    path = env["tmp"] / "previous.xlsx"
+    assert s.export_to(path)
+    ws = load_workbook(path)["التقرير"]
+    assert "رصيد سابق" in [ws.cell(7, c).value for c in range(1, len(HEADERS) + 1)]
+    assert ws.cell(7, col + 1).value == PREV
+    kpi = {ws.cell(3, c).value: ws.cell(3, c + 1).value for c in range(1, 12, 2)}
+    assert kpi.get("رصيد سابق") == PREV
+    s.date_from.set_value(None)                                                     # بلا «من تاريخ»: صفر ولا سطر
+    s.show_report()
+    assert s.card_previous.value.text() == "0.00" and s.card_previous.sub.text() == "من أوّل الحساب"
+    assert s.data["previous_row"] is None and "رصيد سابق" not in [s.table.item(0, c).text() for c in range(len(HEADERS))]
+
+
+def test_previous_balance_follows_the_other_filters(env):
+    """«رصيد سابق» بفلاتر الكشف نفسها: العامل 20 قبل 01/03/2026 = 150 + 2000 − 1000."""
+    data = env["service"].run(ReportFilters(worker_id=20, date_from=dt.date(2026, 3, 1)))
+    assert data["cards"]["previous"] == 1150
+    assert [r["running_balance"] for r in data["rows"]] == [1180, 780]
+    assert env["service"].run(ReportFilters(worker_id=57, date_from=dt.date(2026, 3, 1)))["cards"]["previous"] == 0

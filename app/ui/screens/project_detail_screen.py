@@ -235,7 +235,7 @@ class ProjectDetailScreen(QWidget):
         self.customer = self._pick("العميل", "cus", 230)
         self.unit = self._pick("الوحدة", "unt", 200)
         self.project.changed.connect(self._project_changed)
-        self.date_from, self.date_to = NullableDateEdit(today=True), NullableDateEdit(today=True)   # افتراضيًّا اليوم
+        self.date_from, self.date_to = NullableDateEdit(), NullableDateEdit()
         for edit in (self.date_from, self.date_to):
             edit.setFixedWidth(128)
         first.addLayout(self._field("المشروع", self.project))
@@ -368,8 +368,8 @@ class ProjectDetailScreen(QWidget):
     def reset_filters(self) -> None:
         for field in (self.project, self.customer, self.unit):
             field.set_value(None)
-        self.date_from.set_today()                   # «تفريغ» يُعيد التاريخ الافتراضي: اليوم
-        self.date_to.set_today()
+        self.date_from.set_value(None)
+        self.date_to.set_value(None)
         self.show_report()
 
     # ---- العرض ------------------------------------------------------------------------------

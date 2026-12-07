@@ -409,37 +409,43 @@ def test_view_only_user(env):
         env["service"].delete_voucher(43)
 
 
-# ---- الطباعة (المرحلة 9-ب): سند الصرف بالتصميم 2 «كحلي ومرجاني» --------------------------------------
+# ---- الطباعة: سند الصرف بتصميم تقرير الأكسس sanadSup بالضبط (قرار المستخدم 2026-12-07) -----------------------
 def test_print_voucher_html_and_choices(env, monkeypatch):
     from app.ui.common import html_print
+    from app.ui.common import voucher_print as vp
     from app.ui.common.print_choices import PrintChoiceDialog
     from app.ui.screens import receipt_screen as rs
 
     screen = make_screen(env)
     screen.load(76)                                                         # شيك 30,000 مسحوب على «الدولى الاسلامى»
     page = screen.print_html()
-    assert "سند صرف" in page and "رقم 2" in page and "مؤسسه" in page and "Payment Voucher" in page
-    for text in ("احمد عظيم الحاج", "شيك", "الدولى الاسلامى", "30,000.00", "جزء تحت حساب اعمال الكهرباء", "07/10/2025",
-                 "ثلاثون ألف ريال قطرى لا غير", "الحسابات / الإدارة", "المستلم"):
+    assert "سندصرف / Payment Voucher" in page and " NO:" in page
+    assert "برايتن للتجارة والمقاولات" in page and "BARYTON TRADING CONTRACTING" in page   # ترويسة الأكسس نفسها
+    assert "Tel:77744000-fax:44110023-P.X60961Doha-qaar" in page and "مؤسسه" not in page
+    for text in ("احمد عظيم الحاج", "شيك", "الدولى الاسلامى", "30,000.00", "جزء تحت حساب اعمال الكهرباء",
+                 "07-10-2025", "ثلاثون ألف ريال قطرى لا غير", "الحسابات/الادارة/", "Accounts/Management", "المستلم:"):
         assert text in page
-    order = [page.index(t) for t in ("<div class=hd>", "التاريخ", "دفعنا إلى", "المبلغ</span>", "المبلغ كتابةً",
-                                     "مسحوبًا على", "وذلك عبارة عن", "الحسابات / الإدارة")]
-    assert order == sorted(order)
+    for _box, arabic, english in vp.LABEL_BOXES:                            # عناوين الأكسس السبعة دائمًا
+        assert arabic in page and english in page
+    # المواضع من التقرير: ‎40.5 + Left/20‎ و‎17.5 + Top/20‎ نقطة (مستطيل «المبلغ» في تصدير الأكسس 47.7, 132.7)
+    assert "left:47.70pt;top:132.70pt;width:181.00pt;height:29.80pt" in page
+    assert "left:40.50pt;top:46.30pt" in page and "frame" in page            # الإطار المنقّط
     assert "<table" not in page                                             # سند لا جدول بنود فيه
     dialog = PrintChoiceDialog(screen.print_choices(), locked_note="«المبلغ»")
     assert len(dialog.boxes) == 9 and all(b.isChecked() for b in dialog.boxes.values())
     assert not dialog.boxes["amount"].isEnabled() and dialog.boxes["paid_to"].isEnabled()
     pick = screen.print_choices()
     pick.set_shown({i.key for s in rs.PRINT_SECTIONS for i in s.items} - {"words", "drawn_on", "signatures", "voucher_date"})
-    lean = screen.print_html(pick)
-    assert "المبلغ كتابةً" not in lean and "مسحوبًا على" not in lean and "الحسابات / الإدارة" not in lean
-    assert "07/10/2025" not in lean and "30,000.00" in lean and "احمد عظيم الحاج" in lean
-    screen.load(43)                                                         # نقدًا: لا «مسحوبًا على» (للشيك فقط)
+    lean = screen.print_html(pick)                                          # الخانة تبقى فارغة في مكانها
+    assert "ثلاثون ألف" not in lean and "الدولى الاسلامى" not in lean and "الحسابات/الادارة/" not in lean
+    assert "07-10-2025" not in lean and "30,000.00" in lean and "احمد عظيم الحاج" in lean
+    assert "مسحوباَ على:" in lean and "التاريخ:" in lean
+    screen.load(43)                                                         # نقدًا: «نقدا» كما في الأكسس
     cash = screen.print_html()
-    assert "مسحوبًا على" not in cash and "نقدًا" in cash and "ألف وتسعمائة ريال قطرى لا غير" in cash
+    assert ">نقدا<" in cash and "نقدًا" not in cash and "ألف وتسعمائة ريال قطرى لا غير" in cash
     screen.load(84)                                                         # سند بلا طريقة دفع ولا بيان
     bare = screen.print_html()
-    assert "راتب محاسب" in bare and "وذلك عبارة عن" not in bare and "5,000.00" in bare
+    assert "راتب محاسب" in bare and "5,000.00" in bare and "وذلك عبارة عن" in bare
     assert screen.pdf_name() == "سند صرف 3.pdf"
     pdf = env["tmp"] / "voucher.pdf"
     assert html_print.html_to_pdf(screen.print_html(), pdf) == 1

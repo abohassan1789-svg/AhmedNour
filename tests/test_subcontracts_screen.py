@@ -43,7 +43,6 @@ from app.services.subcontract_service import (
 )
 from app.services.user_service import UserService
 from app.ui.common import messages, print_choices
-from tests.date_helpers import clear_dates, dates_are_today
 from tests.sec_helpers import ADMIN, ADMIN_PW, FAST, seed_admin
 
 SEED = """
@@ -401,8 +400,6 @@ def test_lookup_and_statement(env, monkeypatch):
     assert screen.current_id == 660 and screen.position_label.text() == "3 من 4"
     screen.go_first()
     screen.statement_button.click()
-    assert dates_are_today(screen.statement_dialog)        # افتراضيًّا اليوم (طلب 2026-12-07)
-    clear_dates(screen.statement_dialog)
     assert screen.statement_dialog.table.rowCount() == 5                    # 4 بنود + شيك
     assert "المتبقّي: 2,300.00" in screen.statement_dialog.footer.text()
     screen.statement_dialog.project.setCurrentIndex(screen.statement_dialog.project.findData(41))

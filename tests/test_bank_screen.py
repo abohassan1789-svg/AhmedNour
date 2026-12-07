@@ -38,7 +38,6 @@ from app.services.permissions_sync_service import PermissionsSyncService
 from app.services.user_service import UserService
 from app.services.worker_service import WorkerService
 from app.ui.common import messages
-from tests.date_helpers import clear_dates, dates_are_today
 from tests.sec_helpers import ADMIN, ADMIN_PW, FAST, seed_admin
 
 SEED = """
@@ -415,8 +414,6 @@ def test_statement_dialog_filters_and_print(env, monkeypatch):
     screen = make_screen(env)
     screen.show_statement()
     dialog = screen.statement_dialog
-    assert dates_are_today(dialog)                          # افتراضيًّا اليوم (طلب 2026-12-07)
-    clear_dates(dialog)                                     # كلّ الحركات
     assert dialog.table.rowCount() == 8 and "المتبقى: 530,500.00" in dialog.footer.text()
     assert [t for _k, t in dialog.table.columns][:7] == ["التاريخ", "رقم الشيك", "اسم المشروع", "اسم المقاول",
                                                          "اسم المورد", "اسم العامل", "البيان"]
@@ -426,8 +423,6 @@ def test_statement_dialog_filters_and_print(env, monkeypatch):
     page = dialog.print_html()
     assert "كشف حساب البنك" in page and "العامل: حكيم عامر" in page and "حساب عمال نقدى" in page
     dialog.clear_filters()
-    assert dates_are_today(dialog)
-    clear_dates(dialog)
     assert dialog.table.rowCount() == 8
 
 

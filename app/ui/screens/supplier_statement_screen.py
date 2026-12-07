@@ -43,6 +43,15 @@ from app.services.supplier_statement_service import ReportFilters, SupplierState
 from app.services.errors import BusinessError
 from app.services.running_balance import KEY as BALANCE_KEY
 from app.services.running_balance import TITLE as BALANCE_TITLE
+from app.services.running_balance import PREVIOUS_KIND, shown_rows
+from app.ui.common.report_previous import (
+    PREVIOUS_BG,
+    PREVIOUS_COLOR,
+    PREVIOUS_FG,
+    balance_sub,
+    previous_cells,
+    previous_sub,
+)
 from app.ui.common import messages
 from app.ui.common import report_print as rp
 from app.ui.common.report_columns import ColumnPrefs, ColumnsDialog, ReportColumn
@@ -74,6 +83,7 @@ COLUMNS_SPEC = (
     ReportColumn("cheque_no", "رقم الشيك", "text", screen=False, print=False),
 )
 COLUMNS = {c.key: c.title for c in COLUMNS_SPEC}
+PREVIOUS_TEXT_KEY = "item_text"          # سطر «رصيد سابق» يُكتب وصفه في عمود البيان
 MONEY_COLUMNS = {"price", "debit", "credit"}
 CENTER_COLUMNS = {"ref_id", "entry_date", "quantity", "price", "debit", "credit", BALANCE_KEY}
 _ALIGN_RIGHT = Qt.AlignRight | Qt.AlignAbsolute | Qt.AlignVCenter       # تُحسب مرّة واحدة (أداء)
@@ -212,7 +222,7 @@ class SupplierStatementScreen(QWidget):
         first = QHBoxLayout()
         first.setSpacing(12)
         self.supplier = self._pick("المورد", "sup", 280)
-        self.date_from, self.date_to = NullableDateEdit(today=True), NullableDateEdit(today=True)   # افتراضيًّا اليوم
+        self.date_from, self.date_to = NullableDateEdit(), NullableDateEdit()
         for edit in (self.date_from, self.date_to):
             edit.setFixedWidth(128)
         self.project = self._pick("المشروع", "prj", 320)
@@ -250,7 +260,8 @@ class SupplierStatementScreen(QWidget):
         self.card_debit = KpiCard("🚚", "إجمالي المشتريات", GREEN)
         self.card_credit = KpiCard("💵", "إجمالي التحصيلات", RED)
         self.card_balance = KpiCard("🧾", "المتبقي", BLUE)
-        for card in (self.card_debit, self.card_credit, self.card_balance):
+        self.card_previous = KpiCard("⏮", "رصيد سابق", PREVIOUS_COLOR)
+        for card in (self.card_previous, self.card_debit, self.card_credit, self.card_balance):
             row.addWidget(card, 1)
         return row
 
@@ -296,8 +307,8 @@ class SupplierStatementScreen(QWidget):
     def reset_filters(self) -> None:
         for field in (self.supplier, self.project):
             field.set_value(None)
-        self.date_from.set_today()                   # «تفريغ» يُعيد التاريخ الافتراضي: اليوم
-        self.date_to.set_today()
+        self.date_from.set_value(None)
+        self.date_to.set_value(None)
         self.show_report()
 
     # ---- العرض ------------------------------------------------------------------------------
@@ -319,7 +330,8 @@ class SupplierStatementScreen(QWidget):
         cards = self.data["cards"]
         self.card_debit.set(fmt_money(cards["debit"]), f"{cards['items']:,} بندًا")
         self.card_credit.set(fmt_money(cards["credit"]), f"{cards['payments']:,} دفعة")
-        self.card_balance.set(fmt_money(cards["balance"]), "مدين − دائن")
+        self.card_previous.set(fmt_money(cards["previous"]), previous_sub(cards))
+        self.card_balance.set(fmt_money(cards["balance"]), balance_sub(cards, "مدين − دائن"))
         self.total_label.setText(fmt_money(cards["balance"]))
         self.count_label.setText(f"{cards['rows']:,} حركة")
         self.fill_table()
@@ -352,7 +364,7 @@ class SupplierStatementScreen(QWidget):
 
     def fill_table(self) -> None:
         columns = self.visible_columns()
-        rows = self.data["rows"]
+        rows = shown_rows(self.data)                 # «رصيد سابق» أوّلًا إن وُجد
         cards = self.data["cards"]
         begin_fill(self.table)                       # تفريغ سريع قبل التعبئة (أداء)
         self.table.clear()
@@ -360,6 +372,9 @@ class SupplierStatementScreen(QWidget):
         self.table.setHorizontalHeaderLabels([COLUMNS[c] for c in columns])
         self.table.setRowCount(len(rows) + 1)                 # + صفّ الإجماليات
         for index, row in enumerate(rows):
+            if row.get("kind") == PREVIOUS_KIND:
+                self._place_previous(index, columns, row)
+                continue
             for col, key in enumerate(columns):
                 fg = RED if key == "credit" and row.get("credit") else None
                 if key == BALANCE_KEY:
@@ -368,6 +383,12 @@ class SupplierStatementScreen(QWidget):
         self._place_totals(len(rows), columns, cards)
         self.table.setUpdatesEnabled(True)
         fit_rows(self.table, columns.index("item_text") if "item_text" in columns else 0)
+
+    def _place_previous(self, index: int, columns: list[str], row: dict[str, Any]) -> None:
+        """سطر «رصيد سابق» (طلب المستخدم 2026-12-07): التاريخ والوصف والرصيد الذي يبدأ منه الرصيد التراكمي."""
+        for col, (key, text) in enumerate(zip(columns, previous_cells(columns, row, PREVIOUS_TEXT_KEY))):
+            fg = (RED if (row.get(key) or 0) < 0 else BLUE) if key == BALANCE_KEY else PREVIOUS_FG
+            self.table.setItem(index, col, self._item(text, key, fg=fg, bg=PREVIOUS_BG))
 
     def _place_totals(self, index: int, columns: list[str], cards: dict[str, Any]) -> None:
         """صفّ الإجماليات: النصّ يمتدّ على ما قبل أوّل عمود مجموع، والمبالغ تحت عموديها."""
@@ -388,7 +409,7 @@ class SupplierStatementScreen(QWidget):
                 self.table.setItem(index, columns.index(key), self._item(
                     fmt_money(sums[key]), key, fg=RED if key == "credit" else GREEN_DARK, bg=bg))
         if BALANCE_KEY in columns:                    # آخر رصيد تراكمي = «المتبقي»
-            balance = cards.get("balance", 0)
+            balance = cards.get("balance", 0)        # المتبقي = رصيد سابق + المدين − الدائن = آخر رصيد تراكمي
             self.table.setItem(index, columns.index(BALANCE_KEY), self._item(
                 fmt_money(balance), BALANCE_KEY, fg=RED if balance < 0 else BLUE, bg=bg))
 
@@ -410,18 +431,22 @@ class SupplierStatementScreen(QWidget):
         keys = [c.key for c in columns]
         text_kinds = {c.key for c in columns if c.kind == "text"}
         rows = [[plain(cell_text(c.key, r.get(c.key))) for c in columns] for r in self.data["rows"]]
+        if self.data.get("previous_row"):                # سطر «رصيد سابق» أوّل الطباعة
+            rows.insert(0, [plain(t) for t in previous_cells(keys, self.data["previous_row"], PREVIOUS_TEXT_KEY)])
         totals = {k: plain(fmt_money(cards[k])) for k in TOTAL_KEYS if k in keys}
         if BALANCE_KEY in keys:                       # آخر رصيد تراكمي = «المتبقي»
-            totals[BALANCE_KEY] = plain(fmt_money(cards["balance"]))
+            totals[BALANCE_KEY] = plain(fmt_money(cards["closing"]))
         positions = {keys.index(k): text for k, text in totals.items()}
         first = min(positions) if positions else None
         return rp.ReportDocument(
             title=self.TITLE, subtitle="المدين والدائن والمتبقي", filter_text=self.filter_text(),
-            cards=[rp.PrintCard("إجمالي المشتريات", plain(fmt_money(cards["debit"])),
+            cards=[rp.PrintCard("رصيد سابق", plain(fmt_money(cards["previous"])), previous_sub(cards),
+                                PREVIOUS_COLOR),
+                   rp.PrintCard("إجمالي المشتريات", plain(fmt_money(cards["debit"])),
                                 f"{cards['items']:,} بندًا", GREEN),
                    rp.PrintCard("إجمالي التحصيلات", plain(fmt_money(cards["credit"])),
                                 f"{cards['payments']:,} دفعة", "#B91C1C"),
-                   rp.PrintCard("المتبقي", plain(fmt_money(cards["balance"])), "مدين − دائن", "#1D4ED8")],
+                   rp.PrintCard("المتبقي", plain(fmt_money(cards["balance"])), balance_sub(cards, "مدين − دائن"), "#1D4ED8")],
             columns=[rp.PrintColumn(c.title, "right" if c.key in text_kinds else "center") for c in columns],
             rows=rows, total_index=first, total_text=positions.get(first, ""),
             extra_totals={i: t for i, t in positions.items() if i != first}, user=SESSION.username or "")
@@ -459,14 +484,15 @@ class SupplierStatementScreen(QWidget):
         """Excel: ورقة «التقرير» (الأعمدة المختارة «للطباعة / Excel») بصفّ إجماليات للقيمة والتحصيلات."""
         cards = self.data["cards"]
         blanks = {"quantity", "price", "debit", "credit"}
-        rows = [{**r, **{k: (r[k] if r.get(k) else None) for k in blanks}} for r in self.data["rows"]]
+        rows = [{**r, **{k: (r[k] if r.get(k) else None) for k in blanks}} for r in shown_rows(self.data)]
         try:
             write_report_workbook(
                 path, self.TITLE, self.filter_text(),
                 [("إجمالي المشتريات", cards["debit"]), ("إجمالي التحصيلات", cards["credit"]),
-                 ("المتبقي", cards["balance"]), ("عدد الحركات", cards["rows"])],
+                 ("المتبقي", cards["balance"]), ("عدد الحركات", cards["rows"]),
+                 ("رصيد سابق", cards["previous"])],
                 self.prefs.print_columns(), rows, SESSION.username or "", total_key="debit",
-                extra_total_keys=("credit",), total_values={BALANCE_KEY: cards["balance"]})
+                extra_total_keys=("credit",), total_values={BALANCE_KEY: cards["closing"]})
         except Exception as exc:  # noqa: BLE001
             messages.show_error(self, "تعذّر التصدير", exc)
             return False

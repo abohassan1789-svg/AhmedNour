@@ -23,7 +23,6 @@ from app.services.permission_service import PermissionService
 from app.services.permissions_sync_service import PermissionsSyncService
 from app.services.user_service import UserService
 from app.ui.common import messages
-from tests.date_helpers import clear_dates, dates_are_today
 from tests.sec_helpers import ADMIN, ADMIN_PW, FAST, seed_admin
 
 SEED = """
@@ -200,8 +199,6 @@ def test_statement_dialog_and_lines(env, monkeypatch):
     screen.go_next()
     screen.show_statement()
     dialog = screen.statement_dialog
-    assert dates_are_today(dialog)                          # افتراضيًّا اليوم (طلب 2026-12-07)
-    clear_dates(dialog)                                     # كلّ الحركات
     assert dialog.table.rowCount() == 8 and "المتبقّي: 31,500.00" in dialog.footer.text()
     assert dialog.table.item(0, 1).text() == "07/02/2026" and dialog.table.item(0, 9).text() == "20,000.00"
     dialog.project.setCurrentIndex(dialog.project.findData(91))
@@ -214,7 +211,6 @@ def test_statement_dialog_and_lines(env, monkeypatch):
     assert dialog.table.rowCount() == 2 and "المتبقّي: 0.00" in dialog.footer.text()
     screen.projects_table.select_index(1)                    # نقر مزدوج على مشروع = كشفه
     screen.show_project_statement()
-    clear_dates(screen.statement_dialog)
     assert screen.statement_dialog.project.currentData() == 40 and screen.statement_dialog.table.rowCount() == 3
     screen.invoices_table.select_index(3)                    # نقر مزدوج على عقد = بنوده
     screen.show_invoice_lines()
