@@ -20,6 +20,7 @@ from app.services.bank_statement_service import BankStatementService, ReportFilt
 from app.services.errors import BusinessError, PermissionDenied
 from app.services.permissions_sync_service import PermissionsSyncService
 from app.ui.common import messages
+from tests.date_helpers import clear_dates, dates_are_today
 
 SEED = """
 INSERT INTO biz.voucher_types (id, type_name) VALUES (1, 'صرف'), (2, 'قبض');
@@ -202,7 +203,7 @@ def test_lookups(env):
 
 
 # ---- الشاشة -------------------------------------------------------------------------------------
-def _screen(env):
+def _open(env):
     from app.ui.screens.bank_statement_screen import BankStatementScreen
 
     return BankStatementScreen(env["service"])
@@ -244,17 +245,25 @@ def test_screen_filters_refresh(env, qapp):
     assert s.card_credit.value.text() == "1,000.00" and s.table.rowCount() == 1 + 1
     assert "المقاول: فاير سيفتى" in s.filter_text() and "المشروع: 5 - عمارة لولوه" in s.filter_text()
     s.reset_filters()
+    assert dates_are_today(s)                       # «تفريغ» يُعيد اليوم
+    clear_dates(s)
     assert s.card_debit.value.text() == "6,700.00" and s.filter_text() == "كلّ الحركات"
     for field, value, text, credit in ((s.supplier, 28, "قطر للطابوق", "700.00"), (s.worker, 20, "نارين", "250.00")):
         s.reset_filters()
+        assert dates_are_today(s)                       # «تفريغ» يُعيد اليوم
+        clear_dates(s)
         field.set_value(value, text)
         s.show_report()
         assert s.card_credit.value.text() == credit
     s.reset_filters()
+    assert dates_are_today(s)                       # «تفريغ» يُعيد اليوم
+    clear_dates(s)
     s.customer.set_value(16, "مشاريع بوناصر")
     s.show_report()
     assert s.card_debit.value.text() == "5,000.00" and "العميل: مشاريع بوناصر" in s.filter_text()
     s.reset_filters()
+    assert dates_are_today(s)                       # «تفريغ» يُعيد اليوم
+    clear_dates(s)
     s.date_from.set_value(dt.date(2026, 5, 1))
     s.date_to.set_value(dt.date(2026, 1, 1))
     assert s.show_report() is False and env["shown"]
@@ -354,3 +363,16 @@ def test_print_and_pdf_are_fast_for_thousands_of_rows(env, qapp):
     assert pages > 50 and rp.layout_table(doc) is rp.layout_table(doc)      # مخبَّأ لا يُعاد
     assert rp.write_pdf(doc, env["tmp"] / "big.pdf") == pages
     assert time.perf_counter() - started < 12
+
+
+
+def _screen(env):
+    """الشاشة بكلّ الحركات: «من/إلى تاريخ» فارغان (الافتراضي اليوم)."""
+    return clear_dates(_open(env))
+
+
+def test_dates_default_to_today(env, qapp):
+    """«من/إلى تاريخ» افتراضيًّا اليوم (طلب المستخدم 2026-12-07)، وبيانات الاختبار قبل اليوم فلا حركات."""
+    s = _open(env)
+    assert dates_are_today(s)
+    assert s.data["rows"] == []

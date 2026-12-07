@@ -212,7 +212,7 @@ class SupplierStatementScreen(QWidget):
         first = QHBoxLayout()
         first.setSpacing(12)
         self.supplier = self._pick("المورد", "sup", 280)
-        self.date_from, self.date_to = NullableDateEdit(), NullableDateEdit()
+        self.date_from, self.date_to = NullableDateEdit(today=True), NullableDateEdit(today=True)   # افتراضيًّا اليوم
         for edit in (self.date_from, self.date_to):
             edit.setFixedWidth(128)
         self.project = self._pick("المشروع", "prj", 320)
@@ -296,8 +296,8 @@ class SupplierStatementScreen(QWidget):
     def reset_filters(self) -> None:
         for field in (self.supplier, self.project):
             field.set_value(None)
-        self.date_from.set_value(None)
-        self.date_to.set_value(None)
+        self.date_from.set_today()                   # «تفريغ» يُعيد التاريخ الافتراضي: اليوم
+        self.date_to.set_today()
         self.show_report()
 
     # ---- العرض ------------------------------------------------------------------------------

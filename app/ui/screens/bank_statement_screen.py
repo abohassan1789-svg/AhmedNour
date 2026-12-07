@@ -212,7 +212,7 @@ class BankStatementScreen(QWidget):
         self.supplier = self._pick("المورد", "sup", 230)
         self.worker = self._pick("العامل", "wrk", 230)
         self.customer = self._pick("العميل", "cus", 230)
-        self.date_from, self.date_to = NullableDateEdit(), NullableDateEdit()
+        self.date_from, self.date_to = NullableDateEdit(today=True), NullableDateEdit(today=True)   # افتراضيًّا اليوم
         for edit in (self.date_from, self.date_to):
             edit.setFixedWidth(128)
         first.addLayout(self._field("المشروع", self.project))
@@ -305,8 +305,8 @@ class BankStatementScreen(QWidget):
     def reset_filters(self) -> None:
         for name, _title in self.PICKS:
             getattr(self, name).set_value(None)
-        self.date_from.set_value(None)
-        self.date_to.set_value(None)
+        self.date_from.set_today()                   # «تفريغ» يُعيد التاريخ الافتراضي: اليوم
+        self.date_to.set_today()
         self.show_report()
 
     # ---- العرض ------------------------------------------------------------------------------

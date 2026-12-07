@@ -37,6 +37,7 @@ from app.services.subcontract_service import (
 from app.services.user_service import UserService
 from app.services.worker_account_service import WORKER_MISSING, WORKER_REQUIRED, WorkerAccountService
 from app.ui.common import messages, print_choices
+from tests.date_helpers import clear_dates, dates_are_today
 from tests.sec_helpers import ADMIN, ADMIN_PW, FAST, seed_admin
 from tests.test_subcontracts_screen import select_rows
 
@@ -344,6 +345,8 @@ def test_lookup_and_statement(env, monkeypatch):
     screen.lookup_shortcut.activated.emit()                                 # F1
     assert screen.current_id == 246 and screen.position_label.text() == "4 من 5"
     screen.statement_button.click()
+    assert dates_are_today(screen.statement_dialog)        # افتراضيًّا اليوم (طلب 2026-12-07)
+    clear_dates(screen.statement_dialog)
     dialog = screen.statement_dialog
     assert dialog.windowTitle() == "كشف حساب عامل — نارين البنقالى ومجموعته" and dialog.table.rowCount() == 5
     assert "إجمالي حساب العامل: 4,300.00" in dialog.footer.text() and "المتبقّي: 2,300.00" in dialog.footer.text()

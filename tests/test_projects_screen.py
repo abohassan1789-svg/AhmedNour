@@ -242,6 +242,14 @@ def test_new_project_defaults(env):
         service.save_project({"project_no": "58", "project_name": "x", "customer_id": 16}, [{"unit_name": " "}])
 
 
+def test_new_project_start_date_defaults_to_today(env):
+    """«تاريخ البداية» في المشروع الجديد = اليوم، و«تاريخ النهاية» يبقى فارغًا (طلب المستخدم 2026-12-07)."""
+    screen = make_screen(env)
+    screen.new_record()
+    assert screen.mode == "new"
+    assert screen.start_date.value() == dt.date.today() and screen.end_date.value() is None
+
+
 def test_edit_units_rules(env):
     screen = make_screen(env)
     screen.go_next()

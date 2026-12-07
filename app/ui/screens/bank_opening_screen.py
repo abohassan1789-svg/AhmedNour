@@ -414,6 +414,7 @@ class BankOpeningScreen(CustomersScreen):
             return
         if self.current_id is None:                        # الجدول فارغ: يُنشأ السجلّ عند أوّل حفظ
             self.clear_form()
+            self.balance_date.set_today()                  # افتراضيًّا اليوم (طلب المستخدم 2026-12-07)
             self.set_mode("edit")
             return
         super().edit_record()

@@ -19,6 +19,7 @@ from app.services.customer_statement_service import CustomerStatementService, Re
 from app.services.errors import BusinessError, PermissionDenied
 from app.services.permissions_sync_service import PermissionsSyncService
 from app.ui.common import messages
+from tests.date_helpers import clear_dates, dates_are_today
 
 SEED = """
 INSERT INTO biz.customers (id, customer_name) VALUES (16, 'مشاريع بوناصر'), (17, 'الشيخه نائله'), (18, 'بلا حركات');
@@ -193,7 +194,7 @@ def test_lookups(env):
 
 
 # ---- الشاشة -------------------------------------------------------------------------------------
-def _screen(env):
+def _open(env):
     from app.ui.screens.customer_statement_screen import CustomerStatementScreen
 
     return CustomerStatementScreen(env["service"])
@@ -242,15 +243,21 @@ def test_screen_filters_refresh(env, qapp):
     assert s.card_paid.value.text() == "400.00" and s.table.rowCount() == 3 + 1
     assert "العميل: مشاريع بوناصر" in s.filter_text() and "المشروع: 5 - عمارة لولوه" in s.filter_text()
     s.reset_filters()
+    assert dates_are_today(s)                       # «تفريغ» يُعيد اليوم
+    clear_dates(s)
     assert s.card_cost.value.text() == "1,500.00" and s.filter_text() == "كلّ الحركات"
     s.customer.set_value(17, "الشيخه نائله")
     s.show_report()
     assert s.card_balance.value.text() == "350.00"                            # 500 + 50 − 200
     s.reset_filters()
+    assert dates_are_today(s)                       # «تفريغ» يُعيد اليوم
+    clear_dates(s)
     s.customer.set_value(18, "بلا حركات")
     s.show_report()
     assert s.table.rowCount() == 1 and s.card_balance.value.text() == "0.00"
     s.reset_filters()
+    assert dates_are_today(s)                       # «تفريغ» يُعيد اليوم
+    clear_dates(s)
     s.date_from.set_value(dt.date(2026, 5, 1))
     s.date_to.set_value(dt.date(2026, 1, 1))
     assert s.show_report() is False and env["shown"]
@@ -362,3 +369,16 @@ def test_print_and_pdf_are_fast_for_thousands_of_rows(env, qapp):
     assert pages > 50 and rp.layout_table(doc) is rp.layout_table(doc)      # مخبَّأ لا يُعاد
     assert rp.write_pdf(doc, env["tmp"] / "big.pdf") == pages
     assert time.perf_counter() - started < 12
+
+
+
+def _screen(env):
+    """الشاشة بكلّ الحركات: «من/إلى تاريخ» فارغان (الافتراضي اليوم)."""
+    return clear_dates(_open(env))
+
+
+def test_dates_default_to_today(env, qapp):
+    """«من/إلى تاريخ» افتراضيًّا اليوم (طلب المستخدم 2026-12-07)، وبيانات الاختبار قبل اليوم فلا حركات."""
+    s = _open(env)
+    assert dates_are_today(s)
+    assert s.data["rows"] == []

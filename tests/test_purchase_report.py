@@ -26,6 +26,7 @@ from app.services.purchase_report_service import (
     pie_slices,
 )
 from app.ui.common import messages
+from tests.date_helpers import clear_dates, dates_are_today
 
 SEED = """
 INSERT INTO biz.customers (id, customer_name) VALUES (16, 'مشاريع بوناصر'), (17, 'الشيخه نائله');
@@ -176,7 +177,7 @@ def test_pie_slices_sum_to_total_with_others(env):
 
 
 # ---- الشاشة -------------------------------------------------------------------------------------
-def _screen(env):
+def _open(env):
     from app.ui.screens.purchase_report_screen import PurchaseReportScreen
 
     return PurchaseReportScreen(env["service"])
@@ -222,11 +223,15 @@ def test_screen_filters_refresh(env, qapp):
     s.show_report()
     assert s.card_purchases.value.text() == "1,100.00" and s.card_invoices.value.text() == "1"
     s.reset_filters()
+    assert dates_are_today(s)                       # «تفريغ» يُعيد اليوم
+    clear_dates(s)
     assert s.card_purchases.value.text() == "3,400.00"
     s.type_buttons["مرتجع مشتريات"].click()
     assert s.card_purchases.value.text() == "0.00" and s.card_returns.value.text() == "30.00"
     assert s.invoice_type == "مرتجع مشتريات"
     s.reset_filters()
+    assert dates_are_today(s)                       # «تفريغ» يُعيد اليوم
+    clear_dates(s)
     s.item.set_value(2, "رمل حكومة")
     s.date_from.set_value(dt.date(2026, 2, 1))
     s.show_report()
@@ -414,3 +419,16 @@ def test_buttons_follow_permissions(env, qapp):
                   {f"{CODE}.view", f"{CODE}.print", f"{CODE}.export", f"{CODE}.preview"})
     s = _screen(env)
     assert s.preview_button.isEnabled() and s.print_button.isEnabled() and s.excel_button.isEnabled()
+
+
+
+def _screen(env):
+    """الشاشة بكلّ الحركات: «من/إلى تاريخ» فارغان (الافتراضي اليوم)."""
+    return clear_dates(_open(env))
+
+
+def test_dates_default_to_today(env, qapp):
+    """«من/إلى تاريخ» افتراضيًّا اليوم (طلب المستخدم 2026-12-07)، وبيانات الاختبار قبل اليوم فلا حركات."""
+    s = _open(env)
+    assert dates_are_today(s)
+    assert s.data["rows"] == []

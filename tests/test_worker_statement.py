@@ -22,6 +22,7 @@ from app.services.worker_statement_service import WorkerStatementService, Report
 from app.services.errors import BusinessError, PermissionDenied
 from app.services.permissions_sync_service import PermissionsSyncService
 from app.ui.common import messages
+from tests.date_helpers import clear_dates, dates_are_today
 
 SEED = """
 INSERT INTO biz.customers (id, customer_name) VALUES (16, 'مشاريع بوناصر'), (17, 'الشيخه نائله');
@@ -210,7 +211,7 @@ def test_table_helper_wraps_long_text(qapp):
 
 
 # ---- الشاشة -------------------------------------------------------------------------------------
-def _screen(env):
+def _open(env):
     from app.ui.screens.worker_statement_screen import WorkerStatementScreen
 
     return WorkerStatementScreen(env["service"])
@@ -252,6 +253,8 @@ def test_screen_filters_refresh(env, qapp):
     assert s.card_debit.value.text() == "0.00"
     assert "العامل: نارين البنقالى" in s.filter_text() and "المشروع: فلتين ام العمد" in s.filter_text()
     s.reset_filters()
+    assert dates_are_today(s)                       # «تفريغ» يُعيد اليوم
+    clear_dates(s)
     assert s.card_debit.value.text() == "2,280.00"
     s.date_from.set_value(dt.date(2026, 5, 1))
     s.date_to.set_value(dt.date(2026, 1, 1))
@@ -359,3 +362,16 @@ def s_pdf(env, doc) -> int:
     from app.ui.common import report_print as rp
 
     return rp.write_pdf(doc, env["tmp"] / "big.pdf")
+
+
+
+def _screen(env):
+    """الشاشة بكلّ الحركات: «من/إلى تاريخ» فارغان (الافتراضي اليوم)."""
+    return clear_dates(_open(env))
+
+
+def test_dates_default_to_today(env, qapp):
+    """«من/إلى تاريخ» افتراضيًّا اليوم (طلب المستخدم 2026-12-07)، وبيانات الاختبار قبل اليوم فلا حركات."""
+    s = _open(env)
+    assert dates_are_today(s)
+    assert s.data["rows"] == []

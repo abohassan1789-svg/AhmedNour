@@ -30,6 +30,7 @@ from app.services.permission_service import PermissionService
 from app.services.permissions_sync_service import PermissionsSyncService
 from app.services.user_service import UserService
 from app.ui.common import messages
+from tests.date_helpers import clear_dates, dates_are_today
 from tests.sec_helpers import ADMIN, ADMIN_PW, FAST, seed_admin
 from tests.test_bank_screen import SEED
 
@@ -216,6 +217,15 @@ def test_conflict_keeps_edit(env):
     assert screen.mode == "edit" and any("عُدِّل هذا السجلّ من جهاز آخر" in s for s in env["shown"])
 
 
+def test_empty_table_edit_defaults_to_today(env):
+    """الجدول فارغ ← «تعديل» يبدأ سجلًّا بتاريخ اليوم (طلب المستخدم 2026-12-07)."""
+    env["db"].execute("DELETE FROM biz.bank_opening_balances")
+    screen = make_screen(env)
+    assert screen.current_id is None
+    screen.edit_record()
+    assert screen.mode == "edit" and screen.balance_date.value() == dt.date.today()
+
+
 def test_statement_dialog_from_this_screen(env, monkeypatch):
     from app.ui.screens import bank_screen as mod
 
@@ -223,6 +233,8 @@ def test_statement_dialog_from_this_screen(env, monkeypatch):
     screen = make_screen(env)
     screen.show_statement()
     dialog = screen.statement_dialog
+    assert dates_are_today(dialog)                          # افتراضيًّا اليوم (طلب 2026-12-07)
+    clear_dates(dialog)                                     # كلّ الحركات
     assert dialog.table.rowCount() == 8 and "المتبقى: 530,500.00" in dialog.footer.text()
     assert dialog.print_button.isEnabled()
 

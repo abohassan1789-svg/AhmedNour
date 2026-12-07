@@ -20,6 +20,7 @@ from app.services.errors import BusinessError, PermissionDenied
 from app.services.permissions_sync_service import PermissionsSyncService
 from app.services.project_profits_service import ProjectProfitsService, ReportFilters
 from app.ui.common import messages
+from tests.date_helpers import clear_dates, dates_are_today
 
 SEED = """
 INSERT INTO biz.voucher_types (id, type_name) VALUES (1, 'صرف'), (2, 'قبض');
@@ -199,7 +200,7 @@ def test_lookup_lists_projects_and_rejects_other_kinds(env):
 
 
 # ---- الشاشة -------------------------------------------------------------------------------------
-def _screen(env):
+def _open(env):
     from app.ui.screens.project_profits_screen import ProjectProfitsScreen
 
     return ProjectProfitsScreen(env["service"])
@@ -252,6 +253,8 @@ def test_screen_filters_refresh(env, qapp):
     assert s.table.rowCount() == 1 + 1 and s.detail["project_id"] == 52
     assert "المشروع: 11 - مشروع خاسر" in s.filter_text()
     s.reset_filters()
+    assert dates_are_today(s)                       # «تفريغ» يُعيد اليوم
+    clear_dates(s)
     assert s.table.rowCount() == 4 + 1 and s.filter_text() == "كلّ المشاريع"
     s.project.set_value(999, "غير موجود")
     s.show_report()
@@ -311,3 +314,17 @@ def test_buttons_follow_permissions(env, qapp):
     assert not s.preview_button.isEnabled() and not s.print_button.isEnabled()
     assert not s.pdf_button.isEnabled() and not s.excel_button.isEnabled()
     assert s.show_button.isEnabled()
+
+
+
+def _screen(env):
+    """الشاشة بكلّ الحركات: «من/إلى تاريخ» فارغان (الافتراضي اليوم)."""
+    return clear_dates(_open(env))
+
+
+def test_dates_default_to_today(env, qapp):
+    """«من/إلى تاريخ» افتراضيًّا اليوم (طلب المستخدم 2026-12-07)، وبيانات الاختبار قبل اليوم فلا حركات
+    (المشاريع تظهر كلّها كالعادة، بلا سطور في الفترة)."""
+    s = _open(env)
+    assert dates_are_today(s)
+    assert s.data["cards"]["active"] == 0
