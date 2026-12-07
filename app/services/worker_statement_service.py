@@ -3,7 +3,9 @@
 * :meth:`WorkerStatementService.run` = **استعلام واحد** بالفلاتر، ومنه السطور والكروت الثلاثة:
   إجمالي حساب العمّال (= ``Sum(depit)``) · إجمالي التحصيلات (= ``Sum(credit)``) · المتبقّي (المدين − الدائن).
 * **الحسابات كما في الأكسس** (``UnionWorker``): قيمة البند = الكمية × السعر (``total``)، والتحصيلات = سداد الحركة
-  النقدية + شيكات البنك المصروفة للعامل؛ لا رصيد متراكم (الأكسس لا يعرضه).
+  النقدية + شيكات البنك المصروفة للعامل.
+* **«الرصيد التراكمي»** (``running_balance``، طلب المستخدم 2026-12-07، كبقيّة كشوف الحساب): رصيد كلّ سطر =
+  السابق + القيمة − التحصيلات بترتيب السطور المعروض، وآخر قيمة = «المتبقي».
 * **«رقم الحركة»** كالأكسس **تسلسل** (1، 2، 3 …) على الصفوف المعروضة (``=1`` بـ``RunningSum``)، ورقم الحركة
   الأصلي في «الرقم المرجعي» (عمود مخفيّ افتراضيًّا).
 * الصلاحيات: ``rep.worker_statement.view/preview/print/export``.
@@ -20,6 +22,7 @@ from app.repositories.worker_statement_repository import WorkerStatementReposito
 from app.services.dashboard_service import PERIOD_ORDER_ERROR
 from app.services.errors import BusinessError
 from app.services.permission_service import PermissionService
+from app.services.running_balance import add_running_balance
 from app.services.supplier_service import money
 
 MODULE = "rep"
@@ -71,6 +74,7 @@ class WorkerStatementService:
             row["price"] = money(row["price"] or 0)
             row["project_title"] = row["project_name"] or (NO_PROJECT if not row["project_id"] else
                                                            f"مشروع رقم {row['project_id']} (غير موجود)")
+        add_running_balance(rows, ("debit",), ("credit",))
         return {"filters": filters, "rows": rows, "cards": self.cards(rows)}
 
     @staticmethod

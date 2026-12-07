@@ -61,4 +61,4 @@ def test_only_local_hosts_may_create_the_database():
 
 def test_version_is_1_0_0():
     from app import APP_VERSION
-    assert APP_VERSION == "1.0.0"
+    assert APP_VERSION == "1.1.0"
