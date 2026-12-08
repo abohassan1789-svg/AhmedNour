@@ -67,7 +67,8 @@ def test_registered_in_realty_section():
                                                                  "realty_alerts_report", "realty_bell",
                                                                  "realty_settings"]
     codes = {r["permission_code"] for r in reg.build_permission_rows() if r["target_code"] == "realty_properties"}
-    assert codes == {f"realty.realty_properties.{a}" for a in ("view", "create", "edit", "save", "delete", "export")}
+    assert codes == {f"realty.realty_properties.{a}" for a in ("view", "create", "edit", "save", "delete", "export",
+                                                                       "attach")}   # 11-9
     assert "realty_properties" in SCREEN_FACTORIES
     assert FIELD_NAMES["property_code"] == "كود العقار" and FIELD_NAMES["due_date"] == "تاريخ الاستحقاق"
 

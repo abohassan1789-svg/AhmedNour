@@ -229,6 +229,7 @@ class RealtyPropertiesScreen(BaseScreen):
     FORM_TITLE = "بيانات العقار"
     COLUMNS = LOOKUP_COLUMNS
     EXIT_LAST = True
+    ATTACH_ENTITY = "realty.properties"     # 11-9: زرّ «📎 المرفقات» قبل «خروج» (نظام 8-ب)
 
     def __init__(self, service: RealtyPropertyService | None = None, parent: QWidget | None = None) -> None:
         self.service = service or RealtyPropertyService()
@@ -995,13 +996,27 @@ class RealtyPropertiesScreen(BaseScreen):
         super().refresh_list()
         self._update_navigation()
 
+    # ---- المرفقات (11-9) ---------------------------------------------------
+    def _install_attachments(self) -> None:
+        super()._install_attachments()
+        if self.attach_button is not None:          # تضييق الصفّ لا يُكبّر زرّ البحث فيخرج عن حافّة الصفّ
+            self.lookup_button.setFixedSize(38, 36)
+
+    def attachment_caption(self) -> str:
+        """وصف السجلّ في رأس نافذة المرفقات وفي سجلّ التعديلات."""
+        record = self.current_record or {}
+        parts = [f"عقار {record.get('property_code') or self.current_id}"]
+        parts += [str(record[k]) for k in ("property_name", "property_type") if record.get(k) not in (None, "")]
+        return " · ".join(parts)
+
     def delete(self) -> None:
         if self.current_id is None or not self.can("delete"):
             return
         index = self._position()
         record = self.current_record or {}
         if not messages.ask_yes_no(self, "الحذف", f"هل تريد حذف العقار «{record.get('property_code', '')} — "
-                                                 f"{record.get('property_name', '')}» وإشعاراته ({len(self.lines)})؟"):
+                                                 f"{record.get('property_name', '')}» وإشعاراته ({len(self.lines)})؟"
+                                                 + self.attachments_delete_note()):
             return
         try:
             self.delete_record(self.current_id)

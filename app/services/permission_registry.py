@@ -188,11 +188,12 @@ SECTIONS: tuple[Section, ...] = (
     Section("realty", "العقارات", "Real Estate", "🏘", separated=True, groups=(
         Group(None, (
             # 11-2: رأس + إشعارات العقار (لا طباعة الآن — التقارير في 11-7).
+            # 11-9: و«إرفاق» (زرّ «📎 المرفقات» قبل «خروج»، بنظام المرفقات المعتمد 8-ب).
             Target("realty_properties", "تكويد العقارات", "Property Coding", icon="🏘",
-                   actions=("view", "create", "edit", "save", "delete", "export")),
+                   actions=("view", "create", "edit", "save", "delete", "export", "attach")),
             # 11-3: رأس العقد + جدول الشيكات (يُوزَّع تلقائيًّا ويُعدَّل)؛ والمبالغ للعرض فقط.
             Target("realty_leases", "عقود إيجار العقارات", "Lease Contracts", icon="📝",
-                   actions=("view", "create", "edit", "save", "delete", "export")),
+                   actions=("view", "create", "edit", "save", "delete", "export", "attach")),
             # 11-4: شاشة إدخال عادية (البيانات أعلى، وجدول كلّ التذكيرات للعرض)؛ «تعديل» = أيضًا «✓ تمّ» و«إرجاع».
             Target("realty_reminders", "التذكيرات والإشعارات", "Reminders & Notifications", icon="⏰",
                    actions=("view", "create", "edit", "save", "delete", "export")),

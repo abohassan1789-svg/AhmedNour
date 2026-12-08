@@ -80,7 +80,7 @@ def test_registered_in_realty_section():
         "realty_properties", "realty_leases", "realty_reminders", "realty_leases_report", "realty_alerts_report",
         "realty_bell", "realty_settings"]
     codes = {r["permission_code"] for r in reg.build_permission_rows() if r["target_code"] == "realty_leases"}
-    assert codes == {f"realty.realty_leases.{a}" for a in ("view", "create", "edit", "save", "delete", "export")}
+    assert codes == {f"realty.realty_leases.{a}" for a in ("view", "create", "edit", "save", "delete", "export", "attach")}  # 11-9
     assert "realty_leases" in SCREEN_FACTORIES
     assert FIELD_NAMES["lease_code"] == "رقم العقد" and FIELD_NAMES["first_cheque_no"] == "رقم أوّل شيك"
 

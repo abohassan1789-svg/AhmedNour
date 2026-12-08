@@ -21,6 +21,7 @@ from app.repositories.realty_property_repository import (
     LINES_ENTITY,
     RealtyPropertyRepository,
 )
+from app.services.attachment_service import delete_record_attachments
 from app.services.audit_service import AuditService
 from app.services.concurrency import ConcurrencyGuard
 from app.services.errors import BusinessError, PermissionDenied
@@ -372,6 +373,7 @@ class RealtyPropertyService:
             lines = self.repository.reminders(property_id, ex=tx)
             deleted = self.repository.delete(property_id, ex=tx, expected_version=expected_version)
             self.guard.ensure(tx, deleted, expected_version, entity=ENTITY, entity_id=property_id)
+            delete_record_attachments(tx, ENTITY, property_id)     # 11-9: المرفقات تُحذف مع العقار
             self.audit.record(tx, action="delete", entity=ENTITY, entity_id=property_id, entity_label=ENTITY_LABEL,
                               record_label=self._label(current), before=current,
                               lines={LINES_ENTITY: {"before": self._audit_lines(lines), "after": []}})

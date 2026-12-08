@@ -77,6 +77,10 @@ TARGETS: dict[str, AttachTarget] = {t.entity: t for t in (
     AttachTarget("biz.bank_opening_balances", "bank.bank_opening_balance", "رصيد أوّل المدّة للبنك",
                  has_delete=False),
     AttachTarget("biz.payment_vouchers", "bank.receipt", "سند صرف"),
+    # المرحلة 11-9 (طلب المستخدم 2026-12-08): قسم العقارات — لكلّ عقار مرفقاته، ولكلّ عقد مرفقاته (على العقد
+    # كلّه، لا على الشيك الواحد: جدول الشيكات يُعاد كتابته مع كلّ حفظ). صفوف في core.attachments فقط.
+    AttachTarget("realty.properties", "realty.realty_properties", "عقار"),
+    AttachTarget("realty.leases", "realty.realty_leases", "عقد إيجار"),
 )}
 
 

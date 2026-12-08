@@ -25,6 +25,7 @@ from typing import Any
 
 from app.database.db import Database, get_db
 from app.repositories.realty_lease_repository import CODE_PREFIX, ENTITY, LINES_ENTITY, RealtyLeaseRepository
+from app.services.attachment_service import delete_record_attachments
 from app.services.audit_service import AuditService
 from app.services.concurrency import ConcurrencyGuard
 from app.services.errors import BusinessError
@@ -473,6 +474,7 @@ class RealtyLeaseService:
             lines = self.repository.cheques(lease_id, ex=tx)
             deleted = self.repository.delete(lease_id, ex=tx, expected_version=expected_version)
             self.guard.ensure(tx, deleted, expected_version, entity=ENTITY, entity_id=lease_id)
+            delete_record_attachments(tx, ENTITY, lease_id)        # 11-9: المرفقات تُحذف مع العقد
             # «✓ تمّ» لشيكات هذا العقد في الجرس لا معنى له بعد حذفه
             tx.execute("DELETE FROM realty.reminder_dismissals WHERE source = 'lease' AND description LIKE %s",
                        [f"%({current['lease_code']})"])

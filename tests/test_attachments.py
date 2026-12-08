@@ -138,7 +138,7 @@ def test_migration_table_no_path_and_registry(env):
                                 "AND table_name LIKE '%attach%'")
     assert biz_attach == 0                                                     # لا جدول ولا حقل في biz
     # الشاشات الثلاث عشرة: الكيان مسجَّل، وللشاشة إجراء «إرفاق»، وبادئة الصلاحيات نفسها.
-    assert len(TARGETS) == 13
+    assert len(TARGETS) == 15            # الثلاث عشرة + عقار وعقد إيجار (قسم العقارات 11-9)
     for module, cls, entity in SCREENS:
         screen_cls = getattr(__import__(f"app.ui.screens.{module}", fromlist=[cls]), cls)
         assert screen_cls.ATTACH_ENTITY == entity, cls
