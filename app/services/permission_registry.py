@@ -85,6 +85,7 @@ class Section:
     icon: str
     groups: tuple[Group, ...] = field(default_factory=tuple)
     bottom: bool = False           # «النظام والصلاحيات» منفردًا في أسفل الشريط
+    separated: bool = False        # خطّ فاصل قبل القسم في الشريط (قسم «العقارات» المستقلّ)
 
     def targets(self) -> list[Target]:
         return [t for g in self.groups for t in g.targets]
@@ -179,6 +180,15 @@ SECTIONS: tuple[Section, ...] = (
                    actions=("view", "preview", "print", "export")),
             Target("customers_projects_total", "إجمالى مشاريع العملاء", "Customers Projects Total", kind="report", icon="📊",
                    actions=("view", "preview", "print", "export")),
+        )),
+    )),
+    # المرحلة 11 — قسم «العقارات» (طلب المستخدم 2026-12-08): قسم مستقلّ جديد لا علاقة له بالأكسس ولا يؤثّر على أيّ
+    # حساب، تحت «التقارير» يفصله خطّ، وكلّ ما يخصّه (شاشاته وتقاريره) داخله وحده. «إعدادات العقارات» سجلّ واحد:
+    # عرض · تعديل · حفظ.
+    Section("realty", "العقارات", "Real Estate", "🏘", separated=True, groups=(
+        Group(None, (
+            Target("realty_settings", "إعدادات العقارات", "Real Estate Settings", icon="⚙",
+                   actions=("view", "edit", "save")),
         )),
     )),
     # منقول من Itec (إضافة طلبها المستخدم فوق ما في الأكسس).

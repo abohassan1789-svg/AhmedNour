@@ -201,6 +201,14 @@ class MainWindow(QMainWindow):
         host_layout.setContentsMargins(0, 6, 0, 0)
         host_layout.setSpacing(3)
         for sec in [s for s in self.tree if not s["bottom"]]:
+            if sec.get("separated"):                        # قسم مستقلّ (العقارات): خطّ فاصل قبله
+                separator = QFrame()
+                separator.setObjectName("railLine")
+                separator.setFixedHeight(1)
+                separator.setAccessibleName(f"فاصل قبل {sec['title']}")
+                host_layout.addSpacing(6)
+                host_layout.addWidget(separator)
+                host_layout.addSpacing(6)
             host_layout.addWidget(self._section_button(sec))
         host_layout.addStretch(1)
         for sec in [s for s in self.tree if s["bottom"]]:   # «النظام والصلاحيات» وحده في الأسفل

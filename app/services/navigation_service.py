@@ -38,6 +38,7 @@ def menu_tree(can: CanFn = allow_all) -> list[dict[str, Any]]:
         if has_targets and not groups:
             continue
         tree.append({"id": s.id, "title": s.title, "icon": s.icon, "bottom": s.bottom,
+                     "separated": s.separated,
                      "coming_soon": not has_targets, "groups": groups,
                      "count": sum(len(g["items"]) for g in groups)})
     return tree

@@ -120,6 +120,11 @@ FIELD_NAMES: dict[str, str] = {
     "paid_to": "دفعنا إلى",
     "payment_method": "نوع الدفع",
     "drawn_on": "مسحوب على",
+    # إعدادات العقارات (المرحلة 11) — وكلمة مرور التطبيقات لا تدخل سجلّ التعديلات أبدًا
+    "whatsapp_country_code": "كود الدولة",
+    "whatsapp_number": "رقم الواتساب المرسَل إليه",
+    "email_sender": "المرسِل",
+    "email_receiver": "المرسَل إليه",
 }
 
 
