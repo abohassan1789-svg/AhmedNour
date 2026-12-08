@@ -196,6 +196,11 @@ SECTIONS: tuple[Section, ...] = (
             # 11-4: شاشة إدخال عادية (البيانات أعلى، وجدول كلّ التذكيرات للعرض)؛ «تعديل» = أيضًا «✓ تمّ» و«إرجاع».
             Target("realty_reminders", "التذكيرات والإشعارات", "Reminders & Notifications", icon="⏰",
                    actions=("view", "create", "edit", "save", "delete", "export")),
+            # 11-7 تقريرا القسم (داخله لا في قسم التقارير — قرار المستخدم)، بقالب التقارير المعتمد («مثل السابق»).
+            Target("realty_leases_report", "تقرير الإيجارات", "Leases Report", kind="report", icon="🧾",
+                   actions=("view", "preview", "print", "export")),
+            Target("realty_alerts_report", "تقرير الإشعارات", "Notifications Report", kind="report", icon="📋",
+                   actions=("view", "preview", "print", "export")),
             # 11-5 «جرس الإشعارات» (الجرس في الشريط العلوي، ويُفتح من هنا أيضًا): عرض = الجرس واللوحة ·
             # تعديل = «✓ تمّ» و«إرجاع» · طباعة = معاينة PDF · تصدير = الإرسال بالواتساب والإيميل.
             Target("realty_bell", "جرس الإشعارات", "Notifications Bell", icon="🔔",

@@ -27,6 +27,8 @@ class SummarySheet:
     title: str                       # عنوان الورقة (≤ 31 حرفًا)
     first_column: str                # «المشروع» / «الصنف» / «المورد»
     rows: list[tuple[str, int, int, float]] = field(default_factory=list)
+    # عنوانا عمودي العدد (افتراضيًّا للفواتير؛ ولتقارير العقارات مثلًا «عدد العقود» و«عدد الشيكات»)
+    count_titles: tuple[str, str] = ("عدد الفواتير", "عدد السطور")
 
 
 def _safe_title(text: str) -> str:
@@ -146,7 +148,7 @@ def write_report_workbook(path: Path, title: str, filter_text: str, cards: Seque
         sw.row_dimensions[1].height = 26
         sw.merge_cells("A2:E2")
         sw.cell(2, 1, filter_text).alignment = Alignment(horizontal="center")
-        for i, text in enumerate((s.first_column, "عدد الفواتير", "عدد السطور", "الإجمالي", "النسبة"), start=1):
+        for i, text in enumerate((s.first_column, *s.count_titles, "الإجمالي", "النسبة"), start=1):
             cell = sw.cell(3, i, text)
             cell.font, cell.fill, cell.border = Font(bold=True, color="FFFFFF"), head_fill, boxed
             cell.alignment = Alignment(horizontal="center")

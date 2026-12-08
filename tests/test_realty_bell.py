@@ -103,7 +103,8 @@ def by_text(rows):  # noqa: ANN001, ANN201
 # ---- السجلّ والسكريبت ----------------------------------------------------------------
 def test_registered_with_permissions():
     assert [t.code for t in reg.section("realty").targets()] == ["realty_properties", "realty_leases",
-                                                                 "realty_reminders", "realty_bell",
+                                                                 "realty_reminders", "realty_leases_report",
+                                                                 "realty_alerts_report", "realty_bell",
                                                                  "realty_settings"]
     codes = {r["permission_code"] for r in reg.build_permission_rows() if r["target_code"] == "realty_bell"}
     assert codes == {f"realty.realty_bell.{a}" for a in ("view", "edit", "print", "export")}

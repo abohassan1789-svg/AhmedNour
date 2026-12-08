@@ -225,6 +225,18 @@ def _realty_reminders() -> QWidget:
     return RealtyRemindersScreen()
 
 
+def _realty_leases_report() -> QWidget:
+    from app.ui.screens.realty_leases_report_screen import RealtyLeasesReportScreen
+
+    return RealtyLeasesReportScreen()
+
+
+def _realty_alerts_report() -> QWidget:
+    from app.ui.screens.realty_alerts_report_screen import RealtyAlertsReportScreen
+
+    return RealtyAlertsReportScreen()
+
+
 def _realty_settings() -> QWidget:
     from app.ui.screens.realty_settings_screen import RealtySettingsScreen
 
@@ -237,6 +249,8 @@ SCREEN_FACTORIES: dict[str, ScreenFactory] = {
     "realty_properties": _realty_properties,          # 11-2 «تكويد العقارات»
     "realty_leases": _realty_leases,                  # 11-3 «عقود إيجار العقارات»
     "realty_reminders": _realty_reminders,            # 11-4 «التذكيرات والإشعارات»
+    "realty_leases_report": _realty_leases_report,    # 11-7 «تقرير الإيجارات»
+    "realty_alerts_report": _realty_alerts_report,    # 11-7 «تقرير الإشعارات»
     # لوحة المؤشرات (قبل التقارير، قرار المستخدم 2026-12-02): لوحتان يختار المستخدم أيّهما
     "dashboard_1": _dashboard_1,
     "dashboard_2": _dashboard_2,

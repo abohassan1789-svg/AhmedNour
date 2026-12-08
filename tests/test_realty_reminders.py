@@ -74,7 +74,8 @@ def test_registered_in_realty_section():
     from app.ui.screen_registry import SCREEN_FACTORIES
 
     assert [t.code for t in reg.section("realty").targets()] == [
-        "realty_properties", "realty_leases", "realty_reminders", "realty_bell", "realty_settings"]
+        "realty_properties", "realty_leases", "realty_reminders", "realty_leases_report", "realty_alerts_report",
+        "realty_bell", "realty_settings"]
     codes = {r["permission_code"] for r in reg.build_permission_rows() if r["target_code"] == "realty_reminders"}
     assert codes == {f"realty.realty_reminders.{a}" for a in ("view", "create", "edit", "save", "delete", "export")}
     assert "realty_reminders" in SCREEN_FACTORIES
