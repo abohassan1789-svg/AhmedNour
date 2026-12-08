@@ -1,7 +1,7 @@
 """خدمة «جرس الإشعارات» — المرحلة 11، الخطوة 11-5 (الصورتان المعتمدتان ``design_review/realty_bell/``).
 
-* **المصدر الآن:** إشعارات «تكويد العقارات» (``realty.property_reminders``)، وتُضاف لاحقًا الإيجارات (11-3)
-  و«التذكيرات والإشعارات» (11-4).
+* **المصادر:** إشعارات «تكويد العقارات» (``realty.property_reminders``)، و**شيكات عقود الإيجار** غير المحصَّلة
+  (11-3: تاريخ الاستحقاق = تاريخ الشيك، والمحصَّل يخرج من الجرس)؛ وتُضاف لاحقًا «التذكيرات والإشعارات» (11-4).
 * **الرقم الأحمر على الجرس** = ما دخل فترة التنبيه أو تأخّر ولم يُعلَّم «تمّ»: متأخر + مستحقّ اليوم + نبّه الآن.
   و**«قريبًا»** (الاستحقاق خلال 60 يومًا) يظهر في اللوحة للعلم فقط ولا يدخل في الرقم.
 * **كلّ شيء على تاريخ التنبيه نفسه** (قرار المستخدم 2026-12-08: «عايز التنبيهات على التنبيه نفسه»): «قريبًا» = تاريخ
@@ -29,7 +29,7 @@ from typing import Any, Callable
 
 from app.config.paths import machine_data_dir
 from app.database.db import Database, get_db
-from app.repositories.realty_bell_repository import ENTITY, RealtyBellRepository
+from app.repositories.realty_bell_repository import ENTITY, SOURCE_LEASE, SOURCE_PROPERTY, RealtyBellRepository
 from app.repositories.realty_settings_repository import RealtySettingsRepository
 from app.security.session import SESSION
 from app.services.audit_service import AuditService
@@ -67,7 +67,8 @@ DAYS_CHOICES: tuple[tuple[str, int | None], ...] = (
     ("الكلّ", None), ("اليوم", 0), ("يوم", 1), ("يومان", 2), ("3 أيام", 3), ("4 أيام", 4), ("أسبوع", 7))
 # مصادر الإشعارات: (الرمز، الاسم، مفعَّل الآن)
 SOURCES: tuple[tuple[str, str, bool], ...] = (
-    ("property", "تكويد العقارات", True), ("lease", "الإيجارات", False), ("manual", "التذكيرات", False))
+    ("property", "تكويد العقارات", True), ("lease", "الإيجارات", True), ("manual", "التذكيرات", False))
+SOURCE_NAMES = {code: name for code, name, _active in SOURCES}
 
 RANGE_INVALID = "«من تاريخ» بعد «إلى تاريخ» — صحّح الفترة."
 DAYS_INVALID = "«المتبقي» عدد أيّام صحيح من 0 إلى 3650."
@@ -76,6 +77,7 @@ WHATSAPP_NOT_READY = "اكتب رقم الواتساب المرسَل إليه �
 EMAIL_NOT_READY = ("أكمل إعدادات الإيميل في «إعدادات العقارات» أوّلًا (المرسِل والمرسَل إليه، وكلمة مرور التطبيقات "
                    "على هذا الجهاز).")
 ITEM_MISSING = "الإشعار غير موجود (ربما عُدِّل أو حُذف من شاشة «تكويد العقارات») — حدّث القائمة."
+LEASE_ITEM_MISSING = "الشيك غير موجود (ربما عُدِّل أو حُذف من شاشة «عقود إيجار العقارات») — حدّث القائمة."
 
 SmtpFactory = Callable[[str, int, float], Any]
 
@@ -113,8 +115,9 @@ class BellFilter:
         left = "الكلّ" if self.days_left is None else (
             "اليوم" if self.days_left == 0 else f"{days_text(self.days_left)} فأقلّ")
         status = "الكلّ" if not self.status else STATUS_NAMES.get(self.status, self.status)
+        sources = " و".join(f"«{name}»" for _code, name, active in SOURCES if active)
         parts = [f"تاريخ التنبيه: {period}", f"المتبقي على التنبيه: {left}", f"الحالة: {status}",
-                 "المصدر: تكويد العقارات"]
+                 f"المصدر: {sources}"]
         if self.dismissed:
             parts.append("ما عُلِّم «تمّ»")
         return "   ·   ".join(parts)
@@ -162,12 +165,14 @@ def classify(row: dict[str, Any], today: dt.date | None = None) -> dict[str, Any
     out["left_text"] = left_text(out["status"], out["days_left"], out["days_to_due"])
     out["attention"] = out["status"] in ATTENTION
     out["dismissed"] = bool(row.get("dismissed"))
+    out["source"] = row.get("source") or SOURCE_PROPERTY
     return out
 
 
-def bell_count(items: list[dict[str, Any]]) -> int:
-    """الرقم الأحمر: ما دخل فترة التنبيه أو تأخّر ولم يُعلَّم «تمّ»."""
-    return sum(1 for r in items if r["attention"] and not r["dismissed"])
+def bell_count(items: list[dict[str, Any]], source: str | None = None) -> int:
+    """الرقم الأحمر: ما دخل فترة التنبيه أو تأخّر ولم يُعلَّم «تمّ» (ومن مصدر واحد إن حُدِّد)."""
+    return sum(1 for r in items if r["attention"] and not r["dismissed"]
+               and (source is None or r.get("source", SOURCE_PROPERTY) == source))
 
 
 def _sort_key(row: dict[str, Any]) -> tuple:
@@ -272,33 +277,36 @@ class RealtyBellService:
         items = self.items(today)
         rows, counts = select_rows(items, f)
         return {"rows": rows, "counts": counts, "bell": bell_count(items),
+                "by_source": {code: bell_count(items, code) for code, _name, _active in SOURCES},
                 "dismissed": sum(1 for r in items if r["dismissed"]), "filter": f,
                 "loaded_at": dt.datetime.now()}
 
     # ---- «✓ تمّ» و«إرجاع» -------------------------------------------------------------
-    def _item(self, tx: Any, reminder_id: int) -> dict[str, Any]:
-        row = self.repository.item(int(reminder_id), ex=tx)
+    def _item(self, tx: Any, item_id: int, source: str = SOURCE_PROPERTY) -> dict[str, Any]:
+        row = self.repository.item(int(item_id), ex=tx, source=source)
         if row is None:
-            raise BusinessError(ITEM_MISSING)
+            raise BusinessError(LEASE_ITEM_MISSING if source == SOURCE_LEASE else ITEM_MISSING)
         return row
 
-    def dismiss(self, reminder_id: int) -> None:
+    def dismiss(self, item_id: int, source: str = SOURCE_PROPERTY) -> None:
+        """«✓ تمّ»: يخرج الإشعار (أو الشيك، ``source='lease'``) من الجرس."""
         PermissionService.require(f"{PERM}.edit")
         with self.db.atomic() as tx:
-            row = self._item(tx, reminder_id)
+            row = self._item(tx, item_id, source)
             done = self.repository.dismiss(row["property_id"], row["description"], row["due_date"],
-                                           SESSION.user_id, ex=tx)
+                                           SESSION.user_id, ex=tx, source=source)
             if done:
                 self.audit.record(tx, action="create", entity=ENTITY, entity_id=row["property_id"],
                                   entity_label=ENTITY_LABEL, record_label=self._label(row),
                                   after={"description": row["description"], "due_date": row["due_date"]},
                                   extra={"تمّ": "خرج الإشعار من الجرس"})
 
-    def restore(self, reminder_id: int) -> None:
+    def restore(self, item_id: int, source: str = SOURCE_PROPERTY) -> None:
         PermissionService.require(f"{PERM}.edit")
         with self.db.atomic() as tx:
-            row = self._item(tx, reminder_id)
-            done = self.repository.restore(row["property_id"], row["description"], row["due_date"], ex=tx)
+            row = self._item(tx, item_id, source)
+            done = self.repository.restore(row["property_id"], row["description"], row["due_date"], ex=tx,
+                                           source=source)
             if done:
                 self.audit.record(tx, action="delete", entity=ENTITY, entity_id=row["property_id"],
                                   entity_label=ENTITY_LABEL, record_label=self._label(row),
@@ -368,7 +376,8 @@ class RealtyBellService:
 
 __all__ = [
     "ATTENTION", "BellFilter", "DAYS_CHOICES", "EMAIL_NOT_READY", "NOTHING_TO_SEND", "PERM", "RANGE_INVALID",
-    "REFRESH_MINUTES", "RealtyBellService", "SOON_DAYS", "SOURCES", "STATUS_NAMES", "WHATSAPP_NOT_READY",
+    "REFRESH_MINUTES", "RealtyBellService", "SOON_DAYS", "SOURCES", "SOURCE_LEASE", "SOURCE_NAMES",
+    "SOURCE_PROPERTY", "STATUS_NAMES", "WHATSAPP_NOT_READY",
     "base_rows", "bell_count", "bell_status", "classify", "left_text", "pdf_file_name", "pdf_folder", "select_rows",
     "status_counts",
     "summary_text",

@@ -190,6 +190,9 @@ SECTIONS: tuple[Section, ...] = (
             # 11-2: رأس + إشعارات العقار (لا طباعة الآن — التقارير في 11-7).
             Target("realty_properties", "تكويد العقارات", "Property Coding", icon="🏘",
                    actions=("view", "create", "edit", "save", "delete", "export")),
+            # 11-3: رأس العقد + جدول الشيكات (يُوزَّع تلقائيًّا ويُعدَّل)؛ والمبالغ للعرض فقط.
+            Target("realty_leases", "عقود إيجار العقارات", "Lease Contracts", icon="📝",
+                   actions=("view", "create", "edit", "save", "delete", "export")),
             # 11-5 «جرس الإشعارات» (الجرس في الشريط العلوي، ويُفتح من هنا أيضًا): عرض = الجرس واللوحة ·
             # تعديل = «✓ تمّ» و«إرجاع» · طباعة = معاينة PDF · تصدير = الإرسال بالواتساب والإيميل.
             Target("realty_bell", "جرس الإشعارات", "Notifications Bell", icon="🔔",

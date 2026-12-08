@@ -152,6 +152,9 @@ def _button(text: str, name: str, slot: Callable | None = None, tip: str = "") -
     return btn
 
 
+SOURCE_ICONS = {"property": "🏘", "lease": "📝", "manual": "📌"}
+
+
 def fmt(value: dt.date | None) -> str:
     return f"{value:%d/%m/%Y}" if value else ""
 
@@ -174,7 +177,8 @@ def build_document(rows: list[dict[str, Any]], f: rb.BellFilter, user: str = "")
               str(r.get("property_type") or ""), str(r.get("description") or ""), fmt(r.get("alert_date")),
               fmt(r.get("due_date")), "‏" + r["left_text"], r["status_name"]]   # ‏: «4 أيام» لا تنقلب
              for n, r in enumerate(rows, 1)]
-    return ReportDocument(title="إشعارات العقارات", subtitle="تنبيهات «تكويد العقارات»", filter_text=f.describe(),
+    return ReportDocument(title="إشعارات العقارات", subtitle="تنبيهات «تكويد العقارات» وشيكات «عقود الإيجار»",
+                          filter_text=f.describe(),
                           cards=cards, columns=columns, rows=lines, user=user)
 
 
@@ -269,11 +273,12 @@ class BellPanel(QFrame):
 
     def __init__(self, service_factory: ServiceFactory, open_property: Callable[[int], None] | None = None,
                  send_whatsapp: Callable[[str, str, Path], None] | None = None,
-                 parent: QWidget | None = None) -> None:
+                 parent: QWidget | None = None, open_lease: Callable[[int], None] | None = None) -> None:
         super().__init__(parent)
         self._factory = service_factory
         self._service: rb.RealtyBellService | None = None
         self.open_property = open_property
+        self.open_lease = open_lease                     # «↗ افتح العقد» لشيكات العقود (11-3)
         self.send_whatsapp_handler = send_whatsapp
         self.filter = rb.BellFilter()
         self.data: dict[str, Any] = {"rows": [], "counts": rb.status_counts([]), "bell": 0, "dismissed": 0}
@@ -354,7 +359,8 @@ class BellPanel(QFrame):
         line.addWidget(_label("المصدر:"))
         self.source_chips: dict[str, QLabel] = {}
         for code, name, active in rb.SOURCES:
-            chip = _label(f"🏘 {name}" if active else f"{name} (لاحقًا)", "chipOn" if active else "chipOff")
+            icon = SOURCE_ICONS.get(code, "")
+            chip = _label(f"{icon} {name}" if active else f"{name} (لاحقًا)", "chipOn" if active else "chipOff")
             self.source_chips[code] = chip
             line.addWidget(chip)
         line.addStretch(1)
@@ -536,7 +542,10 @@ class BellPanel(QFrame):
     def _render(self) -> None:
         counts, bell = self.data["counts"], self.data["bell"]
         self.count_label.setText(f"{bell} تحتاج انتباهك" if bell else "لا شيء يحتاج انتباهك")
-        self.source_chips["property"].setText(f"🏘 تكويد العقارات  {bell}")
+        by_source = self.data.get("by_source") or {"property": bell}
+        for code, name, active in rb.SOURCES:
+            if active:
+                self.source_chips[code].setText(f"{SOURCE_ICONS.get(code, '')} {name}  {by_source.get(code, 0)}")
         names = {None: "الكلّ", **rb.STATUS_NAMES}
         for code, btn in self.status_buttons.items():
             n = counts["all"] if code is None else counts.get(code, 0)
@@ -610,9 +619,15 @@ class BellPanel(QFrame):
         return pill
 
     def _actions(self, line: QHBoxLayout, row: dict[str, Any], compact: bool = False) -> None:
-        open_btn = _button("↗" if compact else "↗ افتح العقار", "bellAct",
-                           lambda r=row: self._open(r), "افتح العقار في «تكويد العقارات»")
-        open_btn.setEnabled(self.open_property is not None)
+        lease = row.get("source") == rb.SOURCE_LEASE
+        if lease:
+            open_btn = _button("↗" if compact else "↗ افتح العقد", "bellAct",
+                               lambda r=row: self._open(r), "افتح العقد في «عقود إيجار العقارات»")
+            open_btn.setEnabled(self.open_lease is not None)
+        else:
+            open_btn = _button("↗" if compact else "↗ افتح العقار", "bellAct",
+                               lambda r=row: self._open(r), "افتح العقار في «تكويد العقارات»")
+            open_btn.setEnabled(self.open_property is not None)
         line.addWidget(open_btn)
         can_edit = SESSION.can(f"{rb.PERM}.edit")
         if row["dismissed"]:
@@ -652,6 +667,8 @@ class BellPanel(QFrame):
         name.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
         name.setToolTip(f"{row.get('property_name') or ''} — {row.get('property_type') or ''}")
         bottom.addWidget(name, 1)
+        if row.get("source") == rb.SOURCE_LEASE and row.get("amount") is not None:
+            bottom.addWidget(_label(f"{float(row['amount']):,.2f} · {row.get('bank_name') or ''}", "bellMeta"))
         late = row["status"] == STATUS_LATE
         bottom.addWidget(_label(row["left_text"], "bellLeftLate" if late else "bellLeft"))
         if row["dismissed"]:
@@ -721,13 +738,18 @@ class BellPanel(QFrame):
 
     # ---- إجراءات الإشعار -------------------------------------------------------------
     def _open(self, row: dict[str, Any]) -> None:
+        if row.get("source") == rb.SOURCE_LEASE:
+            if self.open_lease is not None and row.get("lease_id"):
+                self.close_panel()
+                self.open_lease(int(row["lease_id"]))
+            return
         if self.open_property is not None:
             self.close_panel()
             self.open_property(int(row["property_id"]))
 
     def dismiss(self, row: dict[str, Any]) -> None:
         try:
-            self.service.dismiss(int(row["id"]))
+            self.service.dismiss(int(row["id"]), row.get("source") or rb.SOURCE_PROPERTY)
         except Exception as exc:  # noqa: BLE001
             messages.show_error(self, "تمّ", exc)
             return
@@ -735,7 +757,7 @@ class BellPanel(QFrame):
 
     def restore(self, row: dict[str, Any]) -> None:
         try:
-            self.service.restore(int(row["id"]))
+            self.service.restore(int(row["id"]), row.get("source") or rb.SOURCE_PROPERTY)
         except Exception as exc:  # noqa: BLE001
             messages.show_error(self, "إرجاع", exc)
             return

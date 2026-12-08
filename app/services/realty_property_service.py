@@ -49,6 +49,7 @@ DESC_REQUIRED = "بيان الإشعار مطلوب (السطر {n})."
 DUE_REQUIRED = "تاريخ الاستحقاق مطلوب (السطر {n})."
 DAYS_INVALID = f"«التنبيه قبلها» عدد أيّام صحيح من 0 إلى {MAX_ALERT_DAYS}."
 ALERT_AFTER_DUE = "تاريخ التنبيه لا يكون بعد تاريخ الاستحقاق."
+PROPERTY_HAS_LEASES = "لا يُحذف العقار: له {count} من عقود الإيجار — احذف عقوده أوّلًا من «عقود إيجار العقارات»."
 
 STATUS_LATE, STATUS_TODAY, STATUS_ALERT, STATUS_SOON, STATUS_LATER = "late", "today", "alert", "soon", "later"
 _ARABIC_DIGITS = str.maketrans("٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹", "01234567890123456789")
@@ -358,6 +359,10 @@ class RealtyPropertyService:
             self.guard.check(tx, current, expected_version, entity=ENTITY, entity_id=property_id)
             if current is None:
                 raise BusinessError("العقار غير موجود.")
+            leases = int(tx.fetch_value("SELECT COUNT(*) FROM realty.leases WHERE property_id = %s",
+                                        [property_id]) or 0)
+            if leases:
+                raise BusinessError(PROPERTY_HAS_LEASES.format(count=leases))
             lines = self.repository.reminders(property_id, ex=tx)
             deleted = self.repository.delete(property_id, ex=tx, expected_version=expected_version)
             self.guard.ensure(tx, deleted, expected_version, entity=ENTITY, entity_id=property_id)

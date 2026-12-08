@@ -132,6 +132,17 @@ FIELD_NAMES: dict[str, str] = {
     "due_date": "تاريخ الاستحقاق",
     "alert_days": "التنبيه قبلها (يوم)",
     "type_name": "اسم النوع",
+    # عقود إيجار العقارات وشيكاتها (المرحلة 11، الخطوة 11-3) — والمبالغ للعرض فقط
+    "lease_code": "رقم العقد",
+    "tenant_name": "اسم المستأجر",
+    "duration_years": "مدّة العقد (سنة)",
+    "collection_method": "طريقة التحصيل",
+    "cheque_amount": "مبلغ الشيك",
+    "first_cheque_date": "تاريخ أوّل شيك",
+    "first_cheque_no": "رقم أوّل شيك",
+    "bank_name": "اسم البنك",
+    "cheque_date": "تاريخ الشيك",
+    "cheque_status": "حالة الشيك",
 }
 
 

@@ -213,6 +213,12 @@ def _realty_properties() -> QWidget:
     return RealtyPropertiesScreen()
 
 
+def _realty_leases() -> QWidget:
+    from app.ui.screens.realty_leases_screen import RealtyLeasesScreen
+
+    return RealtyLeasesScreen()
+
+
 def _realty_settings() -> QWidget:
     from app.ui.screens.realty_settings_screen import RealtySettingsScreen
 
@@ -223,6 +229,7 @@ SCREEN_FACTORIES: dict[str, ScreenFactory] = {
     # قسم العقارات (المرحلة 11، 2026-12-08): قسم مستقلّ — الخطوة 11-1 «إعدادات العقارات»
     "realty_settings": _realty_settings,
     "realty_properties": _realty_properties,          # 11-2 «تكويد العقارات»
+    "realty_leases": _realty_leases,                  # 11-3 «عقود إيجار العقارات»
     # لوحة المؤشرات (قبل التقارير، قرار المستخدم 2026-12-02): لوحتان يختار المستخدم أيّهما
     "dashboard_1": _dashboard_1,
     "dashboard_2": _dashboard_2,
