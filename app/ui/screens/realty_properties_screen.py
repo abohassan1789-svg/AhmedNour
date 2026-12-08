@@ -60,6 +60,7 @@ from app.ui.common import messages
 from app.ui.common.base_screen import RIGHT, BaseScreen
 from app.ui.common.data_table import default_format
 from app.ui.common.invoice_lines import EDIT_TRIGGERS, LineDelegate, LinesTable
+from app.ui.common.realty_events import notify_reminders_changed
 from app.ui.common.theme import FIRST_COLUMN
 from app.ui.screens.projects_screen import (
     SI_BLUE,
@@ -875,11 +876,25 @@ class RealtyPropertiesScreen(BaseScreen):
     def save_record(self, payload: dict, record_id: Any) -> Any:
         lines = payload.pop("lines")
         if record_id is None:
-            return self.service.save(payload, lines)
-        return self.service.save(payload, lines, int(record_id), expected_version=self.current_version)
+            saved = self.service.save(payload, lines)
+        else:
+            saved = self.service.save(payload, lines, int(record_id), expected_version=self.current_version)
+        notify_reminders_changed()                      # الجرس يتحدّث فورًا (11-5)
+        return saved
 
     def delete_record(self, record_id: Any) -> None:
         self.service.delete(int(record_id), expected_version=self.current_version)
+        notify_reminders_changed()
+
+    def show_property(self, property_id: int) -> bool:
+        """«↗ افتح العقار» من لوحة الجرس: يعرض العقار نفسه (إن لم تكن الشاشة في «جديد» أو «تعديل»)."""
+        if self.mode in ("new", "edit"):
+            return False
+        if not self.load(int(property_id)):
+            return False
+        self.table.select_id(int(property_id))
+        self._update_navigation()
+        return True
 
     def save(self) -> None:
         """التحقّق كلّه قبل سؤال الحفظ (ومنه تكرار الكود)."""

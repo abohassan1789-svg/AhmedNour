@@ -66,6 +66,11 @@ def run_app() -> int:
     logger.info("تشغيل %s", APP_TITLE)
 
     _set_windows_app_id()
+    if QApplication.instance() is None:
+        from PySide6.QtCore import QCoreApplication, Qt
+
+        # متصفّح واتساب ويب المدمج (11-5: «إرسال واتساب») يحتاج هذا قبل إنشاء التطبيق.
+        QCoreApplication.setAttribute(Qt.AA_ShareOpenGLContexts)
     app = QApplication.instance() or QApplication(sys.argv)
     from app.ui.common import no_wheel
     from app.ui.common.theme import apply_app_theme

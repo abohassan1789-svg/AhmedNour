@@ -44,6 +44,8 @@ from app.ui.common.user_header import UserHeader
 from app.ui.screen_registry import SCREEN_FACTORIES, ScreenFactory
 
 HOME = "home"
+BELL_KEY = "realty_bell"          # «جرس الإشعارات» في قسم العقارات (11-5): يفتح لوحة الجرس لا نافذة
+TOAST_DELAY_MS = 1500             # التنبيه عند الدخول بعد ظهور الواجهة
 RAIL_WIDTH = 220
 TOP_BAR_HEIGHT = 66
 POPUP_WIDTH = 340
@@ -118,12 +120,25 @@ class MainWindow(QMainWindow):
     def __init__(self, auth_service: AuthService | None = None,
                  factories: dict[str, ScreenFactory] | None = None,
                  photo_provider: Callable[[], bytes | None] | None = None,
-                 can: CanFn | None = None) -> None:
-        """``can`` = دالة الصلاحية (الافتراضي ``SESSION.can`` للمستخدم الداخل)."""
+                 can: CanFn | None = None,
+                 bell_service_factory: Callable[[], object] | None = None) -> None:
+        """``can`` = دالة الصلاحية (الافتراضي ``SESSION.can`` للمستخدم الداخل).
+
+        ``bell_service_factory`` = خدمة «جرس الإشعارات» (11-5)؛ وفي البرنامج الحقيقي (``factories`` الافتراضية) هي
+        ``RealtyBellService``، وفي الاختبارات لا جرس إلا إن مُرِّرت."""
         super().__init__()
         self.auth_service = auth_service or AuthService()
         self.factories = SCREEN_FACTORIES if factories is None else factories
         self._can = can or SESSION.can
+        if bell_service_factory is None and factories is None:
+            from app.services.realty_bell_service import RealtyBellService
+
+            bell_service_factory = RealtyBellService
+        self._bell_factory = bell_service_factory
+        self.bell = None
+        self.bell_panel = None
+        self.bell_toast = None
+        self._toast_done = False
         self._user_provider = lambda: SESSION.user
         self._photo_provider = photo_provider or self._load_photo
         self.open_windows: dict[str, QWidget] = {}
@@ -302,6 +317,13 @@ class MainWindow(QMainWindow):
         self.page_title.setStyleSheet(f"color:{GREEN_DARK}; font-size:20px; font-weight:900; background:transparent;")
         line.addWidget(self.page_title)
         line.addStretch(1)
+        if self._bell_factory is not None and self._can(view_code("realty", BELL_KEY)):
+            from app.ui.screens.realty_bell import BellWidget
+
+            self.bell = BellWidget(self._bell_factory)          # 11-5: بجانب بيانات المستخدم
+            self.bell.clicked.connect(self.toggle_bell)
+            line.addWidget(self.bell)
+            QTimer.singleShot(0, self._start_bell)
         self.user_header = UserHeader(self._user_provider, self._photo_provider)
         line.addWidget(self.user_header)
         box.addWidget(bar)
@@ -335,6 +357,9 @@ class MainWindow(QMainWindow):
         if module is None or not self._can(view_code(module, key)):
             _info(self, "الصلاحيات", NO_PERMISSION, QMessageBox.Warning)
             return None
+        if key == BELL_KEY and self.bell is not None:
+            self.open_bell()
+            return None
         window = self.open_windows.get(key)
         if window is not None and not window.isVisible():
             self.open_windows.pop(key, None)
@@ -361,6 +386,61 @@ class MainWindow(QMainWindow):
             window.activateWindow()
         self._highlight(key)
         return window
+
+    # ---- جرس الإشعارات (11-5) ----------------------------------------------
+    def _start_bell(self) -> None:
+        if self.bell is None:
+            return
+        self.bell.refresh()
+        if not self._toast_done:
+            QTimer.singleShot(TOAST_DELAY_MS, self._show_toast)
+
+    def _show_toast(self) -> None:
+        """التنبيه عند الدخول — مرّة واحدة، وإن كان هناك ما يحتاج الانتباه."""
+        if self._toast_done or self.bell is None or self.bell.count <= 0 or not self.isVisible():
+            return
+        self._toast_done = True
+        from app.ui.screens.realty_bell import BellToast
+
+        if self.bell_toast is None:
+            self.bell_toast = BellToast(self.centralWidget())
+            self.bell_toast.show_requested.connect(self.open_bell)
+        self.bell_toast.popup(self.bell.count, RAIL_WIDTH + 14)
+
+    def _ensure_bell_panel(self):  # noqa: ANN202
+        if self.bell_panel is None:
+            from app.ui.screens.realty_bell import BellPanel
+
+            self.bell_panel = BellPanel(self._bell_factory, open_property=self.open_property_from_bell,
+                                        parent=self.centralWidget())
+        return self.bell_panel
+
+    def open_bell(self) -> None:
+        if self.bell is None:
+            return
+        self.close_popup()
+        if self.bell_toast is not None:
+            self.bell_toast.hide()
+        if self.isMinimized():
+            self.showNormal()
+        self.raise_()
+        self.activateWindow()
+        self._ensure_bell_panel().open_centered(self.bell)
+
+    def toggle_bell(self) -> None:
+        if self.bell_panel is not None and self.bell_panel.isVisible():
+            self.bell_panel.close_panel()
+        else:
+            self.open_bell()
+
+    def open_property_from_bell(self, property_id: int) -> None:
+        """«↗ افتح العقار»: شاشة «تكويد العقارات» على العقار نفسه."""
+        window = self.open_screen("realty_properties")
+        if window is None or not hasattr(window, "show_property"):
+            return
+        if not window.show_property(int(property_id)):
+            _info(self, "افتح العقار", "شاشة «تكويد العقارات» في «جديد» أو «تعديل» الآن — احفظ أو ألغِ أوّلًا، "
+                                       "ثمّ افتح العقار من الجرس.", QMessageBox.Warning)
 
     # ---- القائمة المنبثقة --------------------------------------------------
     def _ensure_popup(self) -> QFrame:
@@ -574,6 +654,8 @@ class MainWindow(QMainWindow):
         super().resizeEvent(event)
         if self.popup_open():
             self._place_popup()
+        if self.bell_panel is not None and self.bell_panel.isVisible():
+            self.bell_panel.place()
 
     def event(self, event: QEvent) -> bool:
         result = super().event(event)
