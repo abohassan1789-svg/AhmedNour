@@ -105,7 +105,8 @@ NO_COL, DATE_COL, AMOUNT_COL, BANK_COL, DAYS_COL, ALERT_COL, STATUS_COL, PILL_CO
 EDITABLE_COLS = (NO_COL, DATE_COL, AMOUNT_COL, BANK_COL, DAYS_COL, ALERT_COL, STATUS_COL)
 COL_KEYS = {NO_COL: "cheque_no", DATE_COL: "cheque_date", AMOUNT_COL: "amount", BANK_COL: "bank_name",
             DAYS_COL: "alert_days"}
-LINE_WIDTHS = {0: 38, NO_COL: 88, DATE_COL: 104, AMOUNT_COL: 98, DAYS_COL: 82, ALERT_COL: 104, STATUS_COL: 100,
+# «رقم الشيك» و«تاريخ الشيك» أعرض، و«اسم البنك» يأخذ الباقي (طلب المستخدم 2026-12-08).
+LINE_WIDTHS = {0: 38, NO_COL: 130, DATE_COL: 126, AMOUNT_COL: 98, DAYS_COL: 82, ALERT_COL: 104, STATUS_COL: 100,
                PILL_COL: 108}
 DATE_KEYS = {"start_date", "end_date", "next_cheque", "cheque_date", "alert_date"}
 NEW_LINE_TEXT = "✚ رقم شيك إضافي…"
