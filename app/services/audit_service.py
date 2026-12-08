@@ -125,6 +125,13 @@ FIELD_NAMES: dict[str, str] = {
     "whatsapp_number": "رقم الواتساب المرسَل إليه",
     "email_sender": "المرسِل",
     "email_receiver": "المرسَل إليه",
+    # تكويد العقارات وإشعاراته (المرحلة 11)
+    "property_code": "كود العقار",
+    "property_name": "اسم العقار",
+    "property_type": "نوع العقار",
+    "due_date": "تاريخ الاستحقاق",
+    "alert_days": "التنبيه قبلها (يوم)",
+    "type_name": "اسم النوع",
 }
 
 

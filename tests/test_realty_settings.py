@@ -97,7 +97,7 @@ def test_section_alone_under_reports_with_separator():
     realty = reg.section("realty")
     assert realty.separated and not realty.bottom and realty.title == "العقارات"
     assert [s.id for s in reg.SECTIONS if s.separated] == ["realty"]
-    codes = {r["permission_code"] for r in reg.build_permission_rows() if r["module_code"] == "realty"}
+    codes = {r["permission_code"] for r in reg.build_permission_rows() if r["target_code"] == "realty_settings"}
     assert codes == {"realty.realty_settings.view", "realty.realty_settings.edit", "realty.realty_settings.save"}
     tree = {s["id"]: s for s in menu_tree()}
     assert tree["realty"]["separated"] and not tree["rep"]["separated"]
