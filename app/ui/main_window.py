@@ -412,7 +412,8 @@ class MainWindow(QMainWindow):
             from app.ui.screens.realty_bell import BellPanel
 
             self.bell_panel = BellPanel(self._bell_factory, open_property=self.open_property_from_bell,
-                                        parent=self.centralWidget(), open_lease=self.open_lease_from_bell)
+                                        parent=self.centralWidget(), open_lease=self.open_lease_from_bell,
+                                        open_reminder=self.open_reminder_from_bell)
         return self.bell_panel
 
     def open_bell(self) -> None:
@@ -450,6 +451,15 @@ class MainWindow(QMainWindow):
         if not window.show_lease(int(lease_id)):
             _info(self, "افتح العقد", "شاشة «عقود إيجار العقارات» في «جديد» أو «تعديل» الآن — احفظ أو ألغِ أوّلًا، "
                                       "ثمّ افتح العقد من الجرس.", QMessageBox.Warning)
+
+    def open_reminder_from_bell(self, reminder_id: int) -> None:
+        """«↗ افتح التذكير» (التذكيرات اليدوية في الجرس — 11-4): شاشة «التذكيرات والإشعارات» على التذكير نفسه."""
+        window = self.open_screen("realty_reminders")
+        if window is None or not hasattr(window, "show_reminder"):
+            return
+        if not window.show_reminder(int(reminder_id)):
+            _info(self, "افتح التذكير", "شاشة «التذكيرات والإشعارات» في «جديد» أو «تعديل» الآن — احفظ أو ألغِ أوّلًا، "
+                                        "ثمّ افتح التذكير من الجرس.", QMessageBox.Warning)
 
     # ---- القائمة المنبثقة --------------------------------------------------
     def _ensure_popup(self) -> QFrame:

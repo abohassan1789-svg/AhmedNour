@@ -129,7 +129,7 @@ def login_with(db, codes: list[str], username: str = "u1") -> None:
 # ---- القواعد والسكريبت -------------------------------------------------------------
 def test_migration_table_no_path_and_registry(env):
     db = env["db"]
-    assert migrator.current_version(db) == 11    # 0006 = سجلّ النسخ الاحتياطي، 0007–0011 = العقارات
+    assert migrator.current_version(db) == 12    # 0006 = سجلّ النسخ الاحتياطي، 0007–0012 = العقارات
     cols = {r["column_name"]: r["data_type"] for r in db.fetch_all(
         "SELECT column_name, data_type FROM information_schema.columns "
         "WHERE table_schema = 'core' AND table_name = 'attachments'")}

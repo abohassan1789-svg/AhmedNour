@@ -162,7 +162,7 @@ def fmt(value: dt.date | None) -> str:
 # ---- ملف PDF (تصميم طباعة التقارير المعتمد) --------------------------------------------
 def build_document(rows: list[dict[str, Any]], f: rb.BellFilter, user: str = "") -> ReportDocument:
     counts = rb.status_counts(rows)
-    properties = len({r.get("property_id") for r in rows})
+    properties = len({r.get("property_id") for r in rows if r.get("property_id")})
     cards = [PrintCard("إجمالي الإشعارات", str(counts["all"]), f"في {properties} من العقارات", GREEN),
              PrintCard("⛔ متأخر", str(counts[STATUS_LATE]), "فات تاريخ استحقاقه", PRINT_COLORS[STATUS_LATE]),
              PrintCard("📌 مستحقّ اليوم", str(counts[STATUS_TODAY]), fmt(dt.date.today()), PRINT_COLORS[STATUS_TODAY]),
@@ -177,7 +177,7 @@ def build_document(rows: list[dict[str, Any]], f: rb.BellFilter, user: str = "")
               str(r.get("property_type") or ""), str(r.get("description") or ""), fmt(r.get("alert_date")),
               fmt(r.get("due_date")), "‏" + r["left_text"], r["status_name"]]   # ‏: «4 أيام» لا تنقلب
              for n, r in enumerate(rows, 1)]
-    return ReportDocument(title="إشعارات العقارات", subtitle="تنبيهات «تكويد العقارات» وشيكات «عقود الإيجار»",
+    return ReportDocument(title="إشعارات العقارات", subtitle="تنبيهات «تكويد العقارات» وشيكات «عقود الإيجار» و«التذكيرات والإشعارات»",
                           filter_text=f.describe(),
                           cards=cards, columns=columns, rows=lines, user=user)
 
@@ -273,12 +273,14 @@ class BellPanel(QFrame):
 
     def __init__(self, service_factory: ServiceFactory, open_property: Callable[[int], None] | None = None,
                  send_whatsapp: Callable[[str, str, Path], None] | None = None,
-                 parent: QWidget | None = None, open_lease: Callable[[int], None] | None = None) -> None:
+                 parent: QWidget | None = None, open_lease: Callable[[int], None] | None = None,
+                 open_reminder: Callable[[int], None] | None = None) -> None:
         super().__init__(parent)
         self._factory = service_factory
         self._service: rb.RealtyBellService | None = None
         self.open_property = open_property
         self.open_lease = open_lease                     # «↗ افتح العقد» لشيكات العقود (11-3)
+        self.open_reminder = open_reminder               # «↗ افتح التذكير» للتذكيرات اليدوية (11-4)
         self.send_whatsapp_handler = send_whatsapp
         self.filter = rb.BellFilter()
         self.data: dict[str, Any] = {"rows": [], "counts": rb.status_counts([]), "bell": 0, "dismissed": 0}
@@ -619,11 +621,15 @@ class BellPanel(QFrame):
         return pill
 
     def _actions(self, line: QHBoxLayout, row: dict[str, Any], compact: bool = False) -> None:
-        lease = row.get("source") == rb.SOURCE_LEASE
-        if lease:
+        source = row.get("source")
+        if source == rb.SOURCE_LEASE:
             open_btn = _button("↗" if compact else "↗ افتح العقد", "bellAct",
                                lambda r=row: self._open(r), "افتح العقد في «عقود إيجار العقارات»")
             open_btn.setEnabled(self.open_lease is not None)
+        elif source == rb.SOURCE_MANUAL:
+            open_btn = _button("↗" if compact else "↗ افتح التذكير", "bellAct",
+                               lambda r=row: self._open(r), "افتح التذكير في «التذكيرات والإشعارات»")
+            open_btn.setEnabled(self.open_reminder is not None)
         else:
             open_btn = _button("↗" if compact else "↗ افتح العقار", "bellAct",
                                lambda r=row: self._open(r), "افتح العقار في «تكويد العقارات»")
@@ -662,7 +668,8 @@ class BellPanel(QFrame):
         box.addLayout(top)
         bottom = QHBoxLayout()
         bottom.setSpacing(6)
-        bottom.addWidget(_label(row.get("property_code") or "", "bellCode"))
+        code = row.get("property_code") or row.get("reminder_code") or ""     # التذكير العامّ: رقمه
+        bottom.addWidget(_label(code, "bellCode"))
         name = _label(row.get("property_name") or "", "bellMeta")
         name.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
         name.setToolTip(f"{row.get('property_name') or ''} — {row.get('property_type') or ''}")
@@ -738,6 +745,11 @@ class BellPanel(QFrame):
 
     # ---- إجراءات الإشعار -------------------------------------------------------------
     def _open(self, row: dict[str, Any]) -> None:
+        if row.get("source") == rb.SOURCE_MANUAL:
+            if self.open_reminder is not None:
+                self.close_panel()
+                self.open_reminder(int(row["id"]))
+            return
         if row.get("source") == rb.SOURCE_LEASE:
             if self.open_lease is not None and row.get("lease_id"):
                 self.close_panel()

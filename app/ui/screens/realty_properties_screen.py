@@ -106,18 +106,21 @@ def cell(key: str, value: Any, row: dict) -> str:
 class PropertyTypesDialog(QDialog):
     """قائمة «أنواع العقارات»: إضافة · تغيير الاسم (ويتغيّر في كلّ عقار يستعمله) · حذف (إن لم يُستعمل)."""
 
-    def __init__(self, service: RealtyPropertyService, parent: QWidget | None = None) -> None:
+    def __init__(self, service: Any, parent: QWidget | None = None, title: str = "أنواع العقارات",
+                 unit: str = "عقار", units: str = "عقار") -> None:
+        # ``service``: أيّ خدمة لها types/add_type/rename_type/delete_type (وتستعملها «التذكيرات» 11-4 بـ title/unit).
         super().__init__(parent)
         self.service = service
+        self.unit = unit
         self.renamed: dict[str, str] = {}                      # الاسم القديم ← الجديد
         self.rows: list[dict[str, Any]] = []
-        self.setWindowTitle("أنواع العقارات")
+        self.setWindowTitle(title)
         self.setLayoutDirection(Qt.RightToLeft)
         self.setMinimumSize(460, 480)
         layout = QVBoxLayout(self)
         layout.setContentsMargins(14, 12, 14, 12)
         layout.setSpacing(8)
-        title = QLabel("🏷 أنواع العقارات")
+        title = QLabel(f"🏷 {title}")
         title.setStyleSheet(f"color:{SI_GREEN}; font-size:18px; font-weight:900;")
         layout.addWidget(title)
         self.list = QListWidget()
@@ -147,7 +150,7 @@ class PropertyTypesDialog(QDialog):
             button.setCursor(Qt.PointingHandCursor)
             buttons.addWidget(button)
         layout.addLayout(buttons)
-        hint = QLabel("تغيير الاسم يغيّره في كلّ عقار يستعمله؛ والنوع المستعمل لا يُحذف.")
+        hint = QLabel(f"تغيير الاسم يغيّره في كلّ {units} يستعمله؛ والنوع المستعمل لا يُحذف.")
         hint.setWordWrap(True)
         hint.setStyleSheet(f"color:{SI_MUTED}; font-size:12px; font-weight:700;")
         layout.addWidget(hint)
@@ -162,7 +165,7 @@ class PropertyTypesDialog(QDialog):
         self.list.blockSignals(True)
         self.list.clear()
         for row in self.rows:
-            used = f"   ({row['used']} عقار)" if row["used"] else ""
+            used = f"   ({row['used']} {self.unit})" if row["used"] else ""
             self.list.addItem(QListWidgetItem(f"{row['type_name']}{used}"))
         self.list.blockSignals(False)
         index = next((i for i, r in enumerate(self.rows) if r["type_name"] == select), -1)

@@ -143,6 +143,11 @@ FIELD_NAMES: dict[str, str] = {
     "bank_name": "اسم البنك",
     "cheque_date": "تاريخ الشيك",
     "cheque_status": "حالة الشيك",
+    # التذكيرات والإشعارات (المرحلة 11، الخطوة 11-4)
+    "reminder_code": "رقم التذكير",
+    "reminder_type": "نوع التذكير",
+    "done_at": "تمّ في",
+    "done_by": "تمّ بواسطة",
 }
 
 

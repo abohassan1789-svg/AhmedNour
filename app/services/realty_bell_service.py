@@ -1,7 +1,8 @@
 """خدمة «جرس الإشعارات» — المرحلة 11، الخطوة 11-5 (الصورتان المعتمدتان ``design_review/realty_bell/``).
 
 * **المصادر:** إشعارات «تكويد العقارات» (``realty.property_reminders``)، و**شيكات عقود الإيجار** غير المحصَّلة
-  (11-3: تاريخ الاستحقاق = تاريخ الشيك، والمحصَّل يخرج من الجرس)؛ وتُضاف لاحقًا «التذكيرات والإشعارات» (11-4).
+  (11-3: تاريخ الاستحقاق = تاريخ الشيك، والمحصَّل يخرج من الجرس)، و**«التذكيرات والإشعارات»** اليدوية (11-4: المصدر
+  ``manual``، والعقار فيها اختياري، و«✓ تمّ» لها في سجلّ التذكير نفسه فيظهر في شاشتها أيضًا).
 * **الرقم الأحمر على الجرس** = ما دخل فترة التنبيه أو تأخّر ولم يُعلَّم «تمّ»: متأخر + مستحقّ اليوم + نبّه الآن.
   و**«قريبًا»** (الاستحقاق خلال 60 يومًا) يظهر في اللوحة للعلم فقط ولا يدخل في الرقم.
 * **كلّ شيء على تاريخ التنبيه نفسه** (قرار المستخدم 2026-12-08: «عايز التنبيهات على التنبيه نفسه»): «قريبًا» = تاريخ
@@ -10,7 +11,8 @@
 * **البحث (طلب المستخدم):** بين تاريخين **بتاريخ التنبيه** (ما يقع تاريخ تنبيهه في الفترة ولو لم يحِن)، و**«المتبقي
   على التنبيه»**: «يومان» = **يومان فأقلّ** (من اليوم إلى يومين — قرار المستخدم 2026-12-08)؛ والافتراضي الكلّ.
   وتصفية بالحالة، و«ما عُلِّم تمّ».
-* **«✓ تمّ»** يُخفي الإشعار من الجرس (``realty.reminder_dismissals``)، و«إرجاع» يُعيده.
+* **«✓ تمّ»** يُخفي الإشعار من الجرس (``realty.reminder_dismissals``؛ وللتذكيرات ``realty.reminders.done_at``)،
+  و«إرجاع» يُعيده.
 * **الإرسال:** «إرسال إيميل» بملف PDF مرفق من المرسِل إلى المرسَل إليه في «إعدادات العقارات» (SMTP كالإيميل
   التجريبي)، ونصّ رسالة الواتساب ورقمه (والإرسال نفسه عبر واتساب ويب في الواجهة).
 * **الصلاحيات** ``realty.realty_bell.*``: عرض = الجرس واللوحة · تعديل = «✓ تمّ» و«إرجاع» · طباعة = معاينة PDF ·
@@ -29,7 +31,14 @@ from typing import Any, Callable
 
 from app.config.paths import machine_data_dir
 from app.database.db import Database, get_db
-from app.repositories.realty_bell_repository import ENTITY, SOURCE_LEASE, SOURCE_PROPERTY, RealtyBellRepository
+from app.repositories.realty_bell_repository import (
+    ENTITY,
+    SOURCE_LEASE,
+    SOURCE_MANUAL,
+    SOURCE_PROPERTY,
+    RealtyBellRepository,
+)
+from app.repositories.realty_reminder_repository import RealtyReminderRepository
 from app.repositories.realty_settings_repository import RealtySettingsRepository
 from app.security.session import SESSION
 from app.services.audit_service import AuditService
@@ -67,7 +76,7 @@ DAYS_CHOICES: tuple[tuple[str, int | None], ...] = (
     ("الكلّ", None), ("اليوم", 0), ("يوم", 1), ("يومان", 2), ("3 أيام", 3), ("4 أيام", 4), ("أسبوع", 7))
 # مصادر الإشعارات: (الرمز، الاسم، مفعَّل الآن)
 SOURCES: tuple[tuple[str, str, bool], ...] = (
-    ("property", "تكويد العقارات", True), ("lease", "الإيجارات", True), ("manual", "التذكيرات", False))
+    ("property", "تكويد العقارات", True), ("lease", "الإيجارات", True), ("manual", "التذكيرات", True))
 SOURCE_NAMES = {code: name for code, name, _active in SOURCES}
 
 RANGE_INVALID = "«من تاريخ» بعد «إلى تاريخ» — صحّح الفترة."
@@ -78,6 +87,7 @@ EMAIL_NOT_READY = ("أكمل إعدادات الإيميل في «إعدادات
                    "على هذا الجهاز).")
 ITEM_MISSING = "الإشعار غير موجود (ربما عُدِّل أو حُذف من شاشة «تكويد العقارات») — حدّث القائمة."
 LEASE_ITEM_MISSING = "الشيك غير موجود (ربما عُدِّل أو حُذف من شاشة «عقود إيجار العقارات») — حدّث القائمة."
+MANUAL_ITEM_MISSING = "التذكير غير موجود (ربما حُذف من شاشة «التذكيرات والإشعارات») — حدّث القائمة."
 
 SmtpFactory = Callable[[str, int, float], Any]
 
@@ -288,9 +298,20 @@ class RealtyBellService:
             raise BusinessError(LEASE_ITEM_MISSING if source == SOURCE_LEASE else ITEM_MISSING)
         return row
 
+    def _mark_manual(self, item_id: int, done: bool) -> None:
+        """«✓ تمّ» / «إرجاع» للتذكير اليدوي (11-4): في سجلّ التذكير نفسه، فيظهر في شاشة التذكيرات أيضًا."""
+        from app.services.realty_reminder_service import mark_done
+
+        if self.repository.item(int(item_id), source=SOURCE_MANUAL) is None:
+            raise BusinessError(MANUAL_ITEM_MISSING)
+        mark_done(self.db, RealtyReminderRepository(self.db), self.audit, int(item_id), done)
+
     def dismiss(self, item_id: int, source: str = SOURCE_PROPERTY) -> None:
-        """«✓ تمّ»: يخرج الإشعار (أو الشيك، ``source='lease'``) من الجرس."""
+        """«✓ تمّ»: يخرج الإشعار (أو الشيك، ``source='lease'``، أو التذكير ``'manual'``) من الجرس."""
         PermissionService.require(f"{PERM}.edit")
+        if source == SOURCE_MANUAL:
+            self._mark_manual(item_id, True)
+            return
         with self.db.atomic() as tx:
             row = self._item(tx, item_id, source)
             done = self.repository.dismiss(row["property_id"], row["description"], row["due_date"],
@@ -303,6 +324,9 @@ class RealtyBellService:
 
     def restore(self, item_id: int, source: str = SOURCE_PROPERTY) -> None:
         PermissionService.require(f"{PERM}.edit")
+        if source == SOURCE_MANUAL:
+            self._mark_manual(item_id, False)
+            return
         with self.db.atomic() as tx:
             row = self._item(tx, item_id, source)
             done = self.repository.restore(row["property_id"], row["description"], row["due_date"], ex=tx,
@@ -376,7 +400,7 @@ class RealtyBellService:
 
 __all__ = [
     "ATTENTION", "BellFilter", "DAYS_CHOICES", "EMAIL_NOT_READY", "NOTHING_TO_SEND", "PERM", "RANGE_INVALID",
-    "REFRESH_MINUTES", "RealtyBellService", "SOON_DAYS", "SOURCES", "SOURCE_LEASE", "SOURCE_NAMES",
+    "REFRESH_MINUTES", "RealtyBellService", "SOON_DAYS", "SOURCES", "SOURCE_LEASE", "SOURCE_MANUAL", "SOURCE_NAMES",
     "SOURCE_PROPERTY", "STATUS_NAMES", "WHATSAPP_NOT_READY",
     "base_rows", "bell_count", "bell_status", "classify", "left_text", "pdf_file_name", "pdf_folder", "select_rows",
     "status_counts",

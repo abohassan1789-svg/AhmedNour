@@ -193,6 +193,9 @@ SECTIONS: tuple[Section, ...] = (
             # 11-3: رأس العقد + جدول الشيكات (يُوزَّع تلقائيًّا ويُعدَّل)؛ والمبالغ للعرض فقط.
             Target("realty_leases", "عقود إيجار العقارات", "Lease Contracts", icon="📝",
                    actions=("view", "create", "edit", "save", "delete", "export")),
+            # 11-4: شاشة إدخال عادية (البيانات أعلى، وجدول كلّ التذكيرات للعرض)؛ «تعديل» = أيضًا «✓ تمّ» و«إرجاع».
+            Target("realty_reminders", "التذكيرات والإشعارات", "Reminders & Notifications", icon="⏰",
+                   actions=("view", "create", "edit", "save", "delete", "export")),
             # 11-5 «جرس الإشعارات» (الجرس في الشريط العلوي، ويُفتح من هنا أيضًا): عرض = الجرس واللوحة ·
             # تعديل = «✓ تمّ» و«إرجاع» · طباعة = معاينة PDF · تصدير = الإرسال بالواتساب والإيميل.
             Target("realty_bell", "جرس الإشعارات", "Notifications Bell", icon="🔔",
