@@ -8,7 +8,7 @@
 │ ↩ أثر الرصيد · ⚠ تنبيه: حركات قبل تاريخ الرصيد                                     │
 ├ أثره في حساب البنك ─────────────────────────────────────────────────────────┤
 │ [رصيد أوّل المدّة] [الإيداعات] [المسحوبات] [رصيد البنك]                           │
-│ أوّل سطور كشف حساب البنك (الأقدم أوّلًا) ومكان «رصيد أول المدة» فيه  [عرض المزيد] │
+│ كشف حساب البنك (الأحدث تاريخًا أوّلًا) ومكان «رصيد أول المدة» فيه  [عرض المزيد] │
 └───────────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -180,7 +180,7 @@ class BankOpeningScreen(CustomersScreen):
         for card in (self.opening_card, self.deposits_card, self.credit_card, self.balance_card):
             cards.addWidget(card, 1)
         layout.addLayout(cards)
-        caption = QLabel("📄 أوّل سطور كشف حساب البنك (الأقدم أوّلًا) — ومكان «رصيد أول المدة» فيه")
+        caption = QLabel("📄 كشف حساب البنك (الأحدث تاريخًا أوّلًا) — ومكان «رصيد أول المدة» فيه")
         caption.setStyleSheet(f"color:{GREEN}; font-weight:900;")
         layout.addWidget(caption)
         self.head_table = DataTable(HEAD_COLUMNS, formatter=head_cell)
@@ -318,9 +318,10 @@ class BankOpeningScreen(CustomersScreen):
         if ghost is not None:
             day = ghost["entry_date"]
             day = day.date() if hasattr(day, "date") else day
+            # الجدول بالأحدث تاريخًا أوّلًا ← مكانه قبل أوّل سطر تاريخه قبله
             index = next((i for i, r in enumerate(rows)
                           if r["entry_date"] is not None
-                          and (r["entry_date"].date() if hasattr(r["entry_date"], "date") else r["entry_date"]) >= day),
+                          and (r["entry_date"].date() if hasattr(r["entry_date"], "date") else r["entry_date"]) < day),
                          None)
             if index is not None:
                 rows.insert(index, ghost)

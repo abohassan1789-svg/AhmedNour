@@ -59,6 +59,6 @@ def test_only_local_hosts_may_create_the_database():
     assert not setup_cli._is_local("192.168.1.10")
 
 
-def test_version_is_1_2_0():
+def test_version_is_1_3_0():
     from app import APP_VERSION
-    assert APP_VERSION == "1.2.0"
+    assert APP_VERSION == "1.3.0"

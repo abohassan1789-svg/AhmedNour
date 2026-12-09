@@ -76,9 +76,10 @@ class BankOpeningService:
         return BankService.summarize(self.bank_repository.account())
 
     def statement_head(self, limit: int) -> list[dict[str, Any]]:
-        """أوّل سطور كشف البنك (الأقدم أوّلًا) ورصيدها التراكمي على الكشف كلّه."""
+        """سطور كشف البنك **بالأحدث تاريخًا أوّلًا** (طلب المستخدم 2026-12-09، بدل الأقدم أوّلًا) ورصيدها التراكمي
+        على الكشف كلّه (محسوب بالترتيب الزمني كالأكسس)."""
         PermissionService.require(f"{PERM}.view")
-        rows = self.bank_repository.statement(None, limit, oldest_first=True)
+        rows = self.bank_repository.statement(None, limit)
         return [BankService._statement_row(r) for r in rows]
 
     def first_before(self, day: Any) -> dict[str, Any] | None:

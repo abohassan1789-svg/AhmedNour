@@ -155,11 +155,13 @@ def test_search_by_alert_date_range_includes_not_yet(env):
 
 
 def test_days_left_on_alert_date_n_or_less(env):
-    """«المتبقي» على تاريخ التنبيه نفسه (قرار المستخدم)، و«يومان» = يومان فأقلّ."""
+    """«خلال N يومًا» = من اليوم إلى N: ما بلغ تاريخ تنبيهه أو يبلغه خلالها ولم يفت استحقاقه (طلب المستخدم
+    2026-12-09: «نبّه الآن» يظهر فيه، لا ما يبدأ تنبيهه خلال الفترة وحده)؛ والمتأخر لا يدخل."""
     seed(env)
-    assert by_text(env["bell"].load(rb.BellFilter(days_left=0))["rows"]) == ["الحراسة"]      # تنبيهها اليوم
-    assert by_text(env["bell"].load(rb.BellFilter(days_left=2))["rows"]) == ["الحراسة"]
-    assert by_text(env["bell"].load(rb.BellFilter(days_left=4))["rows"]) == ["الحراسة", "الإنترنت"]   # تنبيهه بعد 3
+    now = ["الحراسة", "التأمين", "الرخصة"]                      # مستحقّ اليوم + نبّه الآن (الاستحقاق بعد يومين و4)
+    assert by_text(env["bell"].load(rb.BellFilter(days_left=0))["rows"]) == now
+    assert by_text(env["bell"].load(rb.BellFilter(days_left=2))["rows"]) == now
+    assert by_text(env["bell"].load(rb.BellFilter(days_left=4))["rows"]) == now + ["الإنترنت"]   # تنبيهه بعد 3
 
 
 def test_user_case_alert_six_days_before(env):
@@ -347,8 +349,8 @@ def test_panel_lists_filters_and_dismiss(window, env, qapp):
         "كهرماء", "الحراسة", "التأمين", "الرخصة", "الإنترنت", "المصعد"]
     assert panel.count_label.text() == "4 تحتاج انتباهك"
     assert panel.status_buttons["alert"].text().endswith("نبّه الآن 2")
-    panel.set_days(4)                                              # 4 أيام فأقلّ على تاريخ التنبيه
-    assert [r["description"] for r in panel.rows] == ["الحراسة", "الإنترنت"]
+    panel.set_days(4)                                              # خلال 4 أيام (و«نبّه الآن» منها)
+    assert [r["description"] for r in panel.rows] == ["الحراسة", "التأمين", "الرخصة", "الإنترنت"]
     panel.set_days(None)
     panel.from_edit.set_value(TODAY + D(150))
     panel.to_edit.set_value(TODAY + D(180))
@@ -582,3 +584,32 @@ def test_alert_date_list_brings_today(window, env, qapp):
     assert edit.value() == TODAY                                   # فتح القائمة يجيب تاريخ اليوم
     popup = edit.calendarWidget()
     popup.window().hide()
+
+
+def test_search_period_from_today_includes_alert_now(env):
+    """طلب المستخدم 2026-12-09: البحث بفترة يجيب كلّ ما يقع فيها — ومنه «نبّه الآن» الذي بدأ تنبيهه قبلها."""
+    seed(env)
+    rows = env["bell"].load(rb.BellFilter(alert_from=TODAY, alert_to=TODAY + D(7)))["rows"]
+    assert by_text(rows) == ["الحراسة", "التأمين", "الرخصة", "الإنترنت"]
+    rows = env["bell"].load(rb.BellFilter(alert_from=TODAY + D(5), alert_to=TODAY + D(40)))["rows"]
+    assert by_text(rows) == ["المصعد"]                         # تنبيهه بعد 26 يومًا واستحقاقه بعد 33
+
+
+def test_panel_refresh_button_and_reopen_resets_search(window, env, qapp):
+    """«⟳ تحديث» في اللوحة يحدّث القائمة والرقم الأحمر معًا، وكلّ فتح للّوحة يبدأ من «الكلّ»."""
+    window.bell.refresh()
+    window.open_bell()
+    pump(qapp)
+    panel = window.bell_panel
+    assert panel.refresh_button.text() == "⟳ تحديث" and panel.rows == []
+    panel.set_days(2)
+    seed(env)                                                      # حُفظ من مكان آخر (بلا إشعار فوريّ)
+    assert window.bell.count == 0
+    panel.refresh_button.click()
+    assert window.bell.count == 4 and by_text(panel.rows) == ["الحراسة", "التأمين", "الرخصة"]
+    window.toggle_bell()
+    window.open_bell()                                             # فتح جديد ← «الكلّ»
+    pump(qapp)
+    assert panel.filter.days_left is None and panel.days_buttons[None].isChecked()
+    assert len(panel.rows) == 6
+    window.toggle_bell()

@@ -474,3 +474,17 @@ def test_print_voucher_pdf_and_print_actions(env, monkeypatch):
     assert len(got) == 2
     screen.new_button.click()                                               # أثناء «جديد» لا طباعة
     assert not screen.print_button.isEnabled()
+
+def test_tables_newest_date_first_not_by_number():
+    """طلب المستخدم 2026-12-09: جداول الشاشة بالأحدث تاريخًا دائمًا — لا برقم السند (ثمّ الأحدث إدخالًا في اليوم نفسه)."""
+    import datetime as _dt
+
+    from app.services.receipt_service import ReceiptService
+
+    rows = [{"id": 1, "voucher_date": _dt.date(2026, 12, 5), "paid_to": "أ"},
+            {"id": 2, "voucher_date": _dt.date(2026, 12, 4), "paid_to": "أ"},
+            {"id": 3, "voucher_date": _dt.date(2026, 12, 1), "paid_to": "ب"},
+            {"id": 4, "voucher_date": _dt.date(2026, 12, 5), "paid_to": "أ"},
+            {"id": 5, "voucher_date": None, "paid_to": "أ"}]
+    assert [r["id"] for r in ReceiptService.newest_first(rows)] == [4, 1, 2, 3, 5]
+    assert [r["id"] for r in ReceiptService.payee_rows(rows, "أ")] == [4, 1, 2, 5]

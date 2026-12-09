@@ -79,8 +79,9 @@ def test_get_statement_head_and_first_before(env):
     service = env["service"]
     record = service.get()
     assert (record["id"], record["opening_balance"], record["counted"], record["changed_by"]) == (6, 0, False, None)
-    head = service.statement_head(3)                             # الأقدم أوّلًا، والرصيد على الكشف كلّه
-    assert [r["number"] for r in head] == [14, 10, 11] and [r["balance"] for r in head] == [80000, 580000, 560000]
+    head = service.statement_head(3)        # الأحدث تاريخًا أوّلًا (طلب المستخدم 2026-12-09)، والرصيد على الكشف كلّه
+    assert [r["number"] for r in head] == [1, 13, 12] and [r["balance"] for r in head] == [530500, 535500, 538500]
+    assert [str(r["entry_date"])[:10] for r in head] == ["2026-02-10", "2026-02-03", "2026-02-01"]
     assert service.first_before(DAY) is None
     before = service.first_before(dt.date(2026, 1, 6))
     assert (before["count"], before["src"], before["ref_id"], before["kind"], before["amount"]) == (
@@ -146,12 +147,13 @@ def test_screen_opens_on_the_record(env):
     assert (screen.opening_card.value.text(), screen.deposits_card.value.text(), screen.credit_card.value.text(),
             screen.balance_card.value.text()) == ("0.00", "580,000.00", "49,500.00", "530,500.00")
     assert screen.opening_card.sub.text() == "غير محتسب (ليس أكبر من صفر)"
-    rows = screen.head_table.rows                                  # سطر «رصيد أول المدة» مكانه بتاريخه
-    assert rows[0]["ghost"] and screen.head_table.item(0, 2).text() == "—" and len(rows) == 7
-    assert [r.get("number") for r in rows[1:]] == [14, 10, 11, 1, 1, 12]
+    rows = screen.head_table.rows                                  # الأحدث تاريخًا أوّلًا (طلب المستخدم 2026-12-09)
+    assert [r.get("number") for r in rows] == [1, 13, 12, 1, 1, 11] and not any(r.get("ghost") for r in rows)
     assert screen.shown_label.text().startswith("يُعرض 6 من 8") and not screen.more_button.isHidden()
     screen.more_button.click()
-    assert len(screen.head_table.rows) == 9 and screen.more_button.isHidden()
+    rows = screen.head_table.rows                                  # سطر «رصيد أول المدة» مكانه بتاريخه (الأقدم ← آخرًا)
+    assert len(rows) == 9 and screen.more_button.isHidden()
+    assert rows[-1]["ghost"] and screen.head_table.item(8, 2).text() == "—" and rows[-2]["number"] == 14
 
 
 def test_opening_the_record_is_one_query(env):
@@ -186,7 +188,8 @@ def test_edit_live_preview_and_save(env):
     assert screen.mode == "view" and "saved" in env["shown"] and env["asked"] == []
     assert screen.amount.text() == "1,000.00" and screen.balance_card.value.text() == "531,500.00"
     assert screen.last_edit.text().startswith(f"{ADMIN} — ")
-    assert screen.head_table.rows[0]["src"] == "OPEN" and not any(r.get("ghost") for r in screen.head_table.rows)
+    screen.more_button.click()
+    assert screen.head_table.rows[-1]["src"] == "OPEN" and not any(r.get("ghost") for r in screen.head_table.rows)
     assert env["db"].fetch_value("SELECT opening_balance FROM biz.bank_opening_balances") == 1000
 
 

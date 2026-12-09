@@ -21,13 +21,13 @@
 ;   * ولا يضمّ خادم PostgreSQL ولا أيّ بيانات ولا ملف أكسس ولا كلمة مرور.
 ;
 ;  التثبيت الصامت (اختياري):
-;   AH-CODE-Setup-1.2.0.exe /VERYSILENT /DBHOST=192.168.1.10 /DBPORT=5432 /DBNAME=AHNDB /DBUSER=postgres /DBPASSWORD=...
+;   AH-CODE-Setup-1.3.0.exe /VERYSILENT /DBHOST=192.168.1.10 /DBPORT=5432 /DBNAME=AHNDB /DBUSER=postgres /DBPASSWORD=...
 ;                           [/BACKUPDIR=D:\AHN-Backups]
-;  وإعادة سؤال الاتصال فوق تثبيت قديم (يتخطّاه المثبّت افتراضيًّا ليُبقي الإعداد):  AH-CODE-Setup-1.2.0.exe /RECONFIGURE=1
+;  وإعادة سؤال الاتصال فوق تثبيت قديم (يتخطّاه المثبّت افتراضيًّا ليُبقي الإعداد):  AH-CODE-Setup-1.3.0.exe /RECONFIGURE=1
 ; ============================================================================
 
 #ifndef MyAppVersion
-  #define MyAppVersion "1.2.0"
+  #define MyAppVersion "1.3.0"
 #endif
 #define MyAppName      "A-H CODE"
 #define MyAppExeName   "AH-CODE.exe"

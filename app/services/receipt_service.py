@@ -132,10 +132,20 @@ class ReceiptService:
         return out
 
     @staticmethod
-    def payee_rows(rows: list[dict[str, Any]], name: Any) -> list[dict[str, Any]]:
-        """«إيصالات المستلم»: سندات الاسم نفسه — الأحدث أوّلًا."""
+    def newest_first(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
+        """جداول الشاشة بالأحدث تاريخًا دائمًا (طلب المستخدم 2026-12-09) — لا برقم السند: الأحدث تاريخًا أوّلًا، وفي
+        اليوم نفسه الأحدث إدخالًا (الرقم الأكبر)، وما بلا تاريخ آخرًا. للعرض فقط (التنقّل والحساب كما هما)."""
+        dated = [r for r in rows if _as_date(r.get("voucher_date")) is not None]
+        undated = [r for r in rows if _as_date(r.get("voucher_date")) is None]
+        dated.sort(key=lambda r: (_as_date(r.get("voucher_date")), r.get("id") or 0), reverse=True)
+        undated.sort(key=lambda r: r.get("id") or 0, reverse=True)
+        return dated + undated
+
+    @classmethod
+    def payee_rows(cls, rows: list[dict[str, Any]], name: Any) -> list[dict[str, Any]]:
+        """«إيصالات المستلم»: سندات الاسم نفسه — الأحدث تاريخًا أوّلًا."""
         name = _text(name)
-        return [r for r in reversed(rows) if _text(r.get("paid_to")) == name] if name else []
+        return cls.newest_first([r for r in rows if _text(r.get("paid_to")) == name]) if name else []
 
     @staticmethod
     def month_rows(rows: list[dict[str, Any]], day: Any) -> list[dict[str, Any]]:

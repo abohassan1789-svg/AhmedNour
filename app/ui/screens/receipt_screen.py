@@ -432,7 +432,7 @@ class ReceiptScreen(CustomersScreen):
         self.method_card.set(f"💵 {fmt_money(s['cash_total'])} ({s['cash_count']})",
                              f"🏦 شيك {fmt_money(s['cheque_total'])} ({s['cheque_count']}) · غير محدّد "
                              f"{fmt_money(s['unset_total'])} ({s['unset_count']})")
-        self.groups["latest"] = list(reversed(rows))
+        self.groups["latest"] = self.service.newest_first(rows)      # بالأحدث تاريخًا لا برقم السند (طلب المستخدم)
         self.groups["payees"] = self.service.by_payee(rows)
         self.groups["months"] = self.service.by_month(rows)
         for kind in ("latest", "payees", "months"):

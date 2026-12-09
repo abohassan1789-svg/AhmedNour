@@ -10,6 +10,9 @@
   الاستحقاق معًا.
 * **البحث (طلب المستخدم):** بين تاريخين **بتاريخ التنبيه** (ما يقع تاريخ تنبيهه في الفترة ولو لم يحِن)، و**«المتبقي
   على التنبيه»**: «يومان» = **يومان فأقلّ** (من اليوم إلى يومين — قرار المستخدم 2026-12-08)؛ والافتراضي الكلّ.
+  **ويطابق البحثُ كلَّ إشعار تقع فترته (من تاريخ تنبيهه إلى تاريخ استحقاقه) في الفترة المختارة** (طلب المستخدم
+  2026-12-09: «لو اخترت فترة… يجيب لي اللي خلالها»): فما بلغ تاريخ تنبيهه ولم يحِن استحقاقه بعد («نبّه الآن») يظهر
+  في «خلال 3 أيام» وفي فترة تبدأ اليوم، لا الذي يبدأ تنبيهه فيها وحده.
   وتصفية بالحالة، و«ما عُلِّم تمّ».
 * **«✓ تمّ»** يُخفي الإشعار من الجرس (``realty.reminder_dismissals``؛ وللتذكيرات ``realty.reminders.done_at``)،
   و«إرجاع» يُعيده.
@@ -98,7 +101,7 @@ class BellFilter:
 
     alert_from: dt.date | None = None
     alert_to: dt.date | None = None
-    days_left: int | None = None          # None = الكلّ · N = ما بقي على تاريخ تنبيهه من 0 إلى N يومًا
+    days_left: int | None = None          # None = الكلّ · N = ما يبلغ تنبيهه خلال N يومًا ولم يفت استحقاقه
     status: str | None = None             # None = الكلّ · late/today/alert/soon/later
     dismissed: bool = False               # True = «ما عُلِّم تمّ» وحده
 
@@ -197,12 +200,14 @@ def base_rows(items: list[dict[str, Any]], f: BellFilter) -> list[dict[str, Any]
     """ما في القائمة قبل التصفية بالحالة: الجرس (المهمّ + «قريبًا»)، أو كلّ ما يطابق البحث بالفترة/بالمتبقي."""
     rows = [r for r in items if r["dismissed"] == bool(f.dismissed)]
     if f.searching:
+        # فترة الإشعار = من تاريخ تنبيهه إلى تاريخ استحقاقه، ويظهر إن تقاطعت مع الفترة المختارة (طلب المستخدم
+        # 2026-12-09) — فـ«نبّه الآن» الذي بلغ تنبيهه ولم يحِن استحقاقه يظهر في فترة تبدأ اليوم وفي «خلال N يومًا».
         if f.alert_from is not None:
-            rows = [r for r in rows if r["alert_date"] and r["alert_date"] >= f.alert_from]
+            rows = [r for r in rows if r["due_date"] and r["due_date"] >= f.alert_from]
         if f.alert_to is not None:
             rows = [r for r in rows if r["alert_date"] and r["alert_date"] <= f.alert_to]
-        if f.days_left is not None:
-            rows = [r for r in rows if 0 <= r["days_left"] <= int(f.days_left)]
+        if f.days_left is not None:                       # من اليوم إلى N يومًا (ولا يدخل ما فات استحقاقه)
+            rows = [r for r in rows if r["days_left"] <= int(f.days_left) and r["days_to_due"] >= 0]
     elif not f.dismissed:
         rows = [r for r in rows if r["status"] != STATUS_LATER]
     return sorted(rows, key=_sort_key)

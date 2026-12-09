@@ -78,6 +78,9 @@ QLabel#bellCount {{ color:#FFFFFF; background:#DC2626; border-radius:9px; paddin
 QPushButton#bellHeadBtn {{ background:rgba(255,255,255,0.16); color:#FFFFFF; border:none; border-radius:7px;
     font-size:15px; font-weight:900; min-width:30px; max-width:30px; min-height:30px; max-height:30px; }}
 QPushButton#bellHeadBtn:hover {{ background:rgba(255,255,255,0.30); }}
+QPushButton#bellRefresh {{ background:#FFFFFF; color:{GREEN_DARK}; border:none; border-radius:7px; padding:0 12px;
+    font-size:14px; font-weight:900; min-height:30px; max-height:30px; }}
+QPushButton#bellRefresh:hover {{ background:#ECFDF3; }}
 QLabel#bellLbl {{ font-size:13px; color:#374151; }}
 QLabel#chipOn {{ background:#ECFDF3; border:1px solid #86D3A4; color:{GREEN_DARK}; border-radius:13px; padding:3px 10px; font-size:12.5px; }}
 QLabel#chipOff {{ background:#F9FAFB; border:1px dashed #D1D5DB; color:#9CA3AF; border-radius:13px; padding:3px 10px; font-size:12.5px; }}
@@ -341,7 +344,9 @@ class BellPanel(QFrame):
         self.count_label = _label("", "bellCount")
         line.addWidget(self.count_label)
         line.addStretch(1)
-        self.refresh_button = _button("⟳", "bellHeadBtn", self.reload, "تحديث الآن (ويتحدّث وحده كلّ 5 دقائق)")
+        # «⟳ تحديث» بنصّه (طلب المستخدم 2026-12-09): القائمة والرقم الأحمر معًا
+        self.refresh_button = _button("⟳ تحديث", "bellRefresh", self.refresh_now,
+                                      "تحديث القائمة والرقم الأحمر الآن (ويتحدّث وحده كلّ 5 دقائق وبعد أيّ حفظ)")
         line.addWidget(self.refresh_button)
         line.addWidget(_button("✕", "bellHeadBtn", self.close_panel, "إغلاق (Esc)"))
         return head
@@ -378,7 +383,8 @@ class BellPanel(QFrame):
         self.to_edit = TodayDateEdit()
         self.to_edit.setFixedWidth(130)
         line.addWidget(self.to_edit)
-        self.search_button = _button("بحث", "bellGo", self.search, "بحث بتاريخ التنبيه بين التاريخين")
+        self.search_button = _button("بحث", "bellGo", self.search,
+                                     "كلّ إشعار تقع فترته (من تاريخ تنبيهه إلى استحقاقه) بين التاريخين")
         line.addWidget(self.search_button)
         self.clear_button = _button("✕ مسح", "bellClear", self.clear_search, "مسح البحث (الكلّ)")
         line.addWidget(self.clear_button)
@@ -393,8 +399,9 @@ class BellPanel(QFrame):
     def _row_days(self) -> QFrame:
         frame, line = self._row("bellSearch")
         frame.setStyleSheet("QFrame#bellSearch { border-top:none; }")
-        days_title = _label("⏳ المتبقي للتنبيه:")
-        days_title.setToolTip("الأيّام الباقية على تاريخ التنبيه: N يومًا فأقلّ (والكلّ افتراضيًّا)")
+        days_title = _label("⏳ خلال:")
+        days_title.setToolTip("من اليوم إلى N يومًا: ما بلغ تاريخ تنبيهه أو يبلغه خلالها ولم يفت استحقاقه "
+                              "(والكلّ افتراضيًّا)")
         days_title.setMinimumWidth(days_title.sizeHint().width())        # لا يُقصّ
         line.setSpacing(4)
         line.addWidget(days_title)
@@ -403,7 +410,8 @@ class BellPanel(QFrame):
         self.days_buttons: dict[int | None, QPushButton] = {}
         for text, days in rb.DAYS_CHOICES:
             btn = _button(text, "bellChoice", tip="الكلّ" if days is None else
-                          ("ما تاريخ تنبيهه اليوم" if days == 0 else f"ما بقي على تاريخ تنبيهه {text} فأقلّ"))
+                          ("ما بلغ تاريخ تنبيهه اليوم ولم يفت استحقاقه" if days == 0
+                           else f"ما بلغ تاريخ تنبيهه أو يبلغه خلال {text} ولم يفت استحقاقه"))
             btn.setCheckable(True)
             btn.clicked.connect(lambda _c=False, d=days: self.set_days(d))
             self.days_group.addButton(btn)
@@ -475,6 +483,9 @@ class BellPanel(QFrame):
     def open_centered(self, anchor: QWidget | None = None) -> None:
         """تُفتح **في وسط الواجهة كنافذة منبثقة** فوق ستارة معتمة — من الجرس أو من قسم العقارات (طلب المستخدم)."""
         self.anchor = anchor
+        # كلّ فتح يبدأ من «الكلّ» (طلب المستخدم 2026-12-09): بحثٌ قديم من فتحٍ سابق كان يُخفي الإشعار الجديد فيبدو
+        # أنّ الجرس لا يتحدّث إلا بعد إغلاق البرنامج وفتحه.
+        self._reset_search()
         self.reload()
         if self.shade is None and self.parentWidget() is not None:
             self.shade = QWidget(self.parentWidget())
@@ -525,6 +536,12 @@ class BellPanel(QFrame):
         return False
 
     # ---- التحميل ---------------------------------------------------------------------
+    def refresh_now(self) -> None:
+        """«⟳ تحديث» (طلب المستخدم 2026-12-09): القائمة بالبحث الحاليّ، والرقم الأحمر على الجرس معًا."""
+        self.reload()
+        if isinstance(self.anchor, BellWidget):
+            self.anchor.refresh()
+
     def _changed_elsewhere(self) -> None:
         if self.isVisible():
             self.reload()
@@ -697,13 +714,17 @@ class BellPanel(QFrame):
         if not self.reload():
             self.filter.alert_from, self.filter.alert_to = old
 
-    def clear_search(self) -> None:
+    def _reset_search(self, dismissed: bool = False) -> None:
         self.from_edit.set_value(None)
         self.to_edit.set_value(None)
         self.days_edit.clear()
-        self.filter = rb.BellFilter(dismissed=self.filter.dismissed)
+        self.filter = rb.BellFilter(dismissed=dismissed)
         self.days_buttons[None].setChecked(True)
         self.status_buttons[None].setChecked(True)
+        self.dismissed_button.setChecked(dismissed)
+
+    def clear_search(self) -> None:
+        self._reset_search(self.filter.dismissed)
         self.reload()
 
     def set_days(self, days: int | None) -> None:
