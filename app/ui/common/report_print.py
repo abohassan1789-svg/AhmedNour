@@ -6,7 +6,7 @@
   الصفوف (شكوى المستخدم 2026-12-02)؛ والرأس والكروت فقط بمستند ``QTextDocument`` صغير.
 * **التذييل في كلّ صفحة:** «طُبع بواسطة: المستخدم — الوقت» · اسم البرنامج والتقرير · «صفحة n من N».
 * المعاينة والطباعة وPDF من **المسار نفسه** (:func:`paint_pages`) فيتطابق الثلاثة.
-* **«معاينة»** تفتح ملفّ PDF مباشرةً في قارئ PDF (:func:`preview_pdf`)، و**«PDF»** تسأل أين يُحفظ ثم **تفتح الملفّ** بعد الحفظ
+* **«معاينة»** تعرض أول صفحة أثناء تجهيز التقارير الكبيرة ثم تفتح الملف في قارئ PDF (:func:`preview_pdf`)، و**«PDF»** تسأل أين يُحفظ ثم **تفتح الملفّ** بعد الحفظ
   (:func:`save_pdf_dialog`) — قرار المستخدم 2026-12-02 لكلّ التقارير.
 * التخطيط بإحداثيات 96 نقطة/بوصة (الورقة 1123×794) ثم يُكبَّر لدقّة الطابعة.
 """
@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import datetime as dt
 import html
+from functools import lru_cache
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Callable
@@ -86,6 +87,7 @@ BODY_PX, TOTAL_PX = 12, 13            # خطّ الجدول 9pt وصفّ الإ�
 MIN_WRAP_WIDTH = 40
 
 
+@lru_cache(maxsize=4)
 def _body_font(px: int = BODY_PX) -> QFont:
     font = QFont(FONT_FAMILY)
     font.setBold(True)
@@ -220,13 +222,18 @@ def layout_table(doc: ReportDocument) -> TableLayout:
     total_h = QFontMetricsF(_body_font(TOTAL_PX)).lineSpacing() + 2 * CELL_PAD_Y + 2
     wrap_cols = [i for i, c in enumerate(doc.columns) if c.align == "right"]
     inner = [max(MIN_WRAP_WIDTH, widths[i] - 2 * CELL_PAD_X - 2) for i in range(len(widths))]
+    # يتكرر اسم المشروع والعميل والبيان آلاف المرات وبنفس عرض العمود.
+    @lru_cache(maxsize=4096)
+    def measured(text: str, width: float) -> float:
+        return _wrapped_height(metrics, text, width)
+
     row_heights = []
     for index, row in enumerate(doc.rows):
         tallest = line
         if index not in doc.row_styles:                  # سطرا العنوان والإجمالي المميَّزان بسطر واحد
             for i in wrap_cols:
                 if i < len(row):
-                    tallest = max(tallest, _wrapped_height(metrics, row[i], inner[i]))
+                    tallest = max(tallest, measured(row[i], inner[i]))
         row_heights.append(tallest + 2 * CELL_PAD_Y + 2)
     head_doc = make_head_document(doc)
     head_h = head_doc.size().height() + 4
@@ -261,23 +268,29 @@ def _column_x(widths: list[float], index: int, content_w: float) -> float:
     return content_w - sum(widths[: index + 1])
 
 
+_RIGHT_FLAGS = int(Qt.AlignRight | Qt.AlignVCenter | Qt.TextWordWrap)
+_CENTER_FLAGS = int(Qt.AlignHCenter | Qt.AlignVCenter)
+_GRID_PEN = QPen(QColor(GRID), 1)
+_BODY_COLOR = QColor("#111827")
+
+
 def _draw_cell(painter: QPainter, rect: QRectF, text: str, align: str, *, fill: str | None = None,
                color: str = "#111827", px: int = BODY_PX) -> None:
     if fill:
         painter.fillRect(rect, QColor(fill))
-    painter.setPen(QPen(QColor(GRID), 1))
+    painter.setPen(_GRID_PEN)
     painter.drawRect(rect)
     if not text:
         return
     painter.setFont(_body_font(px))
-    painter.setPen(QColor(color))
+    painter.setPen(_BODY_COLOR if color == "#111827" else QColor(color))
     inner = rect.adjusted(CELL_PAD_X, CELL_PAD_Y, -CELL_PAD_X, -CELL_PAD_Y)
     if align == "right":
         painter.setLayoutDirection(Qt.RightToLeft)
-        painter.drawText(inner, int(Qt.AlignRight | Qt.AlignVCenter | Qt.TextWordWrap), text)
+        painter.drawText(inner, _RIGHT_FLAGS, text)
     else:
         painter.setLayoutDirection(Qt.LeftToRight)
-        painter.drawText(inner, int(Qt.AlignHCenter | Qt.AlignVCenter), text)
+        painter.drawText(inner, _CENTER_FLAGS, text)
 
 
 def _draw_table_page(painter: QPainter, doc: ReportDocument, layout: TableLayout, page: int, top: float) -> None:
@@ -345,7 +358,8 @@ def _draw_footer(painter: QPainter, doc: ReportDocument, number: int, pages: int
 
 
 def paint_pages(painter: QPainter, doc: ReportDocument, device_width: float,
-                new_page: Callable[[], bool] | None = None, only: int | None = None) -> int:
+                new_page: Callable[[], bool] | None = None, only: int | None = None,
+                progress: Callable[[int, int], None] | None = None) -> int:
     """يرسم صفحات التقرير على ``painter`` (طابعة أو PDF أو صورة) ويعيد عدد الصفحات.
 
     الرأس والكروت من ``QTextDocument`` صغير (الصفحة الأولى)، والجدول يُرسم مباشرةً بحدوده والتفاف نصّه
@@ -360,7 +374,8 @@ def paint_pages(painter: QPainter, doc: ReportDocument, device_width: float,
         if only is not None and index != only:
             continue
         if new_page is not None and index > (0 if only is None else only):
-            new_page()
+            if not new_page():
+                raise RuntimeError("تعذّر إنشاء صفحة جديدة.")
         painter.save()
         painter.scale(scale, scale)
         painter.save()
@@ -374,6 +389,8 @@ def paint_pages(painter: QPainter, doc: ReportDocument, device_width: float,
         painter.restore()
         _draw_footer(painter, doc, index + 1, pages)
         painter.restore()
+        if progress:
+            progress(index + 1, pages)
     return pages
 
 
@@ -383,7 +400,8 @@ def configure_printer(printer: QPrinter) -> None:
     printer.setPageMargins(QMarginsF(0, 0, 0, 0), QPageLayout.Millimeter)
 
 
-def paint_on_printer(printer: QPrinter, doc: ReportDocument) -> int:
+def paint_on_printer(printer: QPrinter, doc: ReportDocument,
+                     progress: Callable[[int, int], None] | None = None) -> int:
     """الطباعة الفعلية على ``printer`` (أو ملفّ PDF) — صفحة بعد أخرى."""
     configure_printer(printer)
     painter = QPainter()
@@ -391,16 +409,15 @@ def paint_on_printer(printer: QPrinter, doc: ReportDocument) -> int:
         raise RuntimeError("تعذّر بدء الطباعة على الطابعة المختارة.")
     try:
         width = printer.pageRect(QPrinter.DevicePixel).width()
-        return paint_pages(painter, doc, width, new_page=printer.newPage)
+        return paint_pages(painter, doc, width, new_page=printer.newPage, progress=progress)
     finally:
         painter.end()
 
 
 def write_pdf(doc: ReportDocument, path: Path) -> int:
-    printer = QPrinter(QPrinter.HighResolution)
-    printer.setOutputFormat(QPrinter.PdfFormat)
-    printer.setOutputFileName(str(path))
-    return paint_on_printer(printer, doc)
+    from app.ui.common.report_output import save_document
+
+    return save_document(doc, path)
 
 
 def render_page_image(doc: ReportDocument, page: int = 0, width: int = PAGE_W) -> QImage:
@@ -442,8 +459,8 @@ def _safe_name(text: str) -> str:
     return "".join(ch if ch not in '\\/:*?"<>|' else "_" for ch in text).strip() or "تقرير"
 
 
-def preview_pdf(doc: ReportDocument) -> Path:
-    """«معاينة»: يكتب التقرير ملفّ PDF مؤقّتًا ويفتحه **مباشرةً** في قارئ PDF (دون نافذة معاينة داخل البرنامج).
+def preview_pdf(doc: ReportDocument) -> Path | None:
+    """«معاينة»: يكتب التقرير ملفّ PDF مؤقّتًا ويفتحه في القارئ بعد اكتماله، مع عرض الصفحة الأولى أثناء تجهيز التقارير الكبيرة.
     وتُحذف ملفّات المعاينة الأقدم من يوم."""
     folder = preview_dir()
     cutoff = dt.datetime.now().timestamp() - 86400
@@ -453,8 +470,11 @@ def preview_pdf(doc: ReportDocument) -> Path:
                 old.unlink()
         except OSError:
             pass
-    path = folder / f"{_safe_name(doc.title)}_{dt.datetime.now():%Y%m%d_%H%M%S}.pdf"
-    write_pdf(doc, path)
+    path = folder / f"{_safe_name(doc.title)}_{dt.datetime.now():%Y%m%d_%H%M%S_%f}.pdf"
+    from app.ui.common.report_output import save_document
+
+    if not save_document(doc, path, interactive=True, preview=True):
+        return None
     open_file(path)
     return path
 
@@ -470,7 +490,10 @@ def save_pdf_dialog(parent, doc: ReportDocument) -> Path | None:  # noqa: ANN001
     path = Path(chosen)
     if path.suffix.lower() != ".pdf":
         path = path.with_suffix(".pdf")
-    write_pdf(doc, path)
+    from app.ui.common.report_output import save_document
+
+    if not save_document(doc, path, interactive=True, parent=parent):
+        return None
     open_file(path)
     return path
 
@@ -485,8 +508,9 @@ def print_dialog(parent, doc: ReportDocument) -> bool:  # noqa: ANN001
     dialog.setWindowTitle(f"طباعة — {doc.title}")
     if dialog.exec() != QPrintDialog.Accepted:
         return False
-    paint_on_printer(printer, doc)
-    return True
+    from app.ui.common.report_output import print_with_progress
+
+    return print_with_progress(parent, printer, doc)
 
 
 __all__ = ["APP_NAME", "PAGE_H", "PAGE_W", "PrintCard", "PrintColumn", "ReportDocument", "TableLayout",
