@@ -20,7 +20,6 @@ PASSWORD = "s3cret-كلمة"
 class FakeRepo:
     def __init__(self) -> None:
         self.rows: list[dict] = []
-        self.auto_today = False
 
     def insert_log(self, backup_type, file_name, file_path, status, error_message=None, created_by=None):
         row = {"id": len(self.rows) + 1, "backup_type": backup_type, "file_name": file_name, "file_path": file_path,
@@ -38,9 +37,6 @@ class FakeRepo:
     def delete_log(self, log_id):
         self.rows = [r for r in self.rows if r["id"] != log_id]
 
-    def has_successful_auto_backup_today(self):
-        return self.auto_today
-
     def oldest_success_logs(self, keep):
         ok = [r for r in sorted(self.rows, key=lambda r: -r["id"]) if r["status"] == "success" and r["file_path"]]
         return ok[keep:]
@@ -51,7 +47,11 @@ def _profile() -> cc.ConnectionProfile:
                                 db_user="postgres", db_password=PASSWORD)
 
 
-def _writing_runner(calls: list, content: str = "-- dump\nCREATE TABLE x();\n"):
+COMPLETE_DUMP = ("-- dump\nCREATE TABLE x();\n\n--\n-- PostgreSQL database dump complete\n--\n\n"
+                 "\\unrestrict abc123\n")          # آخر ملف pg_dump 18: العلامة ثمّ سطر \unrestrict
+
+
+def _writing_runner(calls: list, content: str = COMPLETE_DUMP):
     def run(command, env):
         calls.append((command, env))
         Path(command[command.index("--file") + 1]).write_text(content, encoding="utf-8")
@@ -117,6 +117,31 @@ def test_empty_file_counts_as_failure(tmp_path):
     assert not list(tmp_path.glob("*.sql"))
 
 
+def test_incomplete_file_fails_verification_and_is_removed(tmp_path):
+    """«اختبار إن النسخة اتحطت» (طلب المستخدم 2026-12-09): ملف بلا علامة اكتمال pg_dump = نسخة فاشلة."""
+    repo = FakeRepo()
+    service = BackupService(repository=repo, backup_dir=tmp_path, settings_path=tmp_path / "s.json",
+                            pg_dump_path="pg_dump", dump_runner=_writing_runner([], content="-- dump\nCREATE TABLE x("),
+                            profile=_profile())
+    result = service.run_shutdown_backup()
+    assert not result.success and "غير مكتمل" in result.error_message
+    assert not list(tmp_path.glob("*.sql"))                                  # الملف الناقص حُذف
+    assert repo.rows[-1]["status"] == "failed" and repo.rows[-1]["backup_type"] == "shutdown"
+
+
+def test_verify_backup_file(tmp_path):
+    good = tmp_path / "good.sql"
+    good.write_text("x" * 200_000 + COMPLETE_DUMP, encoding="utf-8")         # العلامة في آخر ملف كبير
+    assert bs.verify_backup_file(good) is None
+    bad = tmp_path / "bad.sql"
+    bad.write_text(COMPLETE_DUMP + "x" * 200_000, encoding="utf-8")          # العلامة ليست في آخره
+    assert "غير مكتمل" in bs.verify_backup_file(bad)
+    empty = tmp_path / "empty.sql"
+    empty.write_text("", encoding="utf-8")
+    assert "فارغ" in bs.verify_backup_file(empty)
+    assert "لم يُنشأ" in bs.verify_backup_file(tmp_path / "missing.sql")
+
+
 def test_no_connection_file_fails_without_crash(tmp_path):
     service = BackupService(repository=FakeRepo(), backup_dir=tmp_path, settings_path=tmp_path / "s.json",
                             pg_dump_path="pg_dump", dump_runner=_writing_runner([]))
@@ -162,22 +187,21 @@ def test_backup_dir_precedence(tmp_path, monkeypatch):
     assert service.backup_dir == str(bs.default_backup_dir())
 
 
-def test_auto_backups_once_a_day_and_honor_settings(svc_env):
+def test_auto_backups_every_open_and_close_and_honor_settings(svc_env):
+    """عند كلّ فتح وكلّ إغلاق — لا «مرّة في اليوم» (قرار المستخدم 2026-12-09)."""
     service, repo, calls, _tmp = svc_env
-    assert service.run_startup_backup().success                             # الإعداد الافتراضي: مفعّلة
-    repo.auto_today = True
-    assert service.run_startup_backup() is None and service.run_shutdown_backup() is None
-    repo.auto_today = False
+    for _ in range(3):                                                      # الإعداد الافتراضي: مفعّلة
+        assert service.run_startup_backup().success
+        assert service.run_shutdown_backup().success
+    assert len(calls) == 6
+    assert [r["backup_type"] for r in repo.rows] == ["startup", "shutdown"] * 3
     service.save_settings({"backup_on_startup": False, "backup_on_shutdown": False})
     assert service.run_startup_backup() is None and service.run_shutdown_backup() is None
-    assert len(calls) == 1
+    assert len(calls) == 6
 
 
 def test_auto_backup_never_raises(tmp_path):
     class Broken(FakeRepo):
-        def has_successful_auto_backup_today(self):
-            raise RuntimeError("db down")
-
         def insert_log(self, *a, **k):
             raise RuntimeError("db down")
 
@@ -247,11 +271,13 @@ def test_real_pg_dump_plain_sql_and_log(real):
     assert db.fetch_value("SELECT count(*) FROM core.backup_logs") == 1
 
 
-def test_real_once_a_day_retention_and_delete(real):
+def test_real_every_open_and_close_retention_and_delete(real):
     service, db = real
     assert service.run_startup_backup().success
-    assert service.run_shutdown_backup() is None                     # تلقائية اليوم تمّت
+    assert service.run_shutdown_backup().success                     # كلّ إغلاق — لا «مرّة في اليوم»
+    assert service.run_startup_backup().success
     assert service.repository.has_successful_backup_today("startup")
+    assert db.fetch_value("SELECT count(*) FROM core.backup_logs WHERE status = 'success'") == 3
     service.save_settings({"max_backups": 1})
     newest = service.create_backup("manual")
     assert [r["id"] for r in service.list_backups()] == [newest.log_id]
@@ -260,11 +286,12 @@ def test_real_once_a_day_retention_and_delete(real):
     assert service.list_backups() == [] and not Path(newest.file_path).exists()
 
 
-def test_failed_attempt_does_not_count_as_todays_auto_backup(real):
-    service, db = real
-    db.execute("INSERT INTO core.backup_logs (backup_type, status, error_message) VALUES ('startup', 'failed', 'x')")
-    assert not service.repository.has_successful_auto_backup_today()
-    assert service.run_startup_backup().success
+def test_real_dump_passes_verification(real):
+    service, _db = real
+    result = service.run_startup_backup()
+    assert result.success, result.error_message
+    assert bs.verify_backup_file(result.file_path) is None
+    assert bs.DUMP_COMPLETE_MARK in Path(result.file_path).read_text(encoding="utf-8")
 
 
 def test_created_by_shows_username(real):
@@ -514,3 +541,72 @@ def test_upgrade_backup_goes_to_the_current_program_folder(temp_db, tmp_path, mo
     BackupService(repository=FakeRepo(), pg_dump_path="pg_dump").set_backup_dir(tmp_path / "MyChoice")
     assert setup_cli.run_setup(["--prepare-update"]) == setup_cli.OK
     assert len(list((tmp_path / "MyChoice").glob("before_update_*.dump"))) == 1
+
+
+# ---- إظهار النتيجة عند الفتح وعند الإغلاق (طلب المستخدم 2026-12-09) ----------------------------
+class _FakeSplash:
+    def __init__(self):
+        self.steps, self.results, self.held, self.hidden = [], [], [], False
+
+    def set_step(self, percent, text):
+        self.steps.append(text)
+
+    def show_result(self, ok, text):
+        self.results.append((ok, text))
+
+    def hold(self, ms):
+        self.held.append(ms)
+
+    def hide(self):
+        self.hidden = True
+
+
+def test_notice_success_shows_green_line_and_no_message(svc_env, monkeypatch):
+    from app.ui.common import backup_notice
+
+    service, _repo, _calls, _tmp = svc_env
+    warned = []
+    monkeypatch.setattr(backup_notice, "warn_failure", lambda *a, **k: warned.append(a))
+    splash = _FakeSplash()
+    result = backup_notice.run_with_notice(splash, service.run_startup_backup, lambda: service.backup_dir, "جارٍ…")
+    assert result.success and splash.steps == ["جارٍ…"]
+    ok, text = splash.results[0]
+    assert ok and text.startswith("✓ تمّت النسخة الاحتياطية عند الفتح") and result.file_name in text
+    assert splash.held == [backup_notice.OK_HOLD_MS] and not warned and not splash.hidden
+
+
+def test_notice_failure_shows_red_line_and_reason(tmp_path, monkeypatch):
+    from app.ui.common import backup_notice
+
+    service = BackupService(repository=FakeRepo(), backup_dir=tmp_path, settings_path=tmp_path / "s.json",
+                            pg_dump_path="pg_dump", dump_runner=_writing_runner([], content="ناقص"),
+                            profile=_profile())
+    warned = []
+    monkeypatch.setattr(backup_notice, "warn_failure", lambda result, folder, parent=None: warned.append((result, folder)))
+    splash = _FakeSplash()
+    result = backup_notice.run_with_notice(splash, service.run_shutdown_backup, lambda: service.backup_dir, "جارٍ…")
+    assert not result.success
+    assert splash.results == [(False, "✗ تعذّرت النسخة الاحتياطية عند الإغلاق.")] and splash.hidden
+    assert warned and warned[0][1] == str(tmp_path) and "غير مكتمل" in warned[0][0].error_message
+
+
+def test_notice_disabled_or_crash_is_silent(svc_env):
+    from app.ui.common import backup_notice
+
+    splash = _FakeSplash()
+    assert backup_notice.run_with_notice(splash, lambda: None, lambda: "", "جارٍ…") is None
+    assert backup_notice.run_with_notice(splash, lambda: 1 / 0, lambda: "", "جارٍ…") is None
+    assert splash.results == []
+
+
+def test_splash_result_line_colors(qapp):
+    from app.ui.common.loading_splash import RESULT_FAIL_COLOR, RESULT_OK_COLOR, LoadingSplash
+
+    splash = LoadingSplash(heading="جارٍ إغلاق البرنامج")
+    assert splash.heading.text() == "جارٍ إغلاق البرنامج"
+    splash.show_result(True, "✓ تمّت")
+    assert RESULT_OK_COLOR in splash.status.styleSheet() and splash.bar.value() == 100
+    splash.show_result(False, "✗ تعذّرت")
+    assert RESULT_FAIL_COLOR in splash.status.styleSheet() and splash.status.text() == "✗ تعذّرت"
+    splash.hold(10)
+    splash.close()

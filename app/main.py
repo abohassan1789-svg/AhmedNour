@@ -45,18 +45,18 @@ def _critical(title: str, text: str) -> None:
 
 
 def _startup_backup(splash) -> None:  # noqa: ANN001
-    """النسخة الاحتياطية عند الفتح (منقولة من HrGAD): بعد تجهيز القاعدة وقبل الدخول، مرّة في اليوم على الأكثر،
-    حسب الإعداد، وتُسجَّل نتيجتها في سجلّ النسخ. **لا تمنع فتح البرنامج أبدًا** مهما حدث."""
+    """النسخة الاحتياطية عند الفتح (منقولة من HrGAD): بعد تجهيز القاعدة وقبل الدخول، **عند كلّ فتح** حسب الإعداد
+    (قرار المستخدم 2026-12-09)، وتُفحَص بعد إنشائها وتظهر نتيجتها في شاشة التحميل (✓ / ✗ ورسالة بالسبب)،
+    وتُسجَّل في سجلّ النسخ. **لا تمنع فتح البرنامج أبدًا** مهما حدث."""
     try:
         from app.services.backup_service import BackupService
+        from app.ui.common.backup_notice import run_with_notice
 
         service = BackupService()
-        if service.is_backup_on_startup_enabled():
-            splash.set_step(100, "نسخة احتياطية لقاعدة البيانات…")
-        result = service.run_startup_backup()
-        if result is not None:
-            logger.info("النسخة الاحتياطية عند الفتح: %s %s", "ناجحة" if result.success else "فاشلة",
-                        result.file_name if result.success else result.error_message)
+        if not service.is_backup_on_startup_enabled():
+            return
+        run_with_notice(splash, service.run_startup_backup, lambda: service.backup_dir,
+                        "جارٍ أخذ نسخة احتياطية لقاعدة البيانات…")
     except Exception:  # noqa: BLE001
         logger.warning("تعذّرت النسخة الاحتياطية عند الفتح", exc_info=True)
 

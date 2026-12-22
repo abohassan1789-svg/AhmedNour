@@ -753,21 +753,29 @@ class MainWindow(QMainWindow):
         super().closeEvent(event)
 
     def _shutdown_backup(self) -> None:
-        """النسخة الاحتياطية عند الإغلاق (منقولة من HrGAD): مرّة في اليوم على الأكثر، حسب الإعداد.
+        """النسخة الاحتياطية عند الإغلاق (منقولة من HrGAD): **عند كلّ إغلاق** حسب الإعداد (قرار المستخدم 2026-12-09)،
+        في شاشة «جارٍ إغلاق البرنامج» بشكل شاشة التحميل: تُفحَص بعد إنشائها وتظهر نتيجتها (✓ / ✗ ورسالة بالسبب).
         **لا تمنع إغلاق البرنامج أبدًا** — وفشلها أو غياب الوحدة لا يوقف شيئًا."""
         if self._shutdown_backup_done:
             return
         self._shutdown_backup_done = True
+        splash = None
         try:
             from app.services.backup_service import BackupService
+            from app.ui.common.backup_notice import run_with_notice
+            from app.ui.common.loading_splash import LoadingSplash
 
             service = BackupService()
             if not service.is_backup_on_shutdown_enabled():
                 return
-            QApplication.setOverrideCursor(Qt.WaitCursor)
-            try:
-                service.run_shutdown_backup(created_by=SESSION.user_id or self._opened_by)
-            finally:
-                QApplication.restoreOverrideCursor()
+            created_by = SESSION.user_id or self._opened_by
+            splash = LoadingSplash(heading="جارٍ إغلاق البرنامج")
+            splash.show()
+            run_with_notice(splash, lambda: service.run_shutdown_backup(created_by=created_by),
+                            lambda: service.backup_dir, "جارٍ أخذ نسخة احتياطية لقاعدة البيانات قبل الإغلاق…")
         except Exception:  # noqa: BLE001
             pass
+        finally:
+            if splash is not None:
+                splash.close()
+                splash.deleteLater()

@@ -46,13 +46,6 @@ class BackupRepository:
             "SELECT 1 FROM core.backup_logs WHERE backup_type = %s AND status = 'success' "
             "AND created_at >= date_trunc('day', now()) LIMIT 1", [backup_type]) is not None
 
-    def has_successful_auto_backup_today(self) -> bool:
-        """هل تمّت اليوم أيّ نسخة تلقائية ناجحة؟ — النسختان التلقائيتان (عند الفتح وعند الإغلاق) معًا
-        **مرّة واحدة في اليوم**، لا مرّة لكلّ منهما."""
-        return self.db.fetch_one(
-            "SELECT 1 FROM core.backup_logs WHERE backup_type IN ('startup', 'shutdown') AND status = 'success' "
-            "AND created_at >= date_trunc('day', now()) LIMIT 1") is not None
-
     def oldest_success_logs(self, keep: int) -> list[dict[str, Any]]:
         """النسخ الناجحة الزائدة عن أحدث ``keep`` نسخة (هي التي تُحذف عند تطبيق الحدّ الأقصى).
         المحاولة الفاشلة لا تُحسب ولا تتسبّب في حذف نسخة حقيقية."""

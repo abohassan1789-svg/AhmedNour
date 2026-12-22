@@ -13,8 +13,12 @@ from app.ui.common.theme import BORDER_CARD, GREEN, TEXT_MUTED
 SPLASH_SIZE = (640, 300)
 
 
+RESULT_OK_COLOR = "#15803D"
+RESULT_FAIL_COLOR = "#B91C1C"
+
+
 class LoadingSplash(QWidget):
-    def __init__(self, parent: QWidget | None = None) -> None:
+    def __init__(self, parent: QWidget | None = None, heading: str = "جارٍ تجهيز البرنامج") -> None:
         super().__init__(parent)
         from app.ui.screens.login_screen import brand_panel
 
@@ -39,8 +43,9 @@ class LoadingSplash(QWidget):
         body = QVBoxLayout()
         body.setContentsMargins(30, 30, 30, 30)
         body.setSpacing(12)
-        heading = QLabel("جارٍ تجهيز البرنامج")
+        heading = QLabel(heading)
         heading.setStyleSheet(f"color:{GREEN}; font-size:20px; font-weight:900;")
+        self.heading = heading
         self.status = QLabel("جارٍ التحميل…")
         self.status.setWordWrap(True)
         self.status.setStyleSheet(f"color:{TEXT_MUTED}; font-size:14px; font-weight:600;")
@@ -71,3 +76,25 @@ class LoadingSplash(QWidget):
         self.bar.setValue(max(0, min(100, int(percent))))
         self.status.setText(text)
         QApplication.processEvents()
+
+    def show_result(self, ok: bool, text: str) -> None:
+        """سطر نتيجة بلونه (أخضر ✓ / أحمر ✗) — لنتيجة النسخة الاحتياطية عند الفتح والإغلاق."""
+        color = RESULT_OK_COLOR if ok else RESULT_FAIL_COLOR
+        self.status.setStyleSheet(f"color:{color}; font-size:14px; font-weight:800;")
+        self.bar.setValue(100)
+        self.bar.setStyleSheet(
+            "QProgressBar { background:#E2E8F0; border:none; border-radius:6px; }"
+            f"QProgressBar::chunk {{ background:{color}; border-radius:6px; }}"
+        )
+        self.status.setText(text)
+        QApplication.processEvents()
+
+    def hold(self, ms: int) -> None:
+        """يُبقي الشاشة ظاهرة ``ms`` ملّي ثانية (والواجهة تستجيب) ليقرأ المستخدم سطر النتيجة."""
+        from PySide6.QtCore import QEventLoop, QTimer
+
+        if ms <= 0:
+            return
+        loop = QEventLoop()
+        QTimer.singleShot(int(ms), loop.quit)
+        loop.exec()

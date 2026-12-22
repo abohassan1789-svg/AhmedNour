@@ -9,7 +9,9 @@
 * كلمة المرور تصل إلى ``pg_dump`` بالمتغيّر ``PGPASSWORD`` فقط — لا في سطر الأوامر ولا في السجلّ ولا في الشاشة.
 * النسخة عند الفتح وعند الإغلاق **لا ترفع خطأً أبدًا** فلا تمنع فتح البرنامج ولا إغلاقه؛ والنسخة اليدوية
   تُعيد نتيجة تعرض منها الشاشة رسالة واضحة.
-* **النسختان التلقائيتان معًا مرّة واحدة في اليوم**: أوّل نسخة تلقائية ناجحة في اليوم تكفي، وما بعدها يُتخطّى.
+* **نسخة تلقائية عند كلّ فتح وعند كلّ إغلاق** (حسب الإعداد) — لا «مرّة في اليوم» (قرار المستخدم 2026-12-09).
+* **كلّ نسخة تُفحَص بعد إنشائها** (:func:`verify_backup_file`): الملف موجود في مجلّد النسخ وغير فارغ، وفي آخره
+  علامة اكتمال ``pg_dump`` («PostgreSQL database dump complete»)؛ وإلا فهي فاشلة ويُحذف ملفّها الناقص.
 * الحذف مقصور على ملفّات ``.sql`` الموجودة **مباشرةً داخل مجلّد النسخ** — فلا يمكن أن تحذف هذه الوحدة أيّ بيانات.
 
 المسارات (على مستوى الجهاز، كملف الاتصال):
@@ -85,6 +87,29 @@ def _default_dump_runner(command: list[str], env: dict[str, str]) -> tuple[int, 
     proc = subprocess.run(command, env=env, capture_output=True, text=True, encoding="utf-8", errors="replace",
                           stdin=subprocess.DEVNULL, creationflags=_CREATE_NO_WINDOW if os.name == "nt" else 0)
     return proc.returncode, proc.stderr or ""
+
+
+DUMP_COMPLETE_MARK = "PostgreSQL database dump complete"
+_VERIFY_TAIL_BYTES = 64 * 1024     # العلامة في آخر الملف (يتبعها في pg_dump 18 سطر \unrestrict فقط)
+
+
+def verify_backup_file(path: str | os.PathLike[str]) -> str | None:
+    """فحص النسخة بعد إنشائها: ``None`` إن كانت سليمة، وإلا سبب الفشل بالعربية.
+
+    سليمة = الملف موجود، وغير فارغ، وفي آخره علامة اكتمال pg_dump — فالنسخة التي انقطعت في منتصفها (انقطاع الشبكة،
+    امتلاء القرص، إغلاق الجهاز) لا تُحسب ناجحة."""
+    file = Path(path)
+    if not file.is_file():
+        return "لم يُنشأ ملف النسخة الاحتياطية في مجلّد النسخ."
+    size = file.stat().st_size
+    if size == 0:
+        return "ملف النسخة الاحتياطية فارغ."
+    with file.open("rb") as handle:
+        handle.seek(max(0, size - _VERIFY_TAIL_BYTES))
+        tail = handle.read().decode("utf-8", errors="replace")
+    if DUMP_COMPLETE_MARK not in tail:
+        return "ملف النسخة الاحتياطية غير مكتمل (لا توجد في آخره علامة اكتمال pg_dump)."
+    return None
 
 
 def default_settings_path() -> Path:
@@ -263,8 +288,9 @@ class BackupService:
             conn = self._resolve_connection()
             password = conn.db_password
             self._run_pg_dump(conn, file_path)
-            if not os.path.isfile(file_path) or os.path.getsize(file_path) == 0:
-                raise BackupError("لم يُنشأ ملف نسخة احتياطية صالح.")
+            problem = verify_backup_file(file_path)          # «اختبار إن النسخة اتحطت» (طلب المستخدم 2026-12-09)
+            if problem:
+                raise BackupError(problem)
         except Exception as exc:  # noqa: BLE001 — يُسجَّل كلّ فشل ولا يتوقّف البرنامج
             status = STATUS_FAILED
             error_message = self._scrub(str(exc), password) or "فشل إنشاء النسخة الاحتياطية."
@@ -293,18 +319,9 @@ class BackupService:
             return None
 
     # ---- النسخ التلقائي (عند الفتح وعند الإغلاق) -----------------------------------
-    def _already_auto_backed_up_today(self) -> bool:
-        """هل تمّت اليوم نسخة تلقائية ناجحة؟ — وإن تعذّر الفحص نفسه نُعيد False فتُجرَّب النسخة ولا تضيع."""
-        try:
-            return bool(self.repository.has_successful_auto_backup_today())
-        except Exception:  # noqa: BLE001
-            return False
-
     def run_startup_backup(self, created_by: int | None = None) -> BackupResult | None:
-        """النسخة عند الفتح: مرّة في اليوم على الأكثر، حسب الإعداد، ولا ترفع خطأً أبدًا."""
+        """النسخة عند الفتح: **عند كلّ فتح** حسب الإعداد (قرار المستخدم 2026-12-09)، ولا ترفع خطأً أبدًا."""
         if not self.is_backup_on_startup_enabled():
-            return None
-        if self._already_auto_backed_up_today():
             return None
         try:
             return self.create_backup(BACKUP_TYPE_STARTUP, created_by)
@@ -312,10 +329,8 @@ class BackupService:
             return None
 
     def run_shutdown_backup(self, created_by: int | None = None) -> BackupResult | None:
-        """النسخة عند الإغلاق: مرّة في اليوم على الأكثر، حسب الإعداد، ولا ترفع خطأً أبدًا."""
+        """النسخة عند الإغلاق: **عند كلّ إغلاق** حسب الإعداد (قرار المستخدم 2026-12-09)، ولا ترفع خطأً أبدًا."""
         if not self.is_backup_on_shutdown_enabled():
-            return None
-        if self._already_auto_backed_up_today():
             return None
         try:
             return self.create_backup(BACKUP_TYPE_SHUTDOWN, created_by)
