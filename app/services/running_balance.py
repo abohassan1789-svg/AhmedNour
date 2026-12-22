@@ -2,7 +2,7 @@
 
 رصيد السطر = رصيد السطر السابق + مبالغ المدين − مبالغ الدائن، **بترتيب السطور المعروض نفسه**، ويبدأ من صفر أوّل
 السطور المعروضة (لا رصيد افتتاحي عند تصفية التاريخ — كالعمود نفسه في تقارير الأكسس ``RunningSum = 2``)؛
-فآخر قيمة = «المتبقى» في الكروت. يُقرَّب كلّ رصيد إلى قرشين حتى لا تتراكم كسور الأعداد العشرية.
+فآخر قيمة = «المتبقى» في الكروت. في كشف المورد نجمع كسور البنود قبل التقريب، ونقرّب الرصيد المعروض فقط.
 """
 
 from __future__ import annotations
@@ -18,14 +18,16 @@ TITLE = "الرصيد التراكمي"
 
 
 def add_running_balance(rows: Iterable[dict[str, Any]], debit_keys: Sequence[str], credit_keys: Sequence[str],
-                        key: str = KEY, start: float = 0.0) -> float:
+                        key: str = KEY, start: float = 0.0, *, round_each: bool = True) -> float:
     """يضع في كلّ سطر ``key`` = الرصيد بعده بدءًا من ``start`` («رصيد سابق»)، ويُعيد الرصيد الأخير."""
     balance = money(start)
     for row in rows:
         movement = sum(float(row.get(k) or 0) for k in debit_keys) - sum(float(row.get(k) or 0) for k in credit_keys)
-        balance = money(balance + movement)
-        row[key] = balance
-    return balance
+        balance += movement
+        if round_each:
+            balance = money(balance)
+        row[key] = money(balance)
+    return money(balance)
 
 
 def net_amount(rows: Iterable[dict[str, Any]], debit_keys: Sequence[str], credit_keys: Sequence[str]) -> float:

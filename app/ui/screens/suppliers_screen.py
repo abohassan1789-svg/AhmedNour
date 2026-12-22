@@ -49,6 +49,7 @@ from PySide6.QtWidgets import (
 from app.security.session import SESSION
 from app.services.supplier_service import SupplierService
 from app.ui.common import messages
+from app.ui.common.quantity import qty_text
 from app.ui.common.base_screen import RIGHT, BaseScreen, align_form_right, export_rows_to_excel
 from app.ui.common.data_table import DataTable, default_format
 from app.ui.common.theme import (
@@ -102,7 +103,7 @@ def cell(key: str, value: Any, row: dict) -> str:
     if key in ("invoice_date", "entry_date", "last_date"):
         return fmt_date(value)
     if key == "quantity" and value is not None:
-        return f"{value:g}" if isinstance(value, float) else str(value)
+        return qty_text(value, grouped=False)
     return default_format(key, value, row)
 
 

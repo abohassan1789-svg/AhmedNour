@@ -17,7 +17,7 @@ from typing import Any, Mapping, Sequence
 from app.ui.common.report_columns import ReportColumn
 
 GREEN, GREEN_DARK, TINT = "137A38", "0F6B30", "F0FDF4"
-NUMBER_FORMATS = {"money": "#,##0.00", "int": "#,##0", "qty": "#,##0.##", "date": "dd/mm/yyyy"}   # qty: كمية عشرية
+NUMBER_FORMATS = {"money": "#,##0.00", "int": "#,##0", "qty": "#,##0.###############", "date": "dd/mm/yyyy"}   # qty: كمية عشرية
 
 
 @dataclass
@@ -97,8 +97,9 @@ def write_report_workbook(path: Path, title: str, filter_text: str, cards: Seque
             value = row.get(c.key)
             if c.kind == "date" and isinstance(value, dt.datetime):
                 value = value.date()
+            # نترك التقريب لتنسيق الخلية حتى يجمع Excel القيم الأصلية للبنود.
             if c.kind in ("money", "int", "qty") and value is not None:
-                value = int(value) if c.kind == "int" else round(float(value), 2)
+                value = int(value) if c.kind == "int" else float(value)
             if value is None:
                 value = ""
             cell = ws.cell(r, i, value)

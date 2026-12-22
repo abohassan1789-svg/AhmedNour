@@ -71,6 +71,7 @@ from app.services.purchase_invoice_service import (
     line_quantity,
 )
 from app.ui.common import messages
+from app.ui.common.quantity import qty_text
 from app.ui.common.base_screen import RIGHT, BaseScreen, export_rows_to_excel
 from app.ui.common import html_print
 from app.ui.common.data_table import default_format
@@ -144,6 +145,8 @@ OTHER_PROJECT_UNIT = "وحدة من مشروع آخر (كما في الأكسس)
 
 
 def cell(key: str, value: Any, row: dict) -> str:
+    if key == "quantity":
+        return qty_text(value, grouped=False)
     if key in MONEY_KEYS:
         return "—" if value is None and key == "last_price" else ("" if value is None else fmt_money(value))
     if key in DATE_KEYS:
@@ -552,7 +555,7 @@ class PurchaseInvoiceScreen(BaseScreen):
         self.item_lookup = self._search_button("بحث عن الأصناف — تحديد عدّة أصناف بـ Ctrl / Shift (F2)",
                                                self.open_items_lookup)
         self.quantity_input = QLineEdit("1")
-        self.quantity_input.setMaxLength(9)
+        self.quantity_input.setMaxLength(20)
         self.price_input = QLineEdit()
         self.price_input.setMaxLength(20)
         self.price_input.setPlaceholderText("آخر سعر")
@@ -772,7 +775,7 @@ class PurchaseInvoiceScreen(BaseScreen):
                 "unit_id": unit["id"] if unit else 0, "unit_name": (unit["unit_name"] or "") if unit else "",
                 "unit_project_id": project["id"] if unit else None}
 
-    def _append_line(self, item_id: int, quantity: int, price: float, project_id: Any = MISSING,
+    def _append_line(self, item_id: int, quantity: float, price: float, project_id: Any = MISSING,
                      unit_id: Any = MISSING) -> None:
         """بند جديد بمشروعه ووحدته (الافتراضي مشروع الرأس ووحدته)، والعميل = عميل المشروع (``Cuspr``)."""
         item = self.items_by_id.get(item_id) or {}
@@ -1359,7 +1362,7 @@ class PurchaseInvoiceScreen(BaseScreen):
                 ("amount_paid", "قيمة الدفعة", fmt_money(record.get("amount_paid") or 0))]
 
     def print_quantity(self, value: Any) -> str:
-        return str(value if value is not None else "")
+        return qty_text(value, grouped=False)
 
     def print_notes(self, record: dict) -> str | None:
         return (str(record.get("notes") or "").strip() or None)

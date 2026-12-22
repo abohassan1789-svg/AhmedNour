@@ -73,7 +73,8 @@ class ProjectDetailService:
         for number, raw in enumerate(raw_rows, 1):
             rows.append({**raw, "serial": number, "entry_date": _day(raw["entry_date"]),
                          "quantity": float(raw["quantity"] or 0), "price": money(raw["price"]),
-                         "revenue": money(raw["revenue"]), "expense": money(raw["expense"])})
+                         "revenue": money(raw["revenue"]), "expense": (float(raw["expense"] or 0) if raw["part"] == "pur"
+                                     else money(raw["expense"]))})
         rate = self.repository.extra_cost_rate(filters.project_id)
         return {"filters": filters, "rows": rows, "rate": rate, "cards": self.cards(rows, rate),
                 "parts": self.parts(rows), "orphans": self.orphans(rows)}

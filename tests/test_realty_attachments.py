@@ -89,7 +89,7 @@ def test_registered_like_the_thirteen_screens(env):
 
 def test_no_new_table_or_migration(env):
     db = env["db"]
-    assert migrator.current_version(db) == 12                       # لا سكريبت جديد
+    assert migrator.current_version(db) == 13  # 0013: كمية المشتريات العشرية
     tables = {r["table_name"] for r in db.fetch_all(
         "SELECT table_name FROM information_schema.tables WHERE table_schema = 'realty'")}
     assert not any("attach" in t for t in tables)

@@ -5,7 +5,7 @@
   - عند الحفظ (``CONFR`` ثم ``btnnew_Click``): «يجب ادخال رقم الفاتوره» · «يجب ادخال تاريخ الفاتوره»
     · «يجب ادخال إسم المزود» · «يجب ادخال نوع الدفع» · «يجب أن تحتوي الفاتورة على صنف واحدة فقط على الأقل»؛
     ثم ``DiscountQ`` = الضريبة المخفية (0) و``total`` = إجمالي البنود و``t1`` = محفوظة.
-  - **البند:** الكمية عدد صحيح (``Long``): «يجب ادخال الكميه» و«يجب ادخال كميه اكبر من الصفر»؛
+  - **البند:** الكمية عدد عشري موجب: «يجب ادخال الكميه» و«يجب ادخال كميه اكبر من الصفر»؛
     و**الإجمالي = الكمية × السعر** (عمود محسوب)؛ و**العميل = عميل المشروع** (``Cuspr``) عند اختيار المشروع.
   - **المشروع على مستوى الرأس** (``TypeShop``) يملأ عميل الرأس (``z11``) كما في الأكسس؛ وفي الشاشة المطوَّرة
     يُطبَّق مشروع الرأس ووحدته على الأصناف التي تُضاف، ويبقى لكلّ بند مشروعه وعميله ووحدته (قرار المستخدم).
@@ -17,6 +17,7 @@
 from __future__ import annotations
 
 import datetime as dt
+import math
 from typing import Any
 
 from app.database.db import Database, get_db
@@ -63,19 +64,19 @@ def _id(value: Any) -> int:
         return 0
 
 
-def line_quantity(value: Any) -> int:
-    """الكمية: عدد صحيح أكبر من الصفر (رسائل النموذج الفرعي في الأكسس)."""
+def line_quantity(value: Any) -> float:
+    """الكمية: عدد عشري أكبر من الصفر (رسائل النموذج الفرعي في الأكسس)."""
     if value is None or str(value).strip() == "":
         raise BusinessError(QUANTITY_REQUIRED)
     try:
-        number = parse_number(value, "الكمية", integer=True)
+        number = parse_number(value, "الكمية")
     except BusinessError as exc:
         if "بالسالب" in str(exc):
             raise BusinessError(QUANTITY_POSITIVE) from None
         raise
-    if not number or number <= 0:
+    if not number or not math.isfinite(number) or number <= 0:
         raise BusinessError(QUANTITY_POSITIVE)
-    return int(number)
+    return float(number)
 
 
 def line_price(value: Any) -> float:

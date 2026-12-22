@@ -46,6 +46,7 @@ from app.security.session import SESSION
 from app.services.errors import BusinessError
 from app.services.purchase_item_service import PurchaseItemService, parse_price
 from app.ui.common import messages
+from app.ui.common.quantity import qty_text as fmt_qty
 from app.ui.common.base_screen import RIGHT, BaseScreen, align_form_right, export_rows_to_excel
 from app.ui.common.data_table import DataTable, default_format
 from app.ui.common.theme import (
@@ -88,13 +89,6 @@ EXPORT_COLUMNS = [("serial_no", "رقم الصنف"), ("item_name", "اسم ال
 MONEY_KEYS = {"wholesale_price", "last_price", "price", "total", "amount", "average", "min_price", "max_price"}
 DATE_KEYS = {"invoice_date", "last_date"}
 NAME_TAKEN = "اسم الصنف موجود من قبل"
-
-
-def fmt_qty(value: Any) -> str:
-    if value is None:
-        return ""
-    number = float(value)
-    return f"{number:,.0f}" if number == int(number) else f"{number:,.2f}"
 
 
 def cell(key: str, value: Any, row: dict) -> str:

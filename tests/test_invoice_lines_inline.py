@@ -176,6 +176,8 @@ def test_inline_entry_in_lines_table(env):
     editable = [c for c in range(table.columnCount()) if table.item(0, c).flags() & Qt.ItemIsEditable]
     assert editable == [ITEM_COL, QTY_COL, PRICE_COL, PROJECT_COL, UNIT_COL]
     # الكمية والسعر
+    commit(screen, 0, QTY_COL, pick("50.5"))
+    assert column(screen, 2) == ["50.5"] and screen.total_card.value.text() == "50,500.00"
     commit(screen, 0, QTY_COL, pick("3"))
     commit(screen, 0, PRICE_COL, pick("950"))
     assert column(screen, 4) == ["2,850.00"] and screen.total_card.value.text() == "2,850.00"

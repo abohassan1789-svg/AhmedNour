@@ -109,8 +109,10 @@ def test_helpers():
     for bad, message in (("", QUANTITY_REQUIRED), ("0", QUANTITY_POSITIVE), ("-2", QUANTITY_POSITIVE)):
         with pytest.raises(BusinessError, match=message):
             line_quantity(bad)
-    with pytest.raises(BusinessError, match="عددًا صحيحًا"):
-        line_quantity("1.5")                                               # الكمية Long في الأكسس
+    assert line_quantity("50.5") == 50.5 and line_quantity("٠٫١٢٥") == 0.125
+    for bad in ("nan", "inf", "-0.25", "1.2.3"):
+        with pytest.raises(BusinessError):
+            line_quantity(bad)
     s = invoice_summary([{"item_id": 9, "quantity": 21, "price": 1000, "project_id": 77, "customer_id": 15},
                          {"item_id": 9, "quantity": 2, "price": 900, "project_id": 40, "customer_id": 16},
                          {"item_id": 8, "quantity": 1, "price": 50.5, "project_id": 0, "customer_id": 0}])
@@ -286,6 +288,72 @@ def test_edit_invoice_keeps_line_customers(env):
     entry = env["db"].fetch_one("SELECT details FROM sec.audit_log WHERE entity = 'biz.purchase_invoices' "
                                 "AND action = 'update' ORDER BY id DESC LIMIT 1")
     assert len(entry["details"]["lines"]["biz.purchase_invoice_lines"]["before"]) == 3
+
+
+def test_upgrade_purchase_quantity(temp_db, tmp_path):
+    for migration in migrator.discover():
+        if migration.version <= 12:
+            (tmp_path / migration.path.name).write_bytes(migration.path.read_bytes())
+    migrator.migrate(temp_db, folder=tmp_path)
+    temp_db.execute_script(SEED)
+    query = "SELECT id, invoice_id, quantity, price, total, row_version FROM biz.purchase_invoice_lines ORDER BY id"
+    before = temp_db.fetch_all(query)
+    assert before and [m.version for m in migrator.migrate(temp_db)] == [13]
+    assert temp_db.fetch_all(query) == before
+    assert migrator.migrate(temp_db) == []
+
+
+def test_fractional_purchase_round_trip(env):
+    from app.services.project_detail_service import ProjectDetailService
+    from app.services.purchase_item_service import PurchaseItemService
+    from app.services.purchase_report_service import PurchaseReportService
+    from app.services.supplier_statement_service import SupplierStatementService
+
+    screen = make_screen(env)
+    screen.new_record()
+    screen._select(screen.supplier, 31)
+    screen._select(screen.project, 77)
+    screen._select(screen.item, 4)
+    screen.quantity_input.setText("٠٫١٢٥")
+    screen.price_input.setText("20")
+    screen.add_line()
+    assert column(screen, 2) == ["0.125"] and column(screen, 4) == ["2.50"]
+    screen.save()
+    assert screen.mode == "view" and screen.print_quantity(screen.lines[0]["quantity"]) == "0.125"
+    invoice_id = screen.current_id
+    db = env["db"]
+    assert env["service"].get_invoice(invoice_id)["net_total"] == 2.5
+    summary = PurchaseItemService(db).movement_summary(4)
+    assert (summary["quantity"], summary["amount"], summary["average"]) == (0.125, 2.5, 20)
+    for service, amount in ((PurchaseReportService, "total"), (SupplierStatementService, "debit"),
+                            (ProjectDetailService, "expense")):
+        rows = service(db).run()["rows"]
+        assert [r[amount] for r in rows if r["quantity"] == 0.125] == [2.5]
+    screen.edit_record()
+    screen.lines[0]["quantity"] = 50.5
+    screen.save()
+    assert column(screen, 2) == ["50.5"]
+    assert db_lines(env, invoice_id)[0]["total"] == 1010
+    assert env["service"].get_invoice(invoice_id)["net_total"] == 1010
+
+
+def test_fractional_totals_round_after_sum(env):
+    from app.services.project_detail_service import ProjectDetailService
+    from app.services.purchase_report_service import PurchaseReportService
+    from app.services.supplier_statement_service import SupplierStatementService
+
+    db = env["db"]
+    services = [(PurchaseReportService(db), "total"), (SupplierStatementService(db), "debit"),
+                (ProjectDetailService(db), "expense")]
+    before = [service.run()["cards"][key] for service, key in services]
+    head = {"invoice_no": "40", "invoice_date": dt.date(2026, 5, 1), "supplier_id": 28, "payment_type": "أجل"}
+    lines = [{"item_id": item, "quantity": 0.125, "price": 1, "project_id": 77} for item in (9, 4)]
+    invoice_id = env["service"].save_invoice(head, lines)
+    assert env["service"].get_invoice(invoice_id)["net_total"] == 0.25
+    statement = SupplierStatementService(db).run()
+    assert statement["rows"][-1]["running_balance"] == statement["cards"]["balance"]
+    for (service, key), original in zip(services, before):
+        assert service.run()["cards"][key] == original + 0.25
 
 
 def test_service_rules(env):

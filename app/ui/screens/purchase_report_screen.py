@@ -53,13 +53,14 @@ from app.services.purchase_report_service import (
 from app.services.errors import BusinessError
 from app.ui.common import messages
 from app.ui.common import report_print as rp
+from app.ui.common.quantity import qty_text
 from app.ui.common.report_columns import ColumnPrefs, ColumnsDialog, ReportColumn
 from app.ui.common.report_excel import SummarySheet, write_report_workbook
 from app.ui.common.report_table import begin_fill, fit_rows, style_table
 from app.ui.common.theme import FONT_FAMILY
 from app.ui.screens.bank_screen import PickField
 from app.ui.screens.dashboard_screen import now_text
-from app.ui.screens.dashboard_widgets import LIGHT, Donut, fmt_date, fmt_int, fmt_money, plain
+from app.ui.screens.dashboard_widgets import LIGHT, Donut, fmt_date, fmt_money, plain
 from app.ui.screens.projects_screen import NullableDateEdit
 
 GREEN, GREEN_DARK, RED, BLUE, VIOLET = "#137A38", "#0F6B30", "#DC2626", "#2563EB", "#7C3AED"
@@ -73,7 +74,7 @@ COLUMNS_SPEC = (
     ReportColumn("invoice_type", "النوع", "text", screen=False, print=False),
     ReportColumn("supplier_name", "المورد", "text", screen=False, print=False),
     ReportColumn("item_name", "اسم الصنف", "text"),
-    ReportColumn("quantity", "الكمية", "int"),
+    ReportColumn("quantity", "الكمية", "qty"),
     ReportColumn("price", "السعر", "money"),
     ReportColumn("total", "الإجمالي", "money"),
     ReportColumn("project_title", "اسم المشروع", "text"),
@@ -99,7 +100,7 @@ def cell_text(key: str, value: Any) -> str:
     if key in MONEY_COLUMNS:
         return fmt_money(value)
     if key == "quantity":
-        return fmt_int(value)
+        return qty_text(value)
     return "—" if value in (None, "") and key in ("customer_name", "unit_name") else ("" if value is None else str(value))
 
 

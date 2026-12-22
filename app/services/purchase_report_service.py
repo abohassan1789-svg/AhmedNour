@@ -120,7 +120,8 @@ class PurchaseReportService:
                                      date_to=filters.date_to, project_id=filters.project_id,
                                      item_id=filters.item_id, invoice_type=filters.invoice_type)
         for row in rows:
-            row["total"] = money(row["total"])
+            # نجمع نواتج الضرب قبل تقريب الإجمالي، كما في الفاتورة.
+            row["total"] = float(row["total"] or 0)
             row["price"] = money(row["price"])
             row["invoice_date"] = _day(row["invoice_date"])
             row["project_title"] = group_name("project", row)

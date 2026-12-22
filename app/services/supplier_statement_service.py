@@ -72,13 +72,13 @@ class SupplierStatementService:
             if row["kind"] == "bank" and (row.get("description") or "").strip():
                 text += f" - {row['description'].strip()}"          # كما في الأكسس: «مدفوعات موردين - البيان»
             row["type_text"] = text
-            row["debit"] = money(row["debit"])
+            row["debit"] = float(row["debit"] or 0)
             row["credit"] = money(row["credit"])
             row["price"] = money(row["price"] or 0)
             row["project_title"] = row["project_name"] or (NO_PROJECT if not row["project_id"] else
                                                            f"مشروع رقم {row['project_id']} (غير موجود)")
         previous = self.previous_balance(filters)
-        add_running_balance(rows, ("debit",), ("credit",), start=previous)
+        add_running_balance(rows, ("debit",), ("credit",), start=previous, round_each=False)
         return {"filters": filters, "rows": rows,
                 "cards": with_previous(self.cards(rows), previous, filters.date_from),
                 "previous_row": previous_row(filters.date_from, previous, "item_text")}

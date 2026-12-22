@@ -244,6 +244,20 @@ def test_screen_pie_switch(env, qapp):
     assert len(s.donut.slices) == 3
 
 
+def test_decimal_quantity_excel(env):
+    from openpyxl import load_workbook
+    from app.ui.screens.purchase_report_screen import cell_text
+
+    env["db"].execute_script("UPDATE biz.purchase_invoice_lines SET quantity=0.125 WHERE invoice_id=2 AND item_id=1")
+    assert cell_text("quantity", 0.125) == "0.125"
+    path = env["tmp"] / "fraction.xlsx"
+    screen = _screen(env)
+    assert any(row[3] == "0.125" and row[5] == "0.25" for row in screen.print_document().rows)
+    assert screen.export_to(path)
+    ws = load_workbook(path)["التقرير"]
+    assert [ws.cell(r, 6).value for r in range(7, 13) if ws.cell(r, 4).value == 0.125] == [0.25]
+
+
 def test_excel_new_layout(env, qapp):
     from openpyxl import load_workbook
 

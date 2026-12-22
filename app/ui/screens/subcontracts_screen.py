@@ -67,6 +67,7 @@ from app.services.subcontract_service import (
     line_quantity,
 )
 from app.ui.common import messages
+from app.ui.common.quantity import qty_text
 from app.ui.common.invoice_print import PrintCol
 from app.ui.common.print_choices import ChoiceItem
 from app.ui.common.base_screen import RIGHT, export_rows_to_excel
@@ -102,14 +103,6 @@ PRINT_COLUMNS = (PrintCol("seq", "م", "center"), PrintCol("item_name", "الب�
                  PrintCol("project_name", "المشروع"), PrintCol("customer_name", "العميل"),
                  PrintCol("unit_name", "الوحدة", "center"))
 STATUS_SAVED, STATUS_UNSAVED, STATUS_NEW = "محفوظة", "غير محفوظة", "جديدة"
-
-
-def qty_text(value: Any) -> str:
-    """الكمية بفواصل الآلاف ودون أصفار زائدة (1,077 · 2.5)."""
-    if value is None or value == "":
-        return ""
-    text = f"{float(value):,.2f}"
-    return text.rstrip("0").rstrip(".") if "." in text else text
 
 
 def cell(key: str, value: Any, row: dict) -> str:
