@@ -17,7 +17,8 @@ _WRITABLE = ("lease_code", "property_id", "tenant_name", "start_date", "duration
              "collection_method", "cheque_amount", "first_cheque_date", "first_cheque_no", "bank_name", "alert_days")
 _HEAD = ("l.id, l.lease_code, l.property_id, l.tenant_name, l.start_date, l.duration_years, l.end_date, "
          "l.collection_method, l.cheque_amount, l.first_cheque_date, l.first_cheque_no, l.bank_name, l.alert_days, "
-         "l.row_version, p.property_code, p.property_name, p.property_type, p.address AS property_address")
+         "l.row_version, p.property_code, p.property_name, p.property_type, p.address AS property_address, customer.customer_name")
+_CUSTOMER_JOIN = "LEFT JOIN realty.customers customer ON customer.id = p.customer_id"
 
 _LIST = f"""
     SELECT {_HEAD},
@@ -25,6 +26,7 @@ _LIST = f"""
            COALESCE(c.collected_count, 0) AS collected_count, c.next_cheque
       FROM realty.leases l
       JOIN realty.properties p ON p.id = l.property_id
+      {_CUSTOMER_JOIN}
       LEFT JOIN LATERAL (SELECT COUNT(*) AS cheques_count, SUM(x.amount) AS cheques_total,
                                 COUNT(*) FILTER (WHERE x.status = 'collected') AS collected_count,
                                 MIN(x.cheque_date) FILTER (WHERE x.status = 'pending'
@@ -54,7 +56,7 @@ class RealtyLeaseRepository:
 
     def get(self, lease_id: int, ex: Executor | None = None, for_update: bool = False) -> dict[str, Any] | None:
         sql = (f"SELECT {_HEAD} FROM realty.leases l JOIN realty.properties p ON p.id = l.property_id "
-               "WHERE l.id = %s" + (" FOR UPDATE OF l" if for_update else ""))
+               f"{_CUSTOMER_JOIN} WHERE l.id = %s" + (" FOR UPDATE OF l" if for_update else ""))
         return self._x(ex).fetch_one(sql, [int(lease_id)])
 
     def cheques(self, lease_id: int, ex: Executor | None = None) -> list[dict[str, Any]]:
@@ -77,16 +79,17 @@ class RealtyLeaseRepository:
     def properties(self, ex: Executor | None = None) -> list[dict[str, Any]]:
         """العقارات لنافذة «اختيار العقار»، ومع كلّ عقار عدد عقوده."""
         return self._x(ex).fetch_all(
-            "SELECT p.id, p.property_code, p.property_name, p.property_type, p.address, "
+            "SELECT p.id, p.property_code, p.property_name, p.property_type, p.address, customer.customer_name, "
             "(SELECT COUNT(*) FROM realty.leases l WHERE l.property_id = p.id) AS leases_count "
-            "FROM realty.properties p "
+            f"FROM realty.properties p {_CUSTOMER_JOIN} "
             "ORDER BY (p.property_code ~* '^RE-[0-9]{1,15}$') DESC, "
             "CASE WHEN p.property_code ~* '^RE-[0-9]{1,15}$' "
             "THEN substring(p.property_code from '[0-9]+$')::bigint END, upper(p.property_code), p.id")
 
     def property(self, property_id: int, ex: Executor | None = None) -> dict[str, Any] | None:
         return self._x(ex).fetch_one(
-            "SELECT id, property_code, property_name, property_type, address FROM realty.properties WHERE id = %s",
+            "SELECT p.id, p.property_code, p.property_name, p.property_type, p.address, customer.customer_name "
+            f"FROM realty.properties p {_CUSTOMER_JOIN} WHERE p.id = %s",
             [int(property_id)])
 
     def active_count(self, ex: Executor | None = None) -> int:

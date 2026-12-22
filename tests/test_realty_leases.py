@@ -96,7 +96,7 @@ def test_tables_only_in_realty_schema(env):
         "SELECT column_name FROM information_schema.columns WHERE table_schema = 'realty' "
         "AND table_name = 'properties'")}
     assert cols == {"id", "property_code", "property_name", "property_type", "address", "notes", "created_at",
-                    "row_version"}                                                   # لم يُمسّ
+                    "row_version", "customer_id"}  # 0015: العميل مرتبط بالعقار فقط
 
 
 # ---- التوزيع (حساب خالص) -------------------------------------------------------------
@@ -336,6 +336,46 @@ def test_screen_new_distribute_edit_and_save(env, monkeypatch):
         assert screen.position_label.text() == "1 من 1"
     finally:
         screen.close()
+
+
+def test_customer_follows_property_read_only(env, monkeypatch):
+    from app.services.realty_customer_service import RealtyCustomerService
+    from app.ui.dialogs.lookup_dialog import LookupDialog
+
+    customers = RealtyCustomerService(env["db"])
+    code = customers.save("أحمد سالم المنصوري")
+    props = env["props"]
+    linked = props.save({"property_code": "RE-4", "property_name": "عمارة النخيل",
+                         "property_type": "عمارة سكنية", "customer_id": code}, [])
+    s = make_screen(env)
+    s.new_record()
+    s.tenant_name.setText("محمد عبدالله الكواري")
+    assert s.customer_name.isReadOnly() and not s.customer_name.text()
+    choices = iter([linked, env["pid"], linked])
+    monkeypatch.setattr(LookupDialog, "exec", lambda dlg: setattr(dlg, "selected_id", next(choices)) or 1)
+    s.property_button.click()
+    assert s.customer_name.text() == "أحمد سالم المنصوري"
+    assert "customer_name" not in s.collect() and "customer_id" not in s.collect()
+    s.property_button.click()
+    assert not s.customer_name.text() and not s.customer_name.toolTip()
+    s.property_button.click()
+    assert s.tenant_name.text() == "محمد عبدالله الكواري"
+    lid = save_lease(env, property_id=linked)
+    s.cancel()
+    saved = make_screen(env)
+    assert saved.current_id == lid and saved.customer_name.text() == "أحمد سالم المنصوري"
+    assert saved.customer_name.isReadOnly()
+    saved.edit_record()
+    assert saved.customer_name.isReadOnly()
+    saved.cancel()
+    customers.save("اسم محدّث", code, 1)
+    saved.refresh_screen()
+    assert saved.customer_name.text() == "اسم محدّث"
+    props.save({**props.get(linked), "customer_id": None}, [], linked)
+    saved.refresh_screen()
+    assert not saved.customer_name.text()
+    saved.new_record()
+    assert not saved.customer_name.text() and not saved.customer_name.placeholderText()
 
 
 def test_screen_edit_navigate_delete(env):

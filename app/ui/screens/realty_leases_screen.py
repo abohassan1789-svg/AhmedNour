@@ -340,6 +340,10 @@ class RealtyLeasesScreen(BaseScreen):
             "QPushButton:disabled { background:#EAECEF; color:#AEB6C0; }")
         self.property_button.clicked.connect(self.pick_property)
         # المستأجر والمدّة
+        self.customer_name = QLineEdit()
+        self.customer_name.setReadOnly(True)
+        self.customer_name.setAlignment(RIGHT)
+        self.customer_name.setFocusPolicy(Qt.NoFocus)
         self.tenant_name = QLineEdit()
         self.tenant_name.setMaxLength(150)
         self.tenant_name.setAlignment(RIGHT)
@@ -352,7 +356,7 @@ class RealtyLeasesScreen(BaseScreen):
         self.end_tag = self._tag()
         for widget in (self.lease_code, self.tenant_name, self.start_date, self.duration_years, self.end_date):
             widget.setStyleSheet(self.field_css)
-        for widget in (self.property_code, self.property_name):
+        for widget in (self.property_code, self.property_name, self.customer_name):
             widget.setStyleSheet(ro_css)
         self.start_date.dateChanged.connect(self._start_changed)
         self.duration_years.textChanged.connect(self._duration_changed)
@@ -360,7 +364,9 @@ class RealtyLeasesScreen(BaseScreen):
         grid.addWidget(self._label("رقم العقد"), 0, 0)
         grid.addWidget(self._boxed(self.lease_code, self.code_tag), 0, 1)
         grid.addWidget(self._label("العقار", True), 0, 2)
-        grid.addWidget(self._boxed(self.property_name, self.property_code, self.property_button), 0, 3, 1, 5)
+        grid.addWidget(self._boxed(self.property_name, self.property_code, self.property_button), 0, 3, 1, 3)
+        grid.addWidget(self._label("اسم العميل"), 0, 6)
+        grid.addWidget(self.customer_name, 0, 7)
         grid.addWidget(self._label("اسم المستأجر", True), 1, 0)
         grid.addWidget(self.tenant_name, 1, 1)
         grid.addWidget(self._label("تاريخ بداية العقد", True), 1, 2)
@@ -550,6 +556,11 @@ class RealtyLeasesScreen(BaseScreen):
     def _set_property(self, row: dict[str, Any] | None) -> None:
         self.property_id = int(row["id"]) if row else None
         self.property_code.setText((row or {}).get("property_code") or "")
+        name = (row or {}).get("customer_name") or ""
+        self.customer_name.setText(name)
+        self.customer_name.setCursorPosition(0)
+        self.customer_name.setToolTip(name)
+        self.customer_name.setPlaceholderText("غير مرتبط بعميل" if row and not name else "")
         if row:
             extra = " · ".join(x for x in (row.get("property_type"), row.get("address") or row.get("property_address"))
                                if x)
@@ -935,7 +946,7 @@ class RealtyLeasesScreen(BaseScreen):
         self.lease_code.setText(record.get("lease_code") or "")
         self._set_property({"id": record["property_id"], "property_code": record.get("property_code"),
                             "property_name": record.get("property_name"), "property_type": record.get("property_type"),
-                            "address": record.get("property_address")})
+                            "address": record.get("property_address"), "customer_name": record.get("customer_name")})
         self.tenant_name.setText(record.get("tenant_name") or "")
         self.start_date.set_value(record.get("start_date"))
         self.duration_years.setText(str(record.get("duration_years") or ""))
