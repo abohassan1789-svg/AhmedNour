@@ -37,6 +37,7 @@ class RealtyLeasesReportRepository:
         return ex or self.db
 
     def cheques(self, *, property_id: int | None = None, tenant_text: str | None = None,
+                customer_text: str | None = None, customer_id: int | None = None, tenant_exact: bool = False,
                 date_from: dt.date | None = None, date_to: dt.date | None = None, bank_name: str | None = None,
                 method: str | None = None, status: str | None = None, today: dt.date | None = None,
                 ex: Executor | None = None) -> list[dict[str, Any]]:
@@ -48,8 +49,12 @@ class RealtyLeasesReportRepository:
         where = period_sql("c.cheque_date", (date_from, date_to))
         if property_id is not None:
             where += " AND l.property_id = %(prop)s"
+        if customer_id is not None:
+            where += " AND p.customer_id = %(customer_id)s"
+        elif customer_text:
+            where += " AND customer.customer_name ILIKE %(customer)s"
         if tenant_text:
-            where += " AND l.tenant_name ILIKE %(tenant)s"
+            where += " AND l.tenant_name = %(tenant)s" if tenant_exact else " AND l.tenant_name ILIKE %(tenant)s"
         if bank_name:
             where += " AND upper(btrim(c.bank_name)) = upper(btrim(%(bank)s))"
         if method is not None:
@@ -62,15 +67,19 @@ class RealtyLeasesReportRepository:
             f"""
             SELECT c.id, c.lease_id, c.line_no, c.cheque_no, c.cheque_date, c.amount, c.bank_name, c.alert_days,
                    c.status, l.lease_code, l.tenant_name, l.start_date, l.end_date, l.duration_years,
-                   l.collection_method, l.property_id, p.property_code, p.property_name, p.property_type
+                   l.collection_method, l.property_id, p.property_code, p.property_name, p.property_type,
+                   customer.customer_name
               FROM realty.lease_cheques c
               JOIN realty.leases l ON l.id = c.lease_id
               JOIN realty.properties p ON p.id = l.property_id
+              LEFT JOIN realty.customers customer ON customer.id = p.customer_id
              WHERE true{where}
              ORDER BY {_LEASE_ORDER}, c.line_no, c.id
             """,
             {"d1": date_from, "d2": date_to, "prop": property_id,
-             "tenant": like_pattern(tenant_text) if tenant_text else None, "bank": bank_name,
+             "customer": like_pattern(customer_text) if customer_text else None,
+             "customer_id": customer_id, "bank": bank_name,
+             "tenant": like_pattern(tenant_text) if tenant_text and not tenant_exact else tenant_text,
              "method": method, "status": status, "today": today or dt.date.today()})
 
     def banks(self, ex: Executor | None = None) -> list[str]:
@@ -81,7 +90,13 @@ class RealtyLeasesReportRepository:
         return [r["bank_name"] for r in rows]
 
     def lookup(self, kind: str, ex: Executor | None = None) -> list[dict[str, Any]]:
-        """قائمة نافذة البحث المنبثقة (عند فتحها فقط): ``rlt`` العقارات بكودها ونوعها."""
+        """تُحمّل الأسماء عند فتح العدسة فقط، دون تكرار المستأجر مع تعدد العقود."""
+        if kind == "realty_customer":
+            return self._x(ex).fetch_all(
+                "SELECT id, customer_name FROM realty.customers ORDER BY customer_name, id")
+        if kind == "tenant":
+            return self._x(ex).fetch_all(
+                "SELECT MIN(id) AS id, tenant_name FROM realty.leases GROUP BY tenant_name ORDER BY tenant_name")
         if kind != "rlt":
             raise ValueError(kind)
         return self._x(ex).fetch_all(

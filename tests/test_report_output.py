@@ -129,6 +129,26 @@ def test_cancel_print_stops_next_pages(document, monkeypatch):
     assert printer.aborted
 
 
+def test_rental_details_align_right_and_wrap(qapp):
+    from PySide6.QtCore import QRectF
+    from PySide6.QtGui import QImage, QPainter
+
+    image = QImage(240, 60, QImage.Format_RGB32)
+    image.fill(0xffffff)
+    painter = QPainter(image)
+    try:
+        rp._draw_cell(painter, QRectF(0, 0, 240, 60), "عميل", "right_wrap")
+    finally:
+        painter.end()
+    ink = [x for x in range(3, 237) for y in range(3, 57) if image.pixelColor(x, y).lightness() < 120]
+    assert ink and min(ink) > 170
+    doc = rp.ReportDocument(title="تقرير الإيجارات", right_wrap_details=True,
+                            columns=[rp.PrintColumn("العميل", "right") for _ in range(10)],
+                            rows=[["عميل"] * 10, ["شركة العقارات وإدارة الأملاك والخدمات " * 4] * 10, ["X" * 60] * 10])
+    short, long, unbroken = rp.layout_table(doc).row_heights
+    assert long > short and unbroken > short
+
+
 def test_print_progress(document, tmp_path, monkeypatch):
     pages = []
     printer = QPrinter(QPrinter.HighResolution)

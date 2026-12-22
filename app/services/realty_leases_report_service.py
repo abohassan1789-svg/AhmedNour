@@ -54,6 +54,9 @@ class ReportFilters:
     bank_name: str | None = None
     method: str | None = None                 # None = الكلّ
     status: str | None = None                 # None = الكلّ · pending · collected · returned · late
+    customer_text: str | None = None  # جزء من اسم العميل المرتبط بالعقار
+    customer_id: int | None = None   # عند الاختيار من العدسة
+    tenant_exact: bool = False
 
     def validate(self) -> None:
         if self.date_from is not None and self.date_to is not None and self.date_from > self.date_to:
@@ -176,6 +179,7 @@ def lease_rows(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
         out.append({"id": g["id"], "lease_id": g["id"], "lease_code": first["lease_code"],
                     "property_id": first["property_id"], "property_code": first["property_code"],
                     "property_name": first["property_name"], "property_title": first["property_title"],
+                    "customer_name": first["customer_name"],
                     "tenant_name": first["tenant_name"], "start_date": first["start_date"],
                     "end_date": first["end_date"], "method_name": first["method_name"], "cheques": g["count"],
                     "amount": g["total"], "collected": g[COLLECTED], "pending": g[PENDING],
@@ -233,7 +237,7 @@ class RealtyLeasesReportService:
         return f"{MODULE}.{TARGET}.{action}"
 
     def lookup(self, kind: str) -> list[dict[str, Any]]:
-        """نافذة «اختيار العقار» المنبثقة — تُحمَّل عند فتحها فقط."""
+        """نوافذ اختيار العقار والعميل والمستأجر."""
         PermissionService.require(self.code("view"))
         return self.repository.lookup(kind)
 
@@ -247,11 +251,13 @@ class RealtyLeasesReportService:
         filters = filters or ReportFilters()
         filters.validate()
         today = today or dt.date.today()
+        customer = (filters.customer_text or "").strip() or None
         tenant = (filters.tenant_text or "").strip() or None
         bank = (filters.bank_name or "").strip() or None
         rows = self.repository.cheques(property_id=filters.property_id, tenant_text=tenant,
-                                       date_from=filters.date_from, date_to=filters.date_to, bank_name=bank,
-                                       method=filters.method, status=filters.status, today=today)
+                                       customer_id=filters.customer_id, tenant_exact=filters.tenant_exact,
+                                       customer_text=customer, date_from=filters.date_from, date_to=filters.date_to,
+                                       bank_name=bank, method=filters.method, status=filters.status, today=today)
         rows = [prepare(r, today) for r in rows]
         return {"filters": filters, "today": today, "rows": rows, "cards": cards(rows)}
 

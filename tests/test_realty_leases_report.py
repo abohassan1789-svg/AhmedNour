@@ -284,7 +284,7 @@ def test_screen_grouping_collapse_and_view(env, qapp):
     assert s.table.item(0, 0).text().startswith("▾ 01/2026")
     s.view_buttons["leases"].click()
     assert s.view == "leases" and s.table.rowCount() == 3
-    assert _headers(s)[:3] == ["رقم العقد", "العقار", "المستأجر"] and "المتأخر" in _headers(s)
+    assert _headers(s)[:4] == ["رقم العقد", "العقار", "اسم العميل", "المستأجر"] and "المتأخر" in _headers(s)
     assert not s.group_buttons["lease"].isEnabled()
     s.view_buttons["cheques"].click()
     assert s.table.rowCount() == 13 * 2 + 17                 # مجمَّع بالشهر: 13 شهرًا (يناير 2026 … يناير 2027)
@@ -329,7 +329,7 @@ def test_excel_layout(env, qapp):
     assert wb.sheetnames == ["التقرير", "ملخّص بالعقد", "ملخّص بالعقار", "ملخّص بالشهر"]
     ws = wb["التقرير"]
     heads = [ws.cell(6, i).value for i in range(1, ws.max_column + 1)]
-    assert heads[:5] == ["رقم العقد", "كود العقار", "اسم العقار", "المستأجر", "رقم الشيك"]
+    assert heads[:6] == ["رقم العقد", "كود العقار", "اسم العقار", "اسم العميل", "المستأجر", "رقم الشيك"]
     assert ws.cell(7, heads.index("المبلغ") + 1).value == 8000
     assert ws.cell(7 + 17, heads.index("المبلغ") + 1).value.startswith("=SUBTOTAL(109")
     summary = wb["ملخّص بالعقد"]
@@ -342,6 +342,100 @@ def test_excel_layout(env, qapp):
     heads2 = [ws2.cell(6, i).value for i in range(1, ws2.max_column + 1)]
     assert heads2[0] == "رقم العقد" and "المحصَّل" in heads2 and ws2.cell(7, heads2.index("عدد الشيكات") + 1).value == 12
     assert "3 عقود" in env["shown"][-1]
+
+
+def test_name_lookup_buttons(env, monkeypatch):
+    from app.services.realty_customer_service import RealtyCustomerService
+    from app.ui.dialogs.lookup_dialog import LookupDialog
+
+    customers = RealtyCustomerService(env["db"])
+    props = rp.RealtyPropertyService(env["db"])
+    for pid, name in [(env["p3"], "شركة النور"), (env["p5"], "شركة النور الدولية")]:
+        props.save({**props.get(pid), "customer_id": customers.save(name)}, [], pid)
+    env["db"].execute("UPDATE realty.leases SET tenant_name = 'سالم' WHERE id = %s", [env["leases"][0]])
+    screen = _screen(env)
+    screen.resize(1366, 768)
+    screen.grab()  # اكتمال توزيع عناصر الفلاتر قبل فحص مواضعها
+    assert screen.customer_pick.y() == screen.tenant_pick.y() < screen.bank.y()
+
+    def choose(dialog):
+        if len(dialog.table.columns) == 2:
+            dialog.search.setText("النور")
+            assert len(dialog.table.rows) == 2
+            row = next(r for r in dialog.table.rows if r["customer_name"] == "شركة النور")
+        else:
+            dialog.search.setText("سالم")
+            assert len(dialog.table.rows) == 2
+            row = next(r for r in dialog.table.rows if r["tenant_name"] == "سالم")
+        dialog.table.select_id(row["id"])
+        dialog._choose()
+        return True
+
+    monkeypatch.setattr(LookupDialog, "exec", choose)
+    screen.customer_pick.button.click()
+    assert screen.customer.text() == "شركة النور" and screen.data["cards"]["count"] == 13
+    screen.tenant_pick.button.click()
+    assert screen.tenant.text() == "سالم" and screen.data["cards"]["count"] == 12
+    assert "المستأجر: سالم" in screen.print_document().filter_text
+    monkeypatch.setattr(LookupDialog, "exec", lambda dialog: False)
+    screen.tenant_pick.button.click()
+    assert screen.data["cards"]["count"] == 12
+    screen.tenant_pick.clear_button.click()
+    assert not screen.tenant.text() and screen.data["cards"]["count"] == 13
+    screen.customer.setText("النور")
+    screen.customer.returnPressed.emit()
+    assert screen.data["cards"]["count"] == 17 and screen.customer_pick.selected_id is None
+    screen.customer_pick.clear_button.click()
+    assert not screen.customer.text() and not screen.customer_pick.clear_button.isEnabled()
+
+
+def test_customer_filter_and_outputs(env, monkeypatch):
+    from openpyxl import load_workbook
+    from app.services.realty_customer_service import RealtyCustomerService
+    from app.ui.common import report_print
+
+    name = "أحمد سالم المنصوري"
+    customers = RealtyCustomerService(env["db"])
+    code = customers.save(name)
+    props = rp.RealtyPropertyService(env["db"])
+    props.save({**props.get(env["p3"]), "customer_id": code}, [], env["p3"])
+    screen = _screen(env)
+    assert screen.data["cards"]["total"] == 186000
+    assert sum(r["customer_name"] is None for r in screen.data["rows"]) == 4
+    assert not run(env, customer_text="%")["rows"]
+    assert not run(env, customer_text="الكبيسي")["rows"]
+    screen.customer.setText("  المنصوري ")
+    screen.customer.returnPressed.emit()
+    assert screen.data["cards"]["total"] == 146000
+    assert "اسم العميل يحتوي: المنصوري" in screen.filter_text()
+    printed = []
+    monkeypatch.setattr(report_print, "print_dialog", lambda parent, doc: printed.append(doc))
+    for view, count in (("cheques", 13), ("leases", 2)):
+        screen.view_buttons[view].click()
+        assert "اسم العميل" in _headers(screen)
+        screen.print_button.click()
+        doc = printed[-1]
+        assert doc.right_wrap_details
+        column = [c.title for c in doc.columns].index("اسم العميل")
+        assert len(doc.rows) == count and all(r[column] == name for r in doc.rows)
+        assert doc.total_text == "146,000.00"
+        pdf = env["tmp"] / f"{view}.pdf"
+        assert screen.write_pdf(pdf) >= 1 and pdf.read_bytes().startswith(b"%PDF")
+        path = env["tmp"] / f"{view}.xlsx"
+        assert screen.export_to(path)
+        sheet = load_workbook(path)["التقرير"]
+        col = [c.value for c in sheet[6]].index("اسم العميل") + 1
+        assert [sheet.cell(i, col).value for i in range(7, 7 + count)] == [name] * count
+    screen.tenant.setText("المري")
+    assert screen.print_document().total_text == "50,000.00"
+    screen.reset_filters()
+    assert not screen.customer.text() and screen.data["cards"]["total"] == 186000
+    customers.save("اسم جديد", code, 1)
+    screen.customer.setText("المنصوري")
+    assert screen.show_report() and not screen.data["rows"]
+    screen.customer.setText("جديد")
+    assert screen.export_to(env["tmp"] / "updated.xlsx")
+    assert screen.data["cards"]["count"] == 13
 
 
 def test_pdf_and_print_document(env, qapp):

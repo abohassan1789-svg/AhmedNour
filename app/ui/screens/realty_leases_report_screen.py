@@ -77,6 +77,7 @@ CHEQUE_COLUMNS = (
     ReportColumn("lease_code", "رقم العقد", "text"),
     ReportColumn("property_code", "كود العقار", "text"),
     ReportColumn("property_name", "اسم العقار", "text"),
+    ReportColumn("customer_name", "اسم العميل", "text"),
     ReportColumn("tenant_name", "المستأجر", "text"),
     ReportColumn("cheque_no", "رقم الشيك", "text"),
     ReportColumn("cheque_date", "تاريخ الشيك", "date"),
@@ -90,6 +91,7 @@ CHEQUE_COLUMNS = (
 LEASE_COLUMNS = (
     ReportColumn("lease_code", "رقم العقد", "text"),
     ReportColumn("property_title", "العقار", "text"),
+    ReportColumn("customer_name", "اسم العميل", "text"),
     ReportColumn("tenant_name", "المستأجر", "text"),
     ReportColumn("start_date", "البداية", "date"),
     ReportColumn("end_date", "النهاية", "date"),
@@ -144,6 +146,63 @@ def breakdown_text(g: dict[str, Any]) -> str:
         parts.append(f"منه متأخر {plain(fmt_money(g[LATE]))}")
     parts.append(f"مرتجع {plain(fmt_money(g[RETURNED]))}")
     return " · ".join(parts)
+
+
+class NameFilter(QWidget):
+    """كتابة جزء من الاسم أو اختيار اسم محدد من نافذة البحث."""
+    def __init__(self, report, kind, title, columns):
+        super().__init__(report)
+        self.report = report
+        self.kind, self.title, self.columns = kind, title, columns
+        self.selected_id = None
+        row = QHBoxLayout(self)
+        row.setContentsMargins(0, 0, 0, 0)
+        row.setSpacing(6)
+        self.edit = QLineEdit()
+        self.edit.setPlaceholderText("الكلّ — اكتب جزءًا من الاسم")
+        self.edit.setStyleSheet(report.property.edit.styleSheet())
+        self.edit.returnPressed.connect(report.show_report)
+        row.addWidget(self.edit, 1)
+        self.clear_button = QPushButton("✕")
+        self.button = QPushButton("🔍")
+        for button, source, hint in ((self.clear_button, report.property.clear_button, "مسح"),
+                                     (self.button, report.property.button, "بحث")):
+            button.setFixedSize(30, 30)
+            button.setCursor(Qt.PointingHandCursor)
+            button.setToolTip(f"{hint} — {title}")
+            button.setStyleSheet(source.styleSheet())
+            row.addWidget(button)
+        self.button.clicked.connect(self.pick)
+        self.clear_button.clicked.connect(self.clear)
+        self.edit.textChanged.connect(self._typed)
+        self.clear_button.setEnabled(False)
+
+    def _typed(self, text):
+        self.selected_id = None
+        self.clear_button.setEnabled(bool(text))
+
+    def clear(self):
+        self.edit.clear()
+        self.report.show_report()
+
+    def pick(self):
+        from app.ui.dialogs.lookup_dialog import LookupDialog
+
+        try:
+            rows = self.report.service.lookup(self.kind)
+        except Exception as exc:
+            messages.show_error(self, "تعذّر تحميل القائمة", exc)
+            return
+        dialog = LookupDialog(self.title, self.columns, rows, parent=self)
+        dialog.search.setPlaceholderText("ابحث بالكود أو الاسم…" if self.kind == "realty_customer" else "ابحث باسم المستأجر…")
+        if self.selected_id is not None:
+            dialog.table.select_id(self.selected_id)
+        if dialog.exec() and dialog.selected_id is not None:
+            row = next(r for r in rows if r["id"] == dialog.selected_id)
+            self.edit.setText(row[self.columns[-1][0]])
+            self.edit.setCursorPosition(0)
+            self.selected_id = row["id"]
+            self.report.show_report()
 
 
 class RealtyLeasesReportScreen(QWidget):
@@ -255,35 +314,38 @@ class RealtyLeasesReportScreen(QWidget):
         outer.setContentsMargins(10, 7, 10, 7)
         outer.setSpacing(6)
         first = QHBoxLayout()
-        first.setSpacing(7)
-        self.property = PurchaseReportScreen._pick(self, "العقار", "rlt", 250)
-        self.tenant = QLineEdit()
-        self.tenant.setObjectName("textFilter")
-        self.tenant.setPlaceholderText("الكلّ — اكتب جزءًا من الاسم")
-        self.tenant.setFixedWidth(200)
-        self.tenant.returnPressed.connect(self.show_report)
+        first.setSpacing(8)
+        self.property = PurchaseReportScreen._pick(self, "العقار", "rlt", 300)
+        self.property.setMinimumWidth(220)
+        self.property.setMaximumWidth(16777215)
+        self.customer_pick = NameFilter(self, "realty_customer", "عملاء العقارات",
+                                        [("id", "كود العميل"), ("customer_name", "اسم العميل")])
+        self.tenant_pick = NameFilter(self, "tenant", "المستأجرون", [("tenant_name", "اسم المستأجر")])
+        self.customer, self.tenant = self.customer_pick.edit, self.tenant_pick.edit
+        for title, field in (("العقار", self.property), ("اسم العميل", self.customer_pick),
+                             ("المستأجر", self.tenant_pick)):
+            first.addWidget(self._label(title))
+            first.addWidget(field, 1)
         self.date_from, self.date_to = NullableDateEdit(), NullableDateEdit()
         for edit in (self.date_from, self.date_to):
-            edit.setFixedWidth(124)
+            edit.setMinimumWidth(124)
         self.bank = QComboBox()
         self.bank.setObjectName("comboFilter")
-        self.bank.setFixedWidth(190)
+        self.bank.setMinimumWidth(190)
         self.method = QComboBox()
         self.method.setObjectName("comboFilter")
-        self.method.setFixedWidth(112)
+        self.method.setMinimumWidth(145)
         self.method.addItem("الكلّ", None)
         for code, (name, _step) in METHODS.items():
             self.method.addItem(name, code)
         self.method.currentIndexChanged.connect(lambda _i: self.show_report())
         self.bank.currentIndexChanged.connect(lambda _i: self._bank_changed())
-        for text, widget, gap in (("العقار", self.property, 0), ("المستأجر", self.tenant, 8),
-                                  ("من تاريخ", self.date_from, 8), ("إلى تاريخ", self.date_to, 0),
-                                  ("البنك", self.bank, 8), ("طريقة التحصيل", self.method, 8)):
-            if gap:
-                first.addSpacing(gap)
-            first.addWidget(self._label(text))
-            first.addWidget(widget)
-        first.addStretch(1)
+        details = QHBoxLayout()
+        details.setSpacing(8)
+        for title, field in (("من تاريخ", self.date_from), ("إلى تاريخ", self.date_to),
+                             ("البنك", self.bank), ("طريقة التحصيل", self.method)):
+            details.addWidget(self._label(title))
+            details.addWidget(field, 1)
         second = QHBoxLayout()
         second.setSpacing(0)
         second.addWidget(self._label("عرض  "))
@@ -312,6 +374,7 @@ class RealtyLeasesReportScreen(QWidget):
         second.addStretch(1)
         second.addWidget(self.exit_button)
         outer.addLayout(first)
+        outer.addLayout(details)
         outer.addLayout(second)
         return bar
 
@@ -453,11 +516,15 @@ class RealtyLeasesReportScreen(QWidget):
 
     def filters(self) -> ReportFilters:
         return ReportFilters(property_id=self.property.value(), tenant_text=self.tenant.text().strip() or None,
+                             customer_text=self.customer.text().strip() or None,
+                             customer_id=self.customer_pick.selected_id,
+                             tenant_exact=self.tenant_pick.selected_id is not None,
                              date_from=self.date_from.value(), date_to=self.date_to.value(),
                              bank_name=self.bank.currentData(), method=self.method.currentData(), status=self.status)
 
     def reset_filters(self) -> None:
         self.property.set_value(None)
+        self.customer.clear()
         self.tenant.clear()
         self.date_from.set_value(None)
         self.date_to.set_value(None)
@@ -686,8 +753,10 @@ class RealtyLeasesReportScreen(QWidget):
         parts = []
         if f.property_id is not None:
             parts.append(f"العقار: {self.property.text()}")
+        if f.customer_text:
+            parts.append(f"اسم العميل: {f.customer_text}" if f.customer_id else f"اسم العميل يحتوي: {f.customer_text}")
         if f.tenant_text:
-            parts.append(f"المستأجر يحتوي: {f.tenant_text}")
+            parts.append(f"المستأجر: {f.tenant_text}" if f.tenant_exact else f"المستأجر يحتوي: {f.tenant_text}")
         if f.date_from or f.date_to:
             parts.append(f"تاريخ الشيك: {fmt_date(f.date_from) or '…'} إلى {fmt_date(f.date_to) or '…'}")
         if f.bank_name:
@@ -711,6 +780,8 @@ class RealtyLeasesReportScreen(QWidget):
 
     def print_document(self) -> rp.ReportDocument:
         """صفحة الطباعة (التصميم 1): الكروت والأعمدة المختارة «للطباعة» والسطور وإجمالي المبلغ."""
+        if self.filters() != self.data.get("filters") and not self.show_report():
+            raise BusinessError("تعذّر تحديث بيانات التقرير قبل الطباعة.")
         c = self.data["cards"]
         columns = self.active_prefs.print_columns()
         keys = [col.key for col in columns]
@@ -720,7 +791,7 @@ class RealtyLeasesReportScreen(QWidget):
             extra = {keys.index(k): plain(fmt_money(c[k])) for k in LEASE_TOTAL_KEYS if k in keys}
         return rp.ReportDocument(
             title=self.TITLE, subtitle=self.SUBTITLE, filter_text=self.filter_text(),
-            cards=self.print_cards(),
+            cards=self.print_cards(), right_wrap_details=True,
             columns=[rp.PrintColumn(col.title, "center" if col.key in CENTER_KEYS else "right") for col in columns],
             rows=rows, total_index=keys.index("amount") if "amount" in keys else None,
             total_text=plain(fmt_money(c["total"])), extra_totals=extra, user=SESSION.username or "")
@@ -762,6 +833,8 @@ class RealtyLeasesReportScreen(QWidget):
 
     def export_to(self, path: Path) -> bool:
         """Excel: ورقة «التقرير» (الأعمدة المختارة «للطباعة / Excel») + ثلاث أوراق ملخّص."""
+        if self.filters() != self.data.get("filters") and not self.show_report():
+            return False
         c = self.data["cards"]
         rows = self.view_rows()
         try:

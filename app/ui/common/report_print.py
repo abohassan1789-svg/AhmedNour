@@ -66,6 +66,7 @@ class ReportDocument:
     subtotal_span: int = 1
     user: str = ""
     printed_at: dt.datetime = field(default_factory=dt.datetime.now)
+    right_wrap_details: bool = False  # محاذاة تفاصيل التقرير دون تغيير توزيع عرض الأعمدة
 
     @property
     def printed_text(self) -> str:
@@ -195,12 +196,21 @@ class TableLayout:
     head_doc: QTextDocument
 
 
-def _wrapped_height(metrics: QFontMetricsF, text: str, width: float) -> float:
+@lru_cache(maxsize=4096)
+def _detail_wrap(text: str, width: float) -> int:
+    """نلتف عند المسافات، ونقسم الكلمة فقط إذا لم تتّسع لها الخلية بمفردها."""
+    metrics = QFontMetricsF(_body_font())
+    if metrics.horizontalAdvance(text) > width and any(metrics.horizontalAdvance(w) > width for w in text.split()):
+        return int(Qt.TextWrapAnywhere)
+    return int(Qt.TextWordWrap)
+
+
+def _wrapped_height(metrics: QFontMetricsF, text: str, width: float, wrap: int = int(Qt.TextWordWrap)) -> float:
     """ارتفاع النصّ بعد الالتفاف في ``width``: سطر واحد إن وسِع (الأغلب)، وإلّا بقياس الالتفاف الفعلي."""
     line = metrics.lineSpacing()
-    if not text or metrics.horizontalAdvance(text) <= width:
+    if not text or ("\n" not in text and metrics.horizontalAdvance(text) <= width):
         return line
-    box = metrics.boundingRect(QRectF(0, 0, width, 100000), int(Qt.TextWordWrap), text)
+    box = metrics.boundingRect(QRectF(0, 0, width, 100000), wrap, text)
     return max(line, box.height())
 
 
@@ -212,7 +222,7 @@ def layout_table(doc: ReportDocument) -> TableLayout:
     """يحسب تخطيط الجدول (عرض الأعمدة، وارتفاع الصفوف بالالتفاف، وتوزيعها على الصفحات) دون أيّ رسم."""
     cached = getattr(doc, "_layout_cache", None)
     key = (id(doc.rows), len(doc.rows), tuple(c.title for c in doc.columns), doc.total_text,
-           tuple(sorted(doc.extra_totals.items())), tuple(sorted(doc.row_styles.items())), doc.subtotal_span)
+           tuple(sorted(doc.extra_totals.items())), tuple(sorted(doc.row_styles.items())), doc.subtotal_span, doc.right_wrap_details)
     if cached and cached[0] == key:
         return cached[1]
     metrics = QFontMetricsF(_body_font())
@@ -220,11 +230,14 @@ def layout_table(doc: ReportDocument) -> TableLayout:
     line = metrics.lineSpacing()
     header_h = line + 2 * CELL_PAD_Y + 2
     total_h = QFontMetricsF(_body_font(TOTAL_PX)).lineSpacing() + 2 * CELL_PAD_Y + 2
-    wrap_cols = [i for i, c in enumerate(doc.columns) if c.align == "right"]
-    inner = [max(MIN_WRAP_WIDTH, widths[i] - 2 * CELL_PAD_X - 2) for i in range(len(widths))]
+    wrap_cols = [i for i, c in enumerate(doc.columns) if doc.right_wrap_details or c.align == "right"]
+    minimum = 1 if doc.right_wrap_details else MIN_WRAP_WIDTH
+    inner = [max(minimum, widths[i] - 2 * CELL_PAD_X - 2) for i in range(len(widths))]
     # يتكرر اسم المشروع والعميل والبيان آلاف المرات وبنفس عرض العمود.
     @lru_cache(maxsize=4096)
     def measured(text: str, width: float) -> float:
+        if doc.right_wrap_details:
+            return _wrapped_height(metrics, text, width, _detail_wrap(text, width))
         return _wrapped_height(metrics, text, width)
 
     row_heights = []
@@ -285,7 +298,11 @@ def _draw_cell(painter: QPainter, rect: QRectF, text: str, align: str, *, fill: 
     painter.setFont(_body_font(px))
     painter.setPen(_BODY_COLOR if color == "#111827" else QColor(color))
     inner = rect.adjusted(CELL_PAD_X, CELL_PAD_Y, -CELL_PAD_X, -CELL_PAD_Y)
-    if align == "right":
+    if align == "right_wrap":
+        painter.setLayoutDirection(Qt.RightToLeft)
+        flags = int(Qt.AlignAbsolute | Qt.AlignRight | Qt.AlignVCenter)
+        painter.drawText(inner, flags | _detail_wrap(text, max(1, inner.width() - 2)), text)
+    elif align == "right":
         painter.setLayoutDirection(Qt.RightToLeft)
         painter.drawText(inner, _RIGHT_FLAGS, text)
     else:
@@ -321,7 +338,8 @@ def _draw_table_page(painter: QPainter, doc: ReportDocument, layout: TableLayout
         else:
             for i, column in enumerate(doc.columns):
                 text = row[i] if i < len(row) else ""
-                _draw_cell(painter, QRectF(_column_x(widths, i, content_w), y, widths[i], height), text, column.align)
+                align = "right_wrap" if doc.right_wrap_details else column.align
+                _draw_cell(painter, QRectF(_column_x(widths, i, content_w), y, widths[i], height), text, align)
         y += height
     if layout.total_page == page:                                # صفّ الإجمالي
         for i in range(len(doc.columns)):
