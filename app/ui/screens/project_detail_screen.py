@@ -525,7 +525,8 @@ class ProjectDetailScreen(QWidget):
         return f"{text} — {note}" if note else text
 
     def print_document(self) -> rp.ReportDocument:
-        """صفحة الطباعة (التصميم 1): الكروت الخمسة والأعمدة المختارة «للطباعة» والسطور وإجماليات المبالغ."""
+        """نعرض صافي المصروفات شاملًا التكلفة الإضافية دون بطاقتين منفصلتين لمكوّناته."""
+        revenue, _expense, _extra, net, profit = self.card_values()
         cards = self.data["cards"]
         columns = self.prefs.print_columns()
         keys = [c.key for c in columns]
@@ -536,7 +537,7 @@ class ProjectDetailScreen(QWidget):
         first = min(positions) if positions else None
         return rp.ReportDocument(
             title=self.TITLE, subtitle=self.SUBTITLE, filter_text=self.filter_text(),
-            cards=[rp.PrintCard(title, plain(value), sub, color) for title, value, sub, color in self.card_values()],
+            cards=[rp.PrintCard(title, plain(value), sub, color) for title, value, sub, color in (revenue, net, profit)],
             columns=[rp.PrintColumn(c.title, "right" if c.key in text_kinds else "center") for c in columns],
             rows=rows, total_index=first, total_text=positions.get(first, ""),
             extra_totals={i: t for i, t in positions.items() if i != first}, user=SESSION.username or "")

@@ -302,8 +302,13 @@ def test_print_document_and_pdf(env, qapp):
     doc = s.print_document()
     assert [c.title for c in doc.columns] == HEADERS and len(doc.rows) == 11
     assert doc.total_index == 10 and doc.total_text == "580,000.00" and doc.extra_totals == {11: "53,000.00"}
-    assert [c.title for c in doc.cards] == ["إجمالى الإيرادات", "إجمالى المصروفات", "قيمة التكلفة الإضافية",
-                                             "صافي المصروفات", "الربح"]
+    assert [c.title for c in doc.cards] == ["إجمالى الإيرادات", "صافي المصروفات", "الربح"]
+    s.project.set_value(40, "5 - عمارة لولوه")
+    s.show_report()
+    filtered = s.print_document()
+    assert [c.value for c in filtered.cards] == ["500,000.00", "45,320.00", "454,680.00"]
+    assert filtered.cards[1].sub == "المصروفات + التكلفة الإضافية"
+    assert filtered.extra_totals == {11: "41,200.00"}
     path = env["tmp"] / "detail.pdf"
     assert s.write_pdf(path) >= 1 and path.stat().st_size > 1000
 
