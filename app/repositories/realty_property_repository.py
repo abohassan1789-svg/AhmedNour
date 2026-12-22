@@ -13,12 +13,13 @@ from app.repositories.versioning import version_clause
 ENTITY = "realty.properties"
 LINES_ENTITY = "realty.property_reminders"
 CODE_PREFIX = "RE"                       # اختصار الاسم الإنجليزي «Real Estate» (قرار المستخدم 2026-12-08)
-_WRITABLE = ("property_code", "property_name", "property_type", "address", "notes")
+_WRITABLE = ("property_code", "property_name", "property_type", "address", "notes", "customer_id")
 
 _LIST = """
-    SELECT p.id, p.property_code, p.property_name, p.property_type, p.address, p.notes, p.row_version,
+    SELECT p.id, p.property_code, p.property_name, p.property_type, p.address, p.notes, p.row_version, p.customer_id, c.customer_name,
            COALESCE(r.reminders_count, 0) AS reminders_count, r.next_due
       FROM realty.properties p
+      LEFT JOIN realty.customers c ON c.id = p.customer_id
       LEFT JOIN LATERAL (SELECT COUNT(*) AS reminders_count,
                                 MIN(x.due_date) FILTER (WHERE x.due_date >= CURRENT_DATE) AS next_due
                            FROM realty.property_reminders x WHERE x.property_id = p.id) r ON true
@@ -44,9 +45,14 @@ class RealtyPropertyRepository:
         return self._x(ex).fetch_all(_LIST + _ORDER)
 
     def get(self, property_id: int, ex: Executor | None = None, for_update: bool = False) -> dict[str, Any] | None:
-        sql = ("SELECT id, property_code, property_name, property_type, address, notes, row_version "
-               "FROM realty.properties WHERE id = %s" + (" FOR UPDATE" if for_update else ""))
+        sql = ("SELECT p.id, p.property_code, p.property_name, p.property_type, p.address, p.notes, "
+               "p.row_version, p.customer_id, c.customer_name FROM realty.properties p "
+               "LEFT JOIN realty.customers c ON c.id = p.customer_id "
+               "WHERE p.id = %s" + (" FOR UPDATE OF p" if for_update else ""))
         return self._x(ex).fetch_one(sql, [int(property_id)])
+
+    def customer_exists(self, customer_id: int, ex: Executor) -> bool:
+        return bool(ex.fetch_value("SELECT id FROM realty.customers WHERE id = %s FOR KEY SHARE", [customer_id]))
 
     def reminders(self, property_id: int, ex: Executor | None = None) -> list[dict[str, Any]]:
         return self._x(ex).fetch_all(

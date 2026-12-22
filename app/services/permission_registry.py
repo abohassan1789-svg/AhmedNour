@@ -187,6 +187,8 @@ SECTIONS: tuple[Section, ...] = (
     # عرض · تعديل · حفظ.
     Section("realty", "العقارات", "Real Estate", "🏘", separated=True, groups=(
         Group(None, (
+            Target("realty_customers", "عملاء العقارات", "Real Estate Customers", icon="👥",
+                   actions=("view", "create", "edit", "save", "delete", "print", "export")),
             # 11-2: رأس + إشعارات العقار (لا طباعة الآن — التقارير في 11-7).
             # 11-9: و«إرفاق» (زرّ «📎 المرفقات» قبل «خروج»، بنظام المرفقات المعتمد 8-ب).
             Target("realty_properties", "تكويد العقارات", "Property Coding", icon="🏘",

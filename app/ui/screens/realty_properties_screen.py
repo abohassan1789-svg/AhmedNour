@@ -44,6 +44,8 @@ from PySide6.QtWidgets import (
 
 from app.security.session import SESSION
 from app.services.errors import BusinessError
+from app.services.realty_customer_service import RealtyCustomerService
+from app.ui.dialogs.lookup_dialog import LookupDialog
 from app.services.realty_property_service import (
     STATUS_ALERT,
     STATUS_LATE,
@@ -79,7 +81,7 @@ from app.ui.screens.projects_screen import (
 from app.ui.screens.suppliers_screen import fmt_date
 
 LOOKUP_COLUMNS = [("property_code", "كود العقار"), ("property_name", "اسم العقار"), ("property_type", "نوع العقار"),
-                  ("address", "عنوان العقار"), ("reminders_count", "الإشعارات"), ("next_due", "الاستحقاق القادم")]
+                  ("customer_name", "اسم العميل"), ("address", "عنوان العقار"), ("reminders_count", "الإشعارات"), ("next_due", "الاستحقاق القادم")]
 LINE_COLUMNS = [("seq", "م"), ("description", "بيان الإشعار"), ("due_date", "تاريخ الاستحقاق"),
                 ("alert_days", "التنبيه قبلها (يوم)"), ("alert_date", "تاريخ التنبيه"), ("status_text", "الحالة")]
 DESC_COL, DUE_COL, DAYS_COL, ALERT_COL, STATUS_COL = 1, 2, 3, 4, 5
@@ -413,6 +415,25 @@ class RealtyPropertiesScreen(BaseScreen):
         type_row.setSpacing(4)
         type_row.addWidget(self.property_type, 1)
         type_row.addWidget(self.types_button)
+        self.customer_id: int | None = None
+        self.customer_name = QLineEdit()
+        self.customer_name.setReadOnly(True)
+        self.customer_name.setAlignment(RIGHT)
+        self.customer_name.setStyleSheet(self.field_css)
+        self.customer_lookup = QPushButton("🔍")
+        self.customer_lookup.setToolTip("اختيار عميل من عملاء العقارات")
+        self.customer_lookup.clicked.connect(self.choose_customer)
+        self.customer_clear = QPushButton("×")
+        self.customer_clear.setToolTip("إزالة ارتباط العميل بهذا العقار فقط")
+        self.customer_clear.clicked.connect(lambda: self._set_customer(None))
+        customer_row = QHBoxLayout()
+        customer_row.setSpacing(4)
+        customer_row.addWidget(self.customer_name, 1)
+        for button in (self.customer_clear, self.customer_lookup):
+            button.setFixedSize(32, 32)
+            button.setCursor(Qt.PointingHandCursor)
+            button.setStyleSheet(self.types_button.styleSheet())
+            customer_row.addWidget(button)
         self.address = QLineEdit()
         self.address.setMaxLength(300)
         self.notes = QLineEdit()
@@ -433,8 +454,10 @@ class RealtyPropertiesScreen(BaseScreen):
         grid.addWidget(self.property_name, 0, 3)
         grid.addWidget(self._label("نوع العقار", True), 0, 4)
         grid.addWidget(type_box, 0, 5)
-        grid.addWidget(self._label("عنوان العقار"), 1, 0)
-        grid.addWidget(self.address, 1, 1, 1, 5)
+        grid.addWidget(self._label("اسم العميل"), 1, 0)
+        grid.addLayout(customer_row, 1, 1)
+        grid.addWidget(self._label("عنوان العقار"), 1, 2)
+        grid.addWidget(self.address, 1, 3, 1, 3)
         grid.addWidget(self._label("ملاحظات"), 2, 0)
         grid.addWidget(self.notes, 2, 1, 1, 5)
         for c, stretch in zip((1, 3, 5), (7, 16, 9)):
@@ -556,6 +579,33 @@ class RealtyPropertiesScreen(BaseScreen):
         row.addWidget(self.remove_line_button)
         layout.addLayout(row)
         return frame
+
+    def _set_customer(self, code: int | None, name: str = "") -> None:
+        self.customer_id = code
+        self.customer_name.setText(name)
+        self.customer_name.setCursorPosition(0)
+        self.customer_name.setToolTip(name)
+        self.customer_clear.setVisible(self.mode in ("new", "edit") and code is not None)
+
+    def choose_customer(self) -> None:
+        if self.mode not in ("new", "edit"):
+            return
+        try:
+            rows = RealtyCustomerService(self.service.db).rows()
+        except Exception as exc:
+            messages.show_error(self, "تعذّر تحميل عملاء العقارات", exc)
+            return
+        if not rows:
+            messages.info(self, "عملاء العقارات", "لا يوجد عملاء. أضف العميل أولًا من شاشة عملاء العقارات.")
+            return
+        dialog = LookupDialog("عملاء العقارات", [("id", "كود العميل"), ("customer_name", "اسم العميل")],
+                              rows, parent=self)
+        dialog.search.setPlaceholderText("ابحث بكود العميل أو اسمه…")
+        if self.customer_id is not None:
+            dialog.table.select_id(self.customer_id)
+        if dialog.exec() and dialog.selected_id is not None:
+            row = next(r for r in rows if r["id"] == dialog.selected_id)
+            self._set_customer(row["id"], row["customer_name"])
 
     def _load_types(self, keep: str | None = None) -> None:
         """قائمة الأنواع من جدولها، مع بقاء النوع المختار (أو ``keep``)."""
@@ -844,6 +894,7 @@ class RealtyPropertiesScreen(BaseScreen):
         self._filling = True
         self.property_code.setText(record.get("property_code") or "")
         self.property_name.setText(record.get("property_name") or "")
+        self._set_customer(record.get("customer_id"), record.get("customer_name") or "")
         self._select_type(record.get("property_type") or "")
         self.address.setText(record.get("address") or "")
         self.notes.setText(record.get("notes") or "")
@@ -860,6 +911,7 @@ class RealtyPropertiesScreen(BaseScreen):
         self._show_totals()
 
     def clear_form(self) -> None:
+        self._set_customer(None)
         self._filling = True
         for field in (self.property_code, self.property_name, self.address, self.notes, self.desc_input):
             field.clear()
@@ -873,7 +925,7 @@ class RealtyPropertiesScreen(BaseScreen):
         self._show_totals()
 
     def collect(self) -> dict:
-        return {"property_code": self.property_code.text(), "property_name": self.property_name.text(),
+        return {"customer_id": self.customer_id, "property_code": self.property_code.text(), "property_name": self.property_name.text(),
                 "property_type": self.property_type.currentData() or "", "address": self.address.text(),
                 "notes": self.notes.text(), "lines": [dict(l) for l in self.lines]}
 
@@ -919,6 +971,8 @@ class RealtyPropertiesScreen(BaseScreen):
         super().set_mode(mode)
         self.lines_table.setEditTriggers(EDIT_TRIGGERS if editing else QAbstractItemView.NoEditTriggers)
         self.code_tag.setVisible(editing)
+        self.customer_lookup.setEnabled(editing and SESSION.can("realty.realty_customers.view"))
+        self.customer_clear.setVisible(editing and self.customer_id is not None)
         if mode == "new":
             self._filling = True
             try:

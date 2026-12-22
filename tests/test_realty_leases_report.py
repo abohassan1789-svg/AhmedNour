@@ -90,7 +90,7 @@ def test_registered_inside_realty_section(env):
     from app.ui.screen_registry import SCREEN_FACTORIES
 
     targets = [t.code for t in reg.section("realty").targets()]
-    assert targets == ["realty_properties", "realty_leases", "realty_reminders", "realty_leases_report",
+    assert targets == ["realty_customers", "realty_properties", "realty_leases", "realty_reminders", "realty_leases_report",
                        "realty_alerts_report", "realty_bell", "realty_settings"]
     target = next(t for t in reg.section("realty").targets() if t.code == "realty_leases_report")
     assert target.kind == "report" and target.name_ar == "تقرير الإيجارات"

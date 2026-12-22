@@ -278,8 +278,14 @@ class RealtyPropertyService:
             raise BusinessError(TYPE_REQUIRED)
         address = " ".join(str(data.get("address") or "").split()) or None
         notes = str(data.get("notes") or "").strip() or None
-        return {"property_code": code, "property_name": name[:150], "property_type": kind[:60],
-                "address": address[:300] if address else None, "notes": notes[:1000] if notes else None}
+        clean = {"property_code": code, "property_name": name[:150], "property_type": kind[:60],
+                 "address": address[:300] if address else None, "notes": notes[:1000] if notes else None}
+        if "customer_id" in data:  # غياب الحقل عند التعديل يُبقي الاختيار السابق، والقيمة الفارغة تفك الربط.
+            customer_id = data["customer_id"]
+            if customer_id is not None and (type(customer_id) is not int or customer_id <= 0):
+                raise BusinessError("اختر العميل من عملاء العقارات.")
+            clean["customer_id"] = customer_id
+        return clean
 
     @staticmethod
     def clean_reminders(lines: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -340,6 +346,8 @@ class RealtyPropertyService:
             if self.repository.code_taken(clean["property_code"], property_id, ex=tx):
                 raise BusinessError(CODE_TAKEN)
             self._known_type(clean, ex=tx)
+            if clean.get("customer_id") is not None and not self.repository.customer_exists(clean["customer_id"], tx):
+                raise BusinessError("العميل لم يعد موجودًا. اختر من عملاء العقارات من جديد.")
             if creating:
                 property_id = self.repository.create(clean, ex=tx)
             else:

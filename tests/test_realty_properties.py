@@ -62,7 +62,7 @@ def save(service, code=None, lines=None, **extra):  # noqa: ANN001, ANN003, ANN2
 def test_registered_in_realty_section():
     from app.ui.screen_registry import SCREEN_FACTORIES
 
-    assert [t.code for t in reg.section("realty").targets()] == ["realty_properties", "realty_leases",
+    assert [t.code for t in reg.section("realty").targets()] == ["realty_customers", "realty_properties", "realty_leases",
                                                                  "realty_reminders", "realty_leases_report",
                                                                  "realty_alerts_report", "realty_bell",
                                                                  "realty_settings"]
@@ -248,6 +248,90 @@ def test_screen_new_inline_lines_and_save(env):
         assert not screen.property_code.isEnabled()
     finally:
         screen.close()
+
+
+def test_customer_upgrade_preserves_existing_properties(temp_db, tmp_path):
+    for migration in migrator.discover():
+        if migration.version <= 14:
+            (tmp_path / migration.path.name).write_bytes(migration.path.read_bytes())
+    migrator.migrate(temp_db, folder=tmp_path)
+    temp_db.execute("INSERT INTO realty.properties (property_code, property_name, property_type) "
+                    "VALUES ('RE-1', 'عقار سابق', 'فيلا')")
+    assert migrator.migrate(temp_db)[0].version == 15
+    assert temp_db.fetch_one("SELECT property_name, customer_id, row_version FROM realty.properties") == {
+        "property_name": "عقار سابق", "customer_id": None, "row_version": 1}
+
+
+def test_customer_lookup_and_link(env, monkeypatch):
+    from PySide6.QtWidgets import QLineEdit
+    from app.services.realty_customer_service import RealtyCustomerService
+    from app.ui.dialogs.lookup_dialog import LookupDialog
+
+    customers = RealtyCustomerService(env["db"])
+    env["db"].execute("INSERT INTO biz.customers (id, customer_name) VALUES (1, 'عميل المشاريع')")
+    screen = make_screen(env)
+    screen.new_record()
+    screen.property_name.setText("عمارة الوعب")
+    screen._select_type("عمارة سكنية")
+    assert isinstance(screen.customer_name, QLineEdit) and screen.customer_name.isReadOnly()
+    screen.customer_lookup.click()
+    assert "لا يوجد عملاء" in env["shown"][-1]
+    customers.save("مريم خالد")
+    code = customers.save("أحمد سالم المنصوري")
+
+    def choose(dialog):
+        assert len(dialog.all_rows) == 2
+        dialog.search.setText("المنصوري")
+        assert dialog.table.current_id() == code
+        dialog._choose()
+        return True
+
+    monkeypatch.setattr(LookupDialog, "exec", choose)
+    screen.customer_lookup.click()
+    assert screen.customer_id == code and screen.customer_name.text() == "أحمد سالم المنصوري"
+    monkeypatch.setattr(LookupDialog, "exec", lambda dialog: False)
+    screen.customer_lookup.click()
+    assert screen.customer_id == code
+    screen.save()
+    assert screen.mode == "view" and not screen.customer_lookup.isEnabled()
+    pid = screen.current_id
+    assert env["service"].get(pid)["customer_id"] == code
+    with pytest.raises(BusinessError, match="RE-1"):
+        customers.delete(code, 1)
+    customers.save("أحمد سالم", code, 1)
+    reopened = make_screen(env)
+    assert reopened.customer_name.text() == "أحمد سالم"
+    assert reopened.lookup_rows()[0]["customer_name"] == "أحمد سالم"
+    reopened.edit_record()
+    reopened.customer_clear.click()
+    reopened.cancel()
+    assert reopened.customer_id == code
+    reopened.edit_record()
+    reopened.customer_clear.click()
+    reopened.save()
+    assert env["service"].get(pid)["customer_id"] is None
+    customers.delete(code, 2)
+    assert env["service"].get(pid)["property_name"] == "عمارة الوعب"
+
+
+def test_optional_customer_and_stale_choice(env):
+    from app.services.realty_customer_service import RealtyCustomerService
+
+    service = env["service"]
+    customers = RealtyCustomerService(env["db"])
+    pid = save(service)
+    assert service.get(pid)["customer_id"] is None
+    code = customers.save("عميل العقار")
+    data = {**BASE, "property_code": "RE-1"}
+    service.save({**data, "customer_id": code}, [], pid, 1)
+    service.save({**data, "address": "عنوان آخر"}, [], pid, 2)
+    assert service.get(pid)["customer_id"] == code
+    other = customers.save("عميل آخر")
+    service.save({**data, "customer_id": other}, [], pid, 3)
+    customers.delete(code)
+    with pytest.raises(BusinessError, match="لم يعد موجود"):
+        service.save({**data, "customer_id": code}, [], pid, 4)
+    assert service.get(pid)["customer_id"] == other
 
 
 def test_screen_edit_remove_navigate_delete(env):

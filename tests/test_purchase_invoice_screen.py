@@ -298,7 +298,7 @@ def test_upgrade_purchase_quantity(temp_db, tmp_path):
     temp_db.execute_script(SEED)
     query = "SELECT id, invoice_id, quantity, price, total, row_version FROM biz.purchase_invoice_lines ORDER BY id"
     before = temp_db.fetch_all(query)
-    assert before and [m.version for m in migrator.migrate(temp_db)] == [13]
+    assert before and [m.version for m in migrator.migrate(temp_db)] == [13, 14, 15]
     assert temp_db.fetch_all(query) == before
     assert migrator.migrate(temp_db) == []
 
